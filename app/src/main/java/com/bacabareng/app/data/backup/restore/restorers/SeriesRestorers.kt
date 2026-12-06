@@ -96,22 +96,12 @@ class AnimeRestorer(
                 mediaRepository.addTitle(id, title.title, title.titleKind)
             }
             backup.seasons.forEach { season ->
-                // insertSeries already created the implicit season; reuse it
-                // when the backup season is implicit, otherwise create it.
-                val seasonId = if (season.seasonNumber == null) {
-                    animeRepository.getSeasons(seriesId).firstOrNull { it.seasonNumber == null }?.id
-                        ?: animeRepository.insertSeason(
-                            seriesId = seriesId,
-                            seasonNumber = null,
-                            kind = season.kind,
-                            remoteTitle = season.title,
-                            remoteEpisodeCount = season.episodeCount,
-                            remoteStartDate = season.startDate?.toInstantOrNull(),
-                            remoteEndDate = season.endDate?.toInstantOrNull(),
-                            remoteMemo = season.memo.toJsonObject(),
-                        )
-                } else {
-                    animeRepository.insertSeason(
+                // A second restore must reuse the season that is already
+                // there: the partial unique indexes allow one implicit and
+                // one numbered season per series, so a blind insert throws.
+                val seasonId = animeRepository.getSeasons(seriesId)
+                    .firstOrNull { it.seasonNumber == season.seasonNumber }?.id
+                    ?: animeRepository.insertSeason(
                         seriesId = seriesId,
                         seasonNumber = season.seasonNumber,
                         kind = season.kind,
@@ -121,8 +111,12 @@ class AnimeRestorer(
                         remoteEndDate = season.endDate?.toInstantOrNull(),
                         remoteMemo = season.memo.toJsonObject(),
                     )
-                }
+                // Episodes are unique per (season, kind, number): skip the
+                // ones this DB already has instead of inserting duplicates.
+                val seenEpisodes = animeRepository.getEpisodesBySeason(seasonId)
+                    .map { it.episodeKind to it.numberText }.toMutableSet()
                 season.episodes.forEach { episode ->
+                    if (!seenEpisodes.add(episode.episodeKind to episode.numberText)) return@forEach
                     animeRepository.insertEpisode(
                         seriesId = seriesId,
                         seasonId = seasonId,
@@ -219,20 +213,12 @@ class DramaRestorer(
                 mediaRepository.addTitle(id, title.title, title.titleKind)
             }
             backup.seasons.forEach { season ->
-                val seasonId = if (season.seasonNumber == null) {
-                    dramaRepository.getSeasons(showId).firstOrNull { it.seasonNumber == null }?.id
-                        ?: dramaRepository.insertSeason(
-                            showId = showId,
-                            seasonNumber = null,
-                            kind = season.kind,
-                            remoteTitle = season.title,
-                            remoteEpisodeCount = season.episodeCount,
-                            remoteStartDate = season.startDate?.toInstantOrNull(),
-                            remoteEndDate = season.endDate?.toInstantOrNull(),
-                            remoteMemo = season.memo.toJsonObject(),
-                        )
-                } else {
-                    dramaRepository.insertSeason(
+                // A second restore must reuse the season that is already
+                // there: the partial unique indexes allow one implicit and
+                // one numbered season per show, so a blind insert throws.
+                val seasonId = dramaRepository.getSeasons(showId)
+                    .firstOrNull { it.seasonNumber == season.seasonNumber }?.id
+                    ?: dramaRepository.insertSeason(
                         showId = showId,
                         seasonNumber = season.seasonNumber,
                         kind = season.kind,
@@ -242,8 +228,12 @@ class DramaRestorer(
                         remoteEndDate = season.endDate?.toInstantOrNull(),
                         remoteMemo = season.memo.toJsonObject(),
                     )
-                }
+                // Episodes are unique per (season, kind, number): skip the
+                // ones this DB already has instead of inserting duplicates.
+                val seenEpisodes = dramaRepository.getEpisodesBySeason(seasonId)
+                    .map { it.episodeKind to it.numberText }.toMutableSet()
                 season.episodes.forEach { episode ->
+                    if (!seenEpisodes.add(episode.episodeKind to episode.numberText)) return@forEach
                     dramaRepository.insertEpisode(
                         showId = showId,
                         seasonId = seasonId,
@@ -299,7 +289,12 @@ class CollectionRestorer(
 ) {
 
     suspend fun restore(rules: List<BackupCollectionRule>) {
+        // collection_rule has no unique key, so a second restore would
+        // silently duplicate every rule; skip the ones already stored.
+        val seenRules = collectionRuleRepository.getAll()
+            .map { Triple(it.name, it.mediaKind, it.ruleJson) }.toMutableSet()
         rules.forEach { rule ->
+            if (!seenRules.add(Triple(rule.name, rule.mediaKind, rule.ruleJson))) return@forEach
             collectionRuleRepository.insert(
                 name = rule.name,
                 mediaKind = rule.mediaKind,
@@ -347,12 +342,16 @@ class ReadingProfileRestorer(
 
     suspend fun restore(profiles: List<BackupReadingProfile>) {
         profiles.forEach { profile ->
-            val profileId = readingProfileRepository.insert(
-                name = profile.name,
-                settingsJson = profile.settingsJson,
-                isDefault = profile.isDefault,
-                createdAt = Instant.fromEpochMilliseconds(profile.createdAt),
-            )
+            // reading_profile.name is UNIQUE, so a second restore must
+            // reuse the stored profile instead of inserting a duplicate.
+            val profileId = readingProfileRepository.getAll()
+                .firstOrNull { it.name == profile.name }?.id
+                ?: readingProfileRepository.insert(
+                    name = profile.name,
+                    settingsJson = profile.settingsJson,
+                    isDefault = profile.isDefault,
+                    createdAt = Instant.fromEpochMilliseconds(profile.createdAt),
+                )
             profile.assignments.forEach { assignment ->
                 val mediaId = resolveIdentityKey(
                     mangaRepository, animeRepository, dramaRepository, assignment.identityKey,

@@ -30,7 +30,7 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.chunked
 import kotlinx.coroutines.launch
@@ -131,7 +131,10 @@ class BackupRestorer(
             restoreAmount += 1
         }
 
-        coroutineScope {
+        // supervisorScope: one child restorer failing must not cancel the
+        // siblings (a bad anime entry used to abort the whole restore).
+        // The first failure is still rethrown after every child finishes.
+        supervisorScope {
             val restoreCategoriesJob = if (options.categories) {
                 restoreCategories(backup.backupCategories)
             } else {
