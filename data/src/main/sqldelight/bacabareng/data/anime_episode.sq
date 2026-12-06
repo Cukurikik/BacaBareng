@@ -45,6 +45,11 @@ VALUES (
 )
 RETURNING id;
 
+getById:
+SELECT *
+FROM anime_episode
+WHERE id = :id;
+
 getBySeasonId:
 SELECT *
 FROM anime_episode

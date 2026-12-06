@@ -46,6 +46,11 @@ VALUES (
 )
 RETURNING id;
 
+getById:
+SELECT *
+FROM drama_episode
+WHERE id = :id;
+
 getBySeasonId:
 SELECT *
 FROM drama_episode

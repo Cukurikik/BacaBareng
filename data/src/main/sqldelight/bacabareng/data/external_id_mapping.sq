@@ -38,3 +38,9 @@ WHERE provider = :provider AND external_id = :externalId;
 deleteByEntity:
 DELETE FROM external_id_mapping
 WHERE media_kind = :mediaKind AND local_id = :localId;
+
+-- Reversing a merge (§3.4 step 4): removes only the mappings that were
+-- cross-copied by that merge, never user or provider mappings.
+deleteByProvenance:
+DELETE FROM external_id_mapping
+WHERE provenance = :provenance;

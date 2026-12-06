@@ -1,0 +1,239 @@
+package bacabareng.data.anime
+
+import app.cash.sqldelight.async.coroutines.awaitAsList
+import app.cash.sqldelight.async.coroutines.awaitAsOne
+import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
+import bacabareng.data.Database
+import bacabareng.data.subscribeToOne
+import bacabareng.domain.anime.model.AnimeEpisode
+import bacabareng.domain.anime.model.AnimeSeason
+import bacabareng.domain.anime.model.AnimeSeries
+import bacabareng.domain.anime.model.AnimeTrack
+import bacabareng.domain.anime.repository.AnimeRepository
+import bacabareng.domain.media.CompletionRule
+import bacabareng.domain.media.TitleNormalizer
+import bacabareng.domain.media.WatchStatus
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.JsonObject
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class AnimeRepositoryImpl(
+    private val database: Database,
+) : AnimeRepository {
+
+    override suspend fun getSeriesById(id: Long): AnimeSeries {
+        return database.anime_seriesQueries.getById(id, AnimeMapper::mapSeries).awaitAsOne()
+    }
+
+    override fun getSeriesByIdAsFlow(id: Long): Flow<AnimeSeries> {
+        return database.anime_seriesQueries.getById(id, AnimeMapper::mapSeries).subscribeToOne()
+    }
+
+    override suspend fun getSeriesByProviderRemoteId(provider: String, remoteId: String): AnimeSeries? {
+        return database.anime_seriesQueries
+            .getByProviderRemoteId(provider, remoteId, AnimeMapper::mapSeries)
+            .awaitAsOneOrNull()
+    }
+
+    override suspend fun insertSeries(
+        provider: String,
+        remoteId: String,
+        remoteTitle: String,
+        remoteSynopsis: String?,
+        remoteStatus: Int,
+        remoteFormat: Int,
+        remoteStartDate: Instant?,
+        remoteEndDate: Instant?,
+        remoteCover: String?,
+        remoteBanner: String?,
+        remoteEpisodeCount: Int?,
+        remoteDurationMin: Int?,
+        remoteStudios: List<String>?,
+        remoteGenres: List<String>?,
+        remoteMemo: JsonObject,
+    ): Long {
+        val now = Clock.System.now()
+        var seriesId = -1L
+        database.transaction {
+            seriesId = anime_seriesQueries.insertReturningId(
+                provider = provider,
+                remoteId = remoteId,
+                remoteTitle = remoteTitle,
+                normalizedTitle = TitleNormalizer.normalize(remoteTitle),
+                remoteSynopsis = remoteSynopsis,
+                remoteStatus = remoteStatus.toLong(),
+                remoteFormat = remoteFormat.toLong(),
+                remoteStartDate = remoteStartDate,
+                remoteEndDate = remoteEndDate,
+                remoteCover = remoteCover,
+                remoteBanner = remoteBanner,
+                remoteEpisodeCount = remoteEpisodeCount?.toLong(),
+                remoteDurationMin = remoteDurationMin?.toLong(),
+                remoteStudios = remoteStudios,
+                remoteGenres = remoteGenres,
+                remoteMemo = remoteMemo,
+                userFavoriteAt = null,
+                userNotes = "",
+                userStatus = WatchStatus.NONE.value.toLong(),
+                userScore = null,
+                userStartedAt = null,
+                userFinishedAt = null,
+                userRewatchCount = 0,
+                userNotifyAiring = false,
+                stateLastUpdate = now,
+                stateNextAiring = null,
+                stateInitialized = true,
+                updatedAt = now,
+                rowVersion = 1,
+                updatedBy = null,
+            ).executeAsOne()
+            // §4.2.2a: every series gets an implicit season in the same transaction.
+            anime_seasonQueries.insertReturningId(
+                seriesId = seriesId,
+                seasonNumber = null,
+                kind = "regular",
+                remoteTitle = null,
+                remoteEpisodeCount = remoteEpisodeCount?.toLong(),
+                remoteStartDate = remoteStartDate,
+                remoteEndDate = remoteEndDate,
+                remoteMemo = remoteMemo,
+                updatedAt = now,
+                rowVersion = 1,
+                updatedBy = null,
+            ).executeAsOne()
+            // The main title is mirrored into media_title (§3.5).
+            media_titleQueries.upsert(
+                mediaKind = "anime",
+                localId = seriesId,
+                title = remoteTitle,
+                normalizedTitle = TitleNormalizer.normalize(remoteTitle),
+                titleKind = "main",
+            )
+        }
+        return seriesId
+    }
+
+    override suspend fun getSeasons(seriesId: Long): List<AnimeSeason> {
+        return database.anime_seasonQueries.getBySeriesId(seriesId, AnimeMapper::mapSeason).awaitAsList()
+    }
+
+    override suspend fun getEpisodesBySeason(seasonId: Long): List<AnimeEpisode> {
+        return database.anime_episodeQueries.getBySeasonId(seasonId, AnimeMapper::mapEpisode).awaitAsList()
+    }
+
+    override suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?) {
+        val now = Clock.System.now()
+        database.transaction {
+            anime_episodeQueries.markWatched(
+                userWatched = watched,
+                userWatchedAt = watchedAt,
+                updatedAt = now,
+                updatedBy = null,
+                id = episodeId,
+            )
+            val seriesId = anime_episodeQueries.getById(episodeId, AnimeMapper::mapEpisode)
+                .executeAsOne().seriesId
+            reevaluateStatus(seriesId, now)
+        }
+    }
+
+    override suspend fun setUserStatus(seriesId: Long, status: WatchStatus): WatchStatus {
+        val now = Clock.System.now()
+        val series = getSeriesById(seriesId)
+        if (status == WatchStatus.COMPLETED) {
+            val watched = database.anime_episodeQueries.countRegularWatched(seriesId).awaitAsOne()
+            if (!CompletionRule.isCompleted(series.remoteEpisodeCount, watched)) {
+                return series.status
+            }
+        }
+        val finishedAt = when (status) {
+            WatchStatus.COMPLETED -> now
+            WatchStatus.WATCHING -> if (series.status == WatchStatus.COMPLETED) null else series.finishedAt
+            else -> series.finishedAt
+        }
+        database.anime_seriesQueries.updateUserState(
+            userFavoriteAt = series.favoriteAt,
+            userNotes = series.notes,
+            userStatus = status.value.toLong(),
+            userScore = series.score,
+            userStartedAt = series.startedAt,
+            userFinishedAt = finishedAt,
+            userRewatchCount = series.rewatchCount.toLong(),
+            userNotifyAiring = series.notifyAiring,
+            updatedAt = now,
+            updatedBy = null,
+            id = seriesId,
+        )
+        return status
+    }
+
+    override suspend fun getLibrary(): List<AnimeSeries> {
+        return database.anime_seriesQueries.getLibrary(AnimeMapper::mapSeries).awaitAsList()
+    }
+
+    override suspend fun getTracks(seriesId: Long): List<AnimeTrack> {
+        return database.anime_trackQueries.getBySeriesId(seriesId, AnimeMapper::mapTrack).awaitAsList()
+    }
+
+    override suspend fun deleteSeries(seriesId: Long) {
+        database.anime_seriesQueries.deleteById(seriesId)
+    }
+
+    /** Re-evaluates the series status after a watched-flag change (§4.5a). */
+    private fun reevaluateStatus(seriesId: Long, now: Instant) {
+        val series = anime_seriesQueries.getById(seriesId, AnimeMapper::mapSeries).executeAsOne()
+        val watched = anime_episodeQueries.countRegularWatched(seriesId).executeAsOne()
+        val effective = CompletionRule.reevaluate(series.status, series.remoteEpisodeCount, watched)
+        val completedNow = CompletionRule.isCompleted(series.remoteEpisodeCount, watched)
+        when {
+            effective != series.status -> {
+                anime_seriesQueries.updateUserState(
+                    userFavoriteAt = series.favoriteAt,
+                    userNotes = series.notes,
+                    userStatus = effective.value.toLong(),
+                    userScore = series.score,
+                    userStartedAt = series.startedAt,
+                    userFinishedAt = null,
+                    userRewatchCount = series.rewatchCount.toLong(),
+                    userNotifyAiring = series.notifyAiring,
+                    updatedAt = now,
+                    updatedBy = null,
+                    id = seriesId,
+                )
+                activity_eventQueries.insertReturningId(
+                    eventType = "status_change",
+                    mediaKind = "anime",
+                    localId = seriesId,
+                    detailJson = """{"from":"completed","to":"watching","reason":"episode_count_corrected"}""",
+                    occurredAt = now,
+                    deviceId = null,
+                    syncOpId = null,
+                )
+            }
+            completedNow && series.status == WatchStatus.WATCHING -> {
+                anime_seriesQueries.updateUserState(
+                    userFavoriteAt = series.favoriteAt,
+                    userNotes = series.notes,
+                    userStatus = WatchStatus.COMPLETED.value.toLong(),
+                    userScore = series.score,
+                    userStartedAt = series.startedAt,
+                    userFinishedAt = now,
+                    userRewatchCount = series.rewatchCount.toLong(),
+                    userNotifyAiring = series.notifyAiring,
+                    updatedAt = now,
+                    updatedBy = null,
+                    id = seriesId,
+                )
+            }
+        }
+    }
+}
