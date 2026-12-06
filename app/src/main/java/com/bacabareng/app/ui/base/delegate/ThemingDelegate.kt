@@ -11,8 +11,8 @@ interface ThemingDelegate {
     companion object {
         fun getThemeResIds(appTheme: AppTheme, isAmoled: Boolean): List<Int> {
             return buildList(2) {
-                add(themeResources.getOrDefault(appTheme, R.style.Theme_Bacabareng))
-                if (isAmoled) add(R.style.ThemeOverlay_Bacabareng_Amoled)
+                add(themeResources.getOrDefault(appTheme, R.style.Theme_BacaBareng))
+                if (isAmoled) add(R.style.ThemeOverlay_BacaBareng_Amoled)
             }
         }
     }
@@ -27,18 +27,18 @@ class ThemingDelegateImpl : ThemingDelegate {
 }
 
 private val themeResources: Map<AppTheme, Int> = mapOf(
-    AppTheme.MONET to R.style.Theme_Bacabareng_Monet,
-    AppTheme.CATPPUCCIN to R.style.Theme_Bacabareng_Catppuccin,
-    AppTheme.TOKYONIGHT to R.style.Theme_Bacabareng_TokyoNight,
-    AppTheme.GREEN_APPLE to R.style.Theme_Bacabareng_GreenApple,
-    AppTheme.LAVENDER to R.style.Theme_Bacabareng_Lavender,
-    AppTheme.MIDNIGHT_DUSK to R.style.Theme_Bacabareng_MidnightDusk,
-    AppTheme.MONOCHROME to R.style.Theme_Bacabareng_Monochrome,
-    AppTheme.NORD to R.style.Theme_Bacabareng_Nord,
-    AppTheme.STRAWBERRY_DAIQUIRI to R.style.Theme_Bacabareng_StrawberryDaiquiri,
-    AppTheme.TAKO to R.style.Theme_Bacabareng_Tako,
-    AppTheme.TEALTURQUOISE to R.style.Theme_Bacabareng_TealTurquoise,
-    AppTheme.YINYANG to R.style.Theme_Bacabareng_YinYang,
-    AppTheme.YOTSUBA to R.style.Theme_Bacabareng_Yotsuba,
-    AppTheme.TIDAL_WAVE to R.style.Theme_Bacabareng_TidalWave,
+    AppTheme.MONET to R.style.Theme_BacaBareng_Monet,
+    AppTheme.CATPPUCCIN to R.style.Theme_BacaBareng_Catppuccin,
+    AppTheme.TOKYONIGHT to R.style.Theme_BacaBareng_TokyoNight,
+    AppTheme.GREEN_APPLE to R.style.Theme_BacaBareng_GreenApple,
+    AppTheme.LAVENDER to R.style.Theme_BacaBareng_Lavender,
+    AppTheme.MIDNIGHT_DUSK to R.style.Theme_BacaBareng_MidnightDusk,
+    AppTheme.MONOCHROME to R.style.Theme_BacaBareng_Monochrome,
+    AppTheme.NORD to R.style.Theme_BacaBareng_Nord,
+    AppTheme.STRAWBERRY_DAIQUIRI to R.style.Theme_BacaBareng_StrawberryDaiquiri,
+    AppTheme.TAKO to R.style.Theme_BacaBareng_Tako,
+    AppTheme.TEALTURQUOISE to R.style.Theme_BacaBareng_TealTurquoise,
+    AppTheme.YINYANG to R.style.Theme_BacaBareng_YinYang,
+    AppTheme.YOTSUBA to R.style.Theme_BacaBareng_Yotsuba,
+    AppTheme.TIDAL_WAVE to R.style.Theme_BacaBareng_TidalWave,
 )
