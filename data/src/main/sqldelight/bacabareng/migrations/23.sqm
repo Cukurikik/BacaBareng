@@ -1,0 +1,231 @@
+-- v23: agregat anime + drama (ADR-01). Tabel baru saja; tabel lama tak disentuh.
+
+CREATE TABLE anime_series(
+    id INTEGER NOT NULL PRIMARY KEY,
+    provider TEXT NOT NULL,
+    remote_id TEXT NOT NULL,
+    remote_title TEXT NOT NULL,
+    normalized_title TEXT,
+    remote_synopsis TEXT,
+    remote_status INTEGER NOT NULL DEFAULT 0,
+    remote_format INTEGER NOT NULL DEFAULT 0,
+    remote_start_date INTEGER,
+    remote_end_date INTEGER,
+    remote_cover TEXT,
+    remote_banner TEXT,
+    remote_episode_count INTEGER,
+    remote_duration_min INTEGER,
+    remote_studios TEXT,
+    remote_genres TEXT,
+    remote_memo BLOB NOT NULL,
+    user_favorite_at INTEGER,
+    user_notes TEXT NOT NULL DEFAULT '',
+    user_status INTEGER NOT NULL DEFAULT 0,
+    user_score REAL,
+    user_started_at INTEGER,
+    user_finished_at INTEGER,
+    user_rewatch_count INTEGER NOT NULL DEFAULT 0,
+    user_notify_airing INTEGER NOT NULL DEFAULT 0,
+    state_last_update INTEGER,
+    state_next_airing INTEGER,
+    state_initialized INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(provider, remote_id)
+);
+
+CREATE INDEX anime_series_user_favorite_at_index ON anime_series(user_favorite_at) WHERE user_favorite_at IS NOT NULL;
+CREATE INDEX anime_series_normalized_title_index ON anime_series(normalized_title) WHERE normalized_title IS NOT NULL;
+CREATE INDEX anime_series_state_next_airing_index ON anime_series(state_next_airing) WHERE user_favorite_at IS NOT NULL;
+
+CREATE TABLE anime_season(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    season_number INTEGER,
+    kind TEXT NOT NULL DEFAULT 'regular',
+    remote_title TEXT,
+    remote_episode_count INTEGER,
+    remote_start_date INTEGER,
+    remote_end_date INTEGER,
+    remote_memo BLOB NOT NULL,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    FOREIGN KEY(series_id) REFERENCES anime_series(id) ON DELETE CASCADE
+);
+
+CREATE INDEX anime_season_series_index ON anime_season(series_id);
+CREATE UNIQUE INDEX anime_season_implicit_unique ON anime_season(series_id) WHERE season_number IS NULL;
+CREATE UNIQUE INDEX anime_season_number_unique ON anime_season(series_id, season_number) WHERE season_number IS NOT NULL;
+
+CREATE TABLE anime_episode(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL,
+    number_text TEXT NOT NULL,
+    number_sort REAL,
+    absolute_number INTEGER,
+    episode_kind TEXT NOT NULL DEFAULT 'regular',
+    remote_title TEXT,
+    remote_synopsis TEXT,
+    air_date INTEGER,
+    duration_min INTEGER,
+    remote_url TEXT,
+    remote_memo BLOB NOT NULL,
+    user_watched INTEGER NOT NULL DEFAULT 0,
+    user_watched_at INTEGER,
+    user_rewatch_count INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(season_id, episode_kind, number_text),
+    FOREIGN KEY(series_id) REFERENCES anime_series(id) ON DELETE CASCADE,
+    FOREIGN KEY(season_id) REFERENCES anime_season(id) ON DELETE CASCADE
+);
+
+CREATE INDEX anime_episode_series_air_index ON anime_episode(series_id, air_date);
+CREATE INDEX anime_episode_air_index ON anime_episode(air_date) WHERE air_date IS NOT NULL;
+CREATE INDEX anime_episode_season_order_index ON anime_episode(season_id, number_sort, absolute_number, id);
+CREATE INDEX anime_episode_series_watched_index ON anime_episode(series_id, user_watched);
+
+CREATE TABLE anime_track(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    tracker_id INTEGER NOT NULL,
+    remote_id INTEGER NOT NULL,
+    remote_url TEXT NOT NULL,
+    library_id INTEGER,
+    title TEXT NOT NULL,
+    status INTEGER NOT NULL,
+    score REAL NOT NULL,
+    last_episode_text TEXT,
+    episodes_watched INTEGER NOT NULL DEFAULT 0,
+    start_date INTEGER,
+    finish_date INTEGER,
+    private INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(series_id, tracker_id),
+    FOREIGN KEY(series_id) REFERENCES anime_series(id) ON DELETE CASCADE
+);
+
+CREATE INDEX anime_track_tracker_remote_index ON anime_track(tracker_id, remote_id);
+
+CREATE TABLE drama_show(
+    id INTEGER NOT NULL PRIMARY KEY,
+    provider TEXT NOT NULL,
+    remote_id TEXT NOT NULL,
+    remote_title TEXT NOT NULL,
+    normalized_title TEXT,
+    remote_synopsis TEXT,
+    remote_status INTEGER NOT NULL DEFAULT 0,
+    remote_country TEXT,
+    remote_show_type TEXT,
+    remote_network TEXT,
+    remote_original_language TEXT,
+    remote_start_date INTEGER,
+    remote_end_date INTEGER,
+    remote_cover TEXT,
+    remote_banner TEXT,
+    remote_episode_count INTEGER,
+    remote_duration_min INTEGER,
+    remote_studios TEXT,
+    remote_genres TEXT,
+    remote_memo BLOB NOT NULL,
+    user_favorite_at INTEGER,
+    user_notes TEXT NOT NULL DEFAULT '',
+    user_status INTEGER NOT NULL DEFAULT 0,
+    user_score REAL,
+    user_started_at INTEGER,
+    user_finished_at INTEGER,
+    user_rewatch_count INTEGER NOT NULL DEFAULT 0,
+    user_notify_airing INTEGER NOT NULL DEFAULT 0,
+    state_last_update INTEGER,
+    state_next_airing INTEGER,
+    state_initialized INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(provider, remote_id)
+);
+
+CREATE INDEX drama_show_user_favorite_at_index ON drama_show(user_favorite_at) WHERE user_favorite_at IS NOT NULL;
+CREATE INDEX drama_show_normalized_title_index ON drama_show(normalized_title) WHERE normalized_title IS NOT NULL;
+CREATE INDEX drama_show_state_next_airing_index ON drama_show(state_next_airing) WHERE user_favorite_at IS NOT NULL;
+
+CREATE TABLE drama_season(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    season_number INTEGER,
+    kind TEXT NOT NULL DEFAULT 'regular',
+    remote_title TEXT,
+    remote_episode_count INTEGER,
+    remote_start_date INTEGER,
+    remote_end_date INTEGER,
+    remote_memo BLOB NOT NULL,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    FOREIGN KEY(series_id) REFERENCES drama_show(id) ON DELETE CASCADE
+);
+
+CREATE INDEX drama_season_series_index ON drama_season(series_id);
+CREATE UNIQUE INDEX drama_season_implicit_unique ON drama_season(series_id) WHERE season_number IS NULL;
+CREATE UNIQUE INDEX drama_season_number_unique ON drama_season(series_id, season_number) WHERE season_number IS NOT NULL;
+
+CREATE TABLE drama_episode(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL,
+    number_text TEXT NOT NULL,
+    number_sort REAL,
+    absolute_number INTEGER,
+    broadcast_order INTEGER,
+    episode_kind TEXT NOT NULL DEFAULT 'regular',
+    remote_title TEXT,
+    remote_synopsis TEXT,
+    air_date INTEGER,
+    duration_min INTEGER,
+    remote_url TEXT,
+    remote_memo BLOB NOT NULL,
+    user_watched INTEGER NOT NULL DEFAULT 0,
+    user_watched_at INTEGER,
+    user_rewatch_count INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(season_id, episode_kind, number_text),
+    FOREIGN KEY(series_id) REFERENCES drama_show(id) ON DELETE CASCADE,
+    FOREIGN KEY(season_id) REFERENCES drama_season(id) ON DELETE CASCADE
+);
+
+CREATE INDEX drama_episode_series_air_index ON drama_episode(series_id, air_date);
+CREATE INDEX drama_episode_air_index ON drama_episode(air_date) WHERE air_date IS NOT NULL;
+CREATE INDEX drama_episode_season_order_index ON drama_episode(season_id, number_sort, absolute_number, id);
+CREATE INDEX drama_episode_series_watched_index ON drama_episode(series_id, user_watched);
+
+CREATE TABLE drama_track(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    tracker_id INTEGER NOT NULL,
+    remote_id INTEGER NOT NULL,
+    remote_url TEXT NOT NULL,
+    library_id INTEGER,
+    title TEXT NOT NULL,
+    status INTEGER NOT NULL,
+    score REAL NOT NULL,
+    last_episode_text TEXT,
+    episodes_watched INTEGER NOT NULL DEFAULT 0,
+    start_date INTEGER,
+    finish_date INTEGER,
+    private INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(series_id, tracker_id),
+    FOREIGN KEY(series_id) REFERENCES drama_show(id) ON DELETE CASCADE
+);
+
+CREATE INDEX drama_track_tracker_remote_index ON drama_track(tracker_id, remote_id);

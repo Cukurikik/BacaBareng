@@ -1,0 +1,49 @@
+import kotlin.Boolean;
+import kotlin.time.Instant;
+import kotlinx.serialization.json.JsonObject;
+
+CREATE TABLE drama_season(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    season_number INTEGER,
+    kind TEXT NOT NULL DEFAULT 'regular',
+    remote_title TEXT,
+    remote_episode_count INTEGER,
+    remote_start_date INTEGER AS Instant,
+    remote_end_date INTEGER AS Instant,
+    remote_memo BLOB AS JsonObject NOT NULL,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    FOREIGN KEY(series_id) REFERENCES drama_show(id) ON DELETE CASCADE
+);
+
+CREATE INDEX drama_season_series_index ON drama_season(series_id);
+CREATE UNIQUE INDEX drama_season_implicit_unique ON drama_season(series_id) WHERE season_number IS NULL;
+CREATE UNIQUE INDEX drama_season_number_unique ON drama_season(series_id, season_number) WHERE season_number IS NOT NULL;
+
+insertReturningId:
+INSERT INTO drama_season(
+    series_id, season_number, kind, remote_title, remote_episode_count,
+    remote_start_date, remote_end_date, remote_memo, updated_at, row_version, updated_by
+)
+VALUES (
+    :seriesId, :seasonNumber, :kind, :remoteTitle, :remoteEpisodeCount,
+    :remoteStartDate, :remoteEndDate, :remoteMemo, :updatedAt, :rowVersion, :updatedBy
+)
+RETURNING id;
+
+getBySeriesId:
+SELECT *
+FROM drama_season
+WHERE series_id = :seriesId
+ORDER BY season_number;
+
+getImplicitSeason:
+SELECT *
+FROM drama_season
+WHERE series_id = :seriesId AND season_number IS NULL;
+
+deleteById:
+DELETE FROM drama_season
+WHERE id = :id;

@@ -1,0 +1,63 @@
+import kotlin.Boolean;
+import kotlin.time.Instant;
+
+CREATE TABLE drama_track(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    tracker_id INTEGER NOT NULL,
+    remote_id INTEGER NOT NULL,
+    remote_url TEXT NOT NULL,
+    library_id INTEGER,
+    title TEXT NOT NULL,
+    status INTEGER NOT NULL,
+    score REAL NOT NULL,
+    last_episode_text TEXT,
+    episodes_watched INTEGER NOT NULL DEFAULT 0,
+    start_date INTEGER AS Instant,
+    finish_date INTEGER AS Instant,
+    private INTEGER AS Boolean NOT NULL DEFAULT 0,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(series_id, tracker_id),
+    FOREIGN KEY(series_id) REFERENCES drama_show(id) ON DELETE CASCADE
+);
+
+CREATE INDEX drama_track_tracker_remote_index ON drama_track(tracker_id, remote_id);
+
+-- Insert with row_version = 1; on conflict bump +1 (mirror of manga_track).
+upsert:
+INSERT INTO drama_track(
+    series_id, tracker_id, remote_id, remote_url, library_id, title, status, score,
+    last_episode_text, episodes_watched, start_date, finish_date, private,
+    updated_at, row_version, updated_by
+)
+VALUES (
+    :seriesId, :trackerId, :remoteId, :remoteUrl, :libraryId, :title, :status, :score,
+    :lastEpisodeText, :episodesWatched, :startDate, :finishDate, :private,
+    :updatedAt, 1, :updatedBy
+)
+ON CONFLICT(series_id, tracker_id) DO UPDATE SET
+    remote_id = excluded.remote_id,
+    remote_url = excluded.remote_url,
+    library_id = excluded.library_id,
+    title = excluded.title,
+    status = excluded.status,
+    score = excluded.score,
+    last_episode_text = excluded.last_episode_text,
+    episodes_watched = excluded.episodes_watched,
+    start_date = excluded.start_date,
+    finish_date = excluded.finish_date,
+    private = excluded.private,
+    updated_at = excluded.updated_at,
+    row_version = row_version + 1,
+    updated_by = excluded.updated_by;
+
+getBySeriesId:
+SELECT *
+FROM drama_track
+WHERE series_id = :seriesId;
+
+deleteBySeriesAndTracker:
+DELETE FROM drama_track
+WHERE series_id = :seriesId AND tracker_id = :trackerId;

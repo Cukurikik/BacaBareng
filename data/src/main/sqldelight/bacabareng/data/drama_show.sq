@@ -1,0 +1,128 @@
+import kotlin.Boolean;
+import kotlin.collections.List;
+import kotlin.time.Instant;
+import kotlinx.serialization.json.JsonObject;
+
+CREATE TABLE drama_show(
+    id INTEGER NOT NULL PRIMARY KEY,
+    provider TEXT NOT NULL,
+    remote_id TEXT NOT NULL,
+    remote_title TEXT NOT NULL,
+    normalized_title TEXT,
+    remote_synopsis TEXT,
+    remote_status INTEGER NOT NULL DEFAULT 0,
+    remote_country TEXT,
+    remote_show_type TEXT,
+    remote_network TEXT,
+    remote_original_language TEXT,
+    remote_start_date INTEGER AS Instant,
+    remote_end_date INTEGER AS Instant,
+    remote_cover TEXT,
+    remote_banner TEXT,
+    remote_episode_count INTEGER,
+    remote_duration_min INTEGER,
+    remote_studios TEXT AS List<String>,
+    remote_genres TEXT AS List<String>,
+    remote_memo BLOB AS JsonObject NOT NULL,
+    user_favorite_at INTEGER AS Instant,
+    user_notes TEXT NOT NULL DEFAULT '',
+    user_status INTEGER NOT NULL DEFAULT 0,
+    user_score REAL,
+    user_started_at INTEGER AS Instant,
+    user_finished_at INTEGER AS Instant,
+    user_rewatch_count INTEGER NOT NULL DEFAULT 0,
+    user_notify_airing INTEGER AS Boolean NOT NULL DEFAULT 0,
+    state_last_update INTEGER AS Instant,
+    state_next_airing INTEGER AS Instant,
+    state_initialized INTEGER AS Boolean NOT NULL DEFAULT 0,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(provider, remote_id)
+);
+
+CREATE INDEX drama_show_user_favorite_at_index ON drama_show(user_favorite_at) WHERE user_favorite_at IS NOT NULL;
+CREATE INDEX drama_show_normalized_title_index ON drama_show(normalized_title) WHERE normalized_title IS NOT NULL;
+CREATE INDEX drama_show_state_next_airing_index ON drama_show(state_next_airing) WHERE user_favorite_at IS NOT NULL;
+
+insertReturningId:
+INSERT INTO drama_show(
+    provider, remote_id, remote_title, normalized_title, remote_synopsis, remote_status,
+    remote_country, remote_show_type, remote_network, remote_original_language,
+    remote_start_date, remote_end_date, remote_cover, remote_banner, remote_episode_count,
+    remote_duration_min, remote_studios, remote_genres, remote_memo, user_favorite_at, user_notes,
+    user_status, user_score, user_started_at, user_finished_at, user_rewatch_count, user_notify_airing,
+    state_last_update, state_next_airing, state_initialized, updated_at, row_version, updated_by
+)
+VALUES (
+    :provider, :remoteId, :remoteTitle, :normalizedTitle, :remoteSynopsis, :remoteStatus,
+    :remoteCountry, :remoteShowType, :remoteNetwork, :remoteOriginalLanguage,
+    :remoteStartDate, :remoteEndDate, :remoteCover, :remoteBanner, :remoteEpisodeCount,
+    :remoteDurationMin, :remoteStudios, :remoteGenres, :remoteMemo, :userFavoriteAt, :userNotes,
+    :userStatus, :userScore, :userStartedAt, :userFinishedAt, :userRewatchCount, :userNotifyAiring,
+    :stateLastUpdate, :stateNextAiring, :stateInitialized, :updatedAt, :rowVersion, :updatedBy
+)
+RETURNING id;
+
+getById:
+SELECT *
+FROM drama_show
+WHERE id = :id;
+
+getByProviderRemoteId:
+SELECT *
+FROM drama_show
+WHERE provider = :provider AND remote_id = :remoteId;
+
+-- User-state change: bumps row_version (section 4.7). The repository, not
+-- this query, enforces that user_status = 2 (completed) only passes the
+-- completion rule of section 4.5a.
+updateUserState:
+UPDATE drama_show
+SET user_favorite_at = :userFavoriteAt,
+    user_notes = :userNotes,
+    user_status = :userStatus,
+    user_score = :userScore,
+    user_started_at = :userStartedAt,
+    user_finished_at = :userFinishedAt,
+    user_rewatch_count = :userRewatchCount,
+    user_notify_airing = :userNotifyAiring,
+    row_version = row_version + 1,
+    updated_at = :updatedAt,
+    updated_by = :updatedBy
+WHERE id = :id;
+
+-- Metadata refresh never bumps row_version (section 4.7).
+updateMetadata:
+UPDATE drama_show
+SET remote_title = :remoteTitle,
+    normalized_title = :normalizedTitle,
+    remote_synopsis = :remoteSynopsis,
+    remote_status = :remoteStatus,
+    remote_country = :remoteCountry,
+    remote_show_type = :remoteShowType,
+    remote_network = :remoteNetwork,
+    remote_original_language = :remoteOriginalLanguage,
+    remote_start_date = :remoteStartDate,
+    remote_end_date = :remoteEndDate,
+    remote_cover = :remoteCover,
+    remote_banner = :remoteBanner,
+    remote_episode_count = :remoteEpisodeCount,
+    remote_duration_min = :remoteDurationMin,
+    remote_studios = :remoteStudios,
+    remote_genres = :remoteGenres,
+    remote_memo = :remoteMemo,
+    state_last_update = :stateLastUpdate,
+    state_next_airing = :stateNextAiring,
+    state_initialized = :stateInitialized
+WHERE id = :id;
+
+deleteById:
+DELETE FROM drama_show
+WHERE id = :id;
+
+getLibrary:
+SELECT *
+FROM drama_show
+WHERE user_favorite_at IS NOT NULL
+ORDER BY user_favorite_at DESC;

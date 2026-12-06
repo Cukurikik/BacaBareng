@@ -1,0 +1,99 @@
+import kotlin.Boolean;
+import kotlin.time.Instant;
+import kotlinx.serialization.json.JsonObject;
+
+CREATE TABLE drama_episode(
+    id INTEGER NOT NULL PRIMARY KEY,
+    series_id INTEGER NOT NULL,
+    season_id INTEGER NOT NULL,
+    number_text TEXT NOT NULL,
+    number_sort REAL,
+    absolute_number INTEGER,
+    broadcast_order INTEGER,
+    episode_kind TEXT NOT NULL DEFAULT 'regular',
+    remote_title TEXT,
+    remote_synopsis TEXT,
+    air_date INTEGER AS Instant,
+    duration_min INTEGER,
+    remote_url TEXT,
+    remote_memo BLOB AS JsonObject NOT NULL,
+    user_watched INTEGER AS Boolean NOT NULL DEFAULT 0,
+    user_watched_at INTEGER AS Instant,
+    user_rewatch_count INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
+    UNIQUE(season_id, episode_kind, number_text),
+    FOREIGN KEY(series_id) REFERENCES drama_show(id) ON DELETE CASCADE,
+    FOREIGN KEY(season_id) REFERENCES drama_season(id) ON DELETE CASCADE
+);
+
+CREATE INDEX drama_episode_series_air_index ON drama_episode(series_id, air_date);
+CREATE INDEX drama_episode_air_index ON drama_episode(air_date) WHERE air_date IS NOT NULL;
+CREATE INDEX drama_episode_season_order_index ON drama_episode(season_id, number_sort, absolute_number, id);
+CREATE INDEX drama_episode_series_watched_index ON drama_episode(series_id, user_watched);
+
+insertReturningId:
+INSERT INTO drama_episode(
+    series_id, season_id, number_text, number_sort, absolute_number, broadcast_order, episode_kind,
+    remote_title, remote_synopsis, air_date, duration_min, remote_url, remote_memo,
+    user_watched, user_watched_at, user_rewatch_count, updated_at, row_version, updated_by
+)
+VALUES (
+    :seriesId, :seasonId, :numberText, :numberSort, :absoluteNumber, :broadcastOrder, :episodeKind,
+    :remoteTitle, :remoteSynopsis, :airDate, :durationMin, :remoteUrl, :remoteMemo,
+    :userWatched, :userWatchedAt, :userRewatchCount, :updatedAt, :rowVersion, :updatedBy
+)
+RETURNING id;
+
+getBySeasonId:
+SELECT *
+FROM drama_episode
+WHERE season_id = :seasonId
+ORDER BY number_sort, absolute_number, id;
+
+getBySeriesId:
+SELECT *
+FROM drama_episode
+WHERE series_id = :seriesId
+ORDER BY air_date, id;
+
+-- Marking watched is a user-state change: bumps row_version.
+markWatched:
+UPDATE drama_episode
+SET user_watched = :userWatched,
+    user_watched_at = :userWatchedAt,
+    row_version = row_version + 1,
+    updated_at = :updatedAt,
+    updated_by = :updatedBy
+WHERE id = :id;
+
+-- Metadata refresh never bumps row_version (section 4.7).
+updateMetadata:
+UPDATE drama_episode
+SET number_text = :numberText,
+    number_sort = :numberSort,
+    absolute_number = :absoluteNumber,
+    broadcast_order = :broadcastOrder,
+    episode_kind = :episodeKind,
+    remote_title = :remoteTitle,
+    remote_synopsis = :remoteSynopsis,
+    air_date = :airDate,
+    duration_min = :durationMin,
+    remote_url = :remoteUrl,
+    remote_memo = :remoteMemo
+WHERE id = :id;
+
+countRegularTotal:
+SELECT count(*)
+FROM drama_episode
+WHERE series_id = :seriesId AND episode_kind = 'regular';
+
+countRegularWatched:
+SELECT count(*)
+FROM drama_episode
+WHERE series_id = :seriesId AND episode_kind = 'regular' AND user_watched = 1;
+
+deleteById:
+DELETE FROM drama_episode
+WHERE id = :id;
