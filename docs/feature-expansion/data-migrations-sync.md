@@ -1,0 +1,127 @@
+# Data, Migrations & Sync — Stage 3
+
+Stage 3 lays the persistence foundation for the 30-feature expansion
+(design: `05-data-model-and-migrations.md`). Schema v21–v24, all
+additive. Nothing in this stage changes what the user sees yet — the
+anime/drama screens, universal search and sync transport land in later
+stages. What it does change: the database can now hold anime, drama,
+cross-provider identity, collections, activity and reading profiles,
+and backups carry them too.
+
+## Schema versions
+
+| Version | Content |
+|---|---|
+| v21 | Sync columns (`updated_at`, `row_version`, `updated_by`) on manga/chapter/history/manga_track + `sync_outbox`, `sync_applied_op`, `sync_state`; 3 views recreated byte-identical |
+| v22 | `external_id_mapping`, `media_title`, `media_relation` + `manga.normalized_title`; views recreated unchanged |
+| v23 | 8 anime/drama tables + indexes. No Anoboy/Jucelebrity data migration in SQL; no view touch |
+| v24 | `collection_rule`, `media_enrichment`, `media_availability`, `activity_event`, `manga_genre`, `reading_profile`, `media_profile` + indexes; no view touch |
+
+Every new table has a matching `.sq` file, so `Schema.create` (fresh
+install) and `Schema.migrate` (upgrade) produce identical schemas —
+verified by `MigrationCreateEqualsMigrateTest` and, locally, by the
+`/tmp/verify_migrations.py` harness (create == migrate, 79 objects at
+v24).
+
+## Contract deviations (reported to the coordinator)
+
+1. **Design §8.3 assumed `migrate(driver, 0, 20)` works.** It does not:
+   `1.sqm` updates `manga_sync` and `2.sqm` alters `mangas` — the 1–20
+   chain assumes the legacy Mihon schema already exists and fails on an
+   empty database. The migration test fixture therefore builds v20 from
+   a frozen snapshot (`data/src/test/resources/.../v20-schema.sql`,
+   extracted from the v20 `.sq` files) and sets `PRAGMA user_version =
+   20`. The chain under test is 20 → 24.
+2. **D-08 scope note.** The test-dependency commit also added
+   `kotlinx-coroutines-test` and the JUnit Platform launcher, mirroring
+   the domain/app modules — the design §8.2 named only the test bundle
+   and the SQLite driver.
+3. **`updated_by` is NULL, not the device id.** `installationId` lives
+   in the app module (`BasePreferences`); the data module cannot see
+   it. Repositories pass `updated_by = null` (unknown writer, never an
+   empty string) until Stage 4 wires the device id. No outbox rows are
+   written in Stage 3, so the deterministic `op_id` rule (R10) is not
+   violated.
+
+## Versioning rules (§4.7)
+
+- A user-state change bumps `row_version` +1 and writes `updated_at` /
+  `updated_by` in the same statement. A metadata refresh never bumps.
+- New rows post-v21 start at `row_version = 1`; old rows backfill to 0
+  with `updated_at`/`updated_by` NULL.
+- `remote_memo BLOB NOT NULL` without DEFAULT (manga pattern).
+- NULL = unknown, never 0. `remote_episode_count` NULL means "unknown",
+  never "0 episodes".
+
+## Completion rule (§4.5a)
+
+A series is completed iff `remote_episode_count` is known and > 0 and
+every regular episode is watched. Specials never count. Completion is
+derived by the repository on every watched-flag change and every status
+write — never stored as a synced value. If the provider later corrects
+the count upward, a completed series returns to WATCHING automatically
+(with a `status_change` row in `activity_event`).
+
+## Titles, identity, merge (§3.3–§3.5)
+
+- `TitleNormalizer` (domain, pure, `NORMALIZER_VERSION = 1`): lowercase,
+  punctuation → space, collapse spaces, drop trailing filler words
+  (manga/manhwa/manhua/anime/drama), empty → NULL. Two titles that
+  normalize the same are **candidates**, never proof.
+- Same work needs strong proof (§3.4): a shared `(provider,
+  external_id)` with confidence ≥ 0.8 on both sides or a verified
+  mapping, or a verified `same_work` relation. Merge never deletes: it
+  creates the relation + cross-copies mappings (`provenance =
+  'merge:<relation_id>'`); unlinking deletes exactly those rows.
+- The main title is mirrored into `media_title` (`title_kind='main'`)
+  in the same transaction as the series insert and by the backfill job
+  for manga.
+
+## Backfill (app job, not SQL)
+
+`BackfillWorker` (enqueued once from `App.onCreate`, KEEP) fills
+`manga.normalized_title` (+ mirrors the main title into `media_title`)
+and `manga_genre` in chunks of 500. Both statements are idempotent, so
+re-running after a crash or kill is a no-op. It never blocks app start.
+
+## Anoboy / Jucelebrity linking (§7.5, D-06)
+
+`LinkMangaToSeries` creates an `anime_series`/`drama_show` (provider
+`anoboy`/`jucelebrity`, `remote_id` = manga URL) + mappings + a
+verified `same_work` relation. Offered one-by-one when the entry is
+opened, with user confirmation. The old manga row is never deleted or
+hidden automatically. The UI prompt hook belongs to Agent 10.
+
+## Backup (§6)
+
+- Top-level Proto fields: 107 anime, 108 drama, 109 collections, 110
+  activity, 111 reading profiles; `BackupManga` 114 externalIds, 115
+  titles. Numbers are permanent once used (§6.1).
+- Activity events and profile assignments store a stable `identityKey`
+  (`manga:<source>:<url>` / `anime|drama:<provider>:<remoteId>`) beside
+  the local id, because local ids do not survive a restore; the
+  restorer resolves the key and skips what it cannot resolve.
+- NOT backed up (§6.3): enrichment, availability, outbox. A restore of
+  a pre-v24 backup decodes with empty new lists (tested).
+- Full file-level round-trip (export → wipe DB → import → compare)
+  needs an Android Context/Uri and is a device/CI job, not a JVM unit
+  test; `BackupRoundTripTest` proves every new field survives the wire
+  format at the model level.
+
+## Tests
+
+| Test | What it proves |
+|---|---|
+| `MigrationV20ToV21Test`, `MigrationV21ToV22Test`, `MigrationV22ToV23Test`, `MigrationV23ToV24Test` | Each step keeps the F-01–F-12 fixture intact; new tables start empty; constraints (UNIQUE, FK cascade, partial unique indexes) hold |
+| `MigrationChainTest` | 20 → 24 in one step and step by step land on the same data |
+| `MigrationCreateEqualsMigrateTest` | Fresh create == migrated schema (tables, columns via PRAGMA table_info, indexes, views, triggers) |
+| `MigrationFailureTest` | A throwing transaction rolls back completely; re-migrating is a no-op |
+| `SyncVersioningTest` | §4.7: conditional bumps, upsert 1→2, duplicate op_id rejected |
+| `MediaDomainTest` | TitleNormalizer, CompletionRule, SyncOpId format + blank-id refusal, merge evidence |
+| `BackupRoundTripTest` | New backup fields survive ProtoBuf encode/decode; old backups decode with empty new lists |
+
+Counts (from disk): data module 9 test files; domain module
+`MediaDomainTest` 4 test classes (TitleNormalizer 7, CompletionRule 2,
+SyncOpId 2, MediaMerger 4 = 15 tests). Execution is CI's job — the
+local Gradle daemon is blocked (DECISIONS #20) and no test is claimed
+green without a CI run.
