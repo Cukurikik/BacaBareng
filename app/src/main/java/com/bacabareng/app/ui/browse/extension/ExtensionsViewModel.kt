@@ -124,19 +124,20 @@ class ExtensionsViewModel(
         isRefreshing,
         preferences.extensionUpdatesCount.changes(),
         basePreferences.extensionInstaller.changes(),
-        languageFilter,
-    ) { items, searchQuery, isRefreshing, updates, installer, language ->
+    ) { items, searchQuery, isRefreshing, updates, installer ->
         State(
             isLoading = items == null,
             isRefreshing = isRefreshing,
             items = items?.first.orEmpty(),
             languages = items?.second.orEmpty(),
-            selectedLanguage = language,
             updates = updates,
             installer = installer,
             searchQuery = searchQuery,
         )
     }
+        // combine() only has typed overloads up to five flows, so the
+        // language filter joins through a second combine instead.
+        .combine(languageFilter) { state, language -> state.copy(selectedLanguage = language) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
 
     fun selectLanguage(language: String?) {

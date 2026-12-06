@@ -59,12 +59,13 @@ fun UpdatesTab() {
             property(updatesPreferences).set(value)
         },
         onClearFilters = {
-            with(updatesPreferences) {
-                filterUnread.set(TriState.DISABLED)
-                filterBookmarked.set(TriState.DISABLED)
-                filterDownloaded.set(TriState.DISABLED)
-                filterStarted.set(TriState.DISABLED)
-            }
+            // Qualified on purpose: the local filterUnread/filterBookmarked/
+            // filterDownloaded/filterStarted vals above are TriState values,
+            // not the preferences these names refer to here.
+            updatesPreferences.filterUnread.set(TriState.DISABLED)
+            updatesPreferences.filterBookmarked.set(TriState.DISABLED)
+            updatesPreferences.filterDownloaded.set(TriState.DISABLED)
+            updatesPreferences.filterStarted.set(TriState.DISABLED)
         },
         onClickCover = { item -> navigator.push(MangaRoute(item.update.mangaId)) },
         onSelectAll = viewModel::toggleAllSelection,
