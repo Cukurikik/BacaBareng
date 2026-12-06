@@ -43,6 +43,19 @@ interface MangaRepository {
 
     suspend fun getExcludedScanlators(mangaId: Long): Set<String>
 
+    /**
+     * Backfill (v22/v24, idempotent): manga written before the migrations
+     * have NULL normalized_title and no manga_genre rows. The app job
+     * fills them in chunks; re-running is a no-op.
+     */
+    suspend fun getMangaWithoutNormalizedTitle(limit: Long): List<Manga>
+
+    suspend fun updateNormalizedTitle(id: Long, normalizedTitle: String?)
+
+    suspend fun getMangaForGenreBackfill(limit: Long): List<Pair<Long, List<String>>>
+
+    suspend fun insertMangaGenres(mangaId: Long, genres: List<String>)
+
     suspend fun getExcludedScanlatorsByMangaIds(mangaIds: List<Long>): Map<Long, List<String>>
 
     fun getExcludedScanlatorsAsFlow(mangaId: Long): Flow<Set<String>>

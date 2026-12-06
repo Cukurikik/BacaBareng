@@ -150,6 +150,28 @@ class MangaRepositoryImpl(
             .toSet()
     }
 
+    override suspend fun getMangaWithoutNormalizedTitle(limit: Long): List<Manga> {
+        return database.mangaQueries.getWithoutNormalizedTitle(limit, MangaMapper::mapManga).awaitAsList()
+    }
+
+    override suspend fun updateNormalizedTitle(id: Long, normalizedTitle: String?) {
+        database.mangaQueries.updateNormalizedTitle(normalizedTitle, id)
+    }
+
+    override suspend fun getMangaForGenreBackfill(limit: Long): List<Pair<Long, List<String>>> {
+        return database.mangaQueries.getForGenreBackfill(limit) { id, remoteGenre ->
+            id to (remoteGenre ?: emptyList())
+        }.awaitAsList()
+    }
+
+    override suspend fun insertMangaGenres(mangaId: Long, genres: List<String>) {
+        database.transaction {
+            genres.forEach { genre ->
+                database.manga_genreQueries.insert(mangaId, genre)
+            }
+        }
+    }
+
     override suspend fun getExcludedScanlatorsByMangaIds(mangaIds: List<Long>): Map<Long, List<String>> {
         return database.excluded_scanlatorQueries
             .getExcludedScanlatorsByMangaIds(mangaIds)

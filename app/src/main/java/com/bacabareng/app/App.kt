@@ -48,6 +48,7 @@ import com.bacabareng.app.data.coil.InstalledSourceIconKeyer
 import com.bacabareng.app.data.coil.MangaCoverFetcher
 import com.bacabareng.app.data.coil.MangaCoverKeyer
 import com.bacabareng.app.data.coil.MangaKeyer
+import com.bacabareng.app.data.migration.BackfillWorker
 import com.bacabareng.app.data.notification.Notifications
 import com.bacabareng.app.extension.ExtensionManager
 import com.bacabareng.app.network.NetworkHelper
@@ -188,6 +189,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
         // Updates widget update
         widgetManager.init(scope)
+
+        // Idempotent v22/v24 backfill (normalized titles + manga genres).
+        // Runs once in the background; re-running after a kill is a no-op.
+        BackfillWorker.enqueue(this)
 
         if (!LogcatLogger.isInstalled) {
             val minLogPriority = when {

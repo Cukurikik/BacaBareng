@@ -324,3 +324,25 @@ insertNetworkManga {
     WHERE source_id = :sourceId
     AND remote_url = :remoteUrl;
 }
+
+-- Backfill (v22/v24): rows written before the migration have NULL
+-- normalized_title and no manga_genre rows. The app job fills them in
+-- chunks; both statements are idempotent (WHERE ... IS NULL / NOT IN).
+getWithoutNormalizedTitle:
+SELECT *
+FROM manga
+WHERE normalized_title IS NULL
+LIMIT :limit;
+
+updateNormalizedTitle:
+UPDATE manga
+SET normalized_title = :normalizedTitle
+WHERE id = :id AND normalized_title IS NULL;
+
+getForGenreBackfill:
+SELECT id, remote_genre
+FROM manga
+WHERE remote_genre IS NOT NULL AND remote_genre != ''
+AND id NOT IN (SELECT manga_id FROM manga_genre)
+ORDER BY id
+LIMIT :limit;
