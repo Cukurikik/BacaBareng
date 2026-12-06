@@ -1,12 +1,12 @@
-import com.android.build.api.variant.ApplicationVariant
-import com.android.build.api.variant.BuildConfigField
-import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import bacabareng.gradle.Config
 import bacabareng.gradle.getCurrentTime
 import bacabareng.gradle.getLatestCommitCount
 import bacabareng.gradle.getLatestCommitSha
 import bacabareng.gradle.getLatestCommitTime
 import bacabareng.gradle.tasks.ReplaceShortcutsPlaceholderTask
+import com.android.build.api.variant.ApplicationVariant
+import com.android.build.api.variant.BuildConfigField
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.io.FileInputStream
 import java.util.Properties
 

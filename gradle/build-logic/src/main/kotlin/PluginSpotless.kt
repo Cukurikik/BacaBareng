@@ -1,7 +1,7 @@
-import com.diffplug.gradle.spotless.SpotlessExtension
 import bacabareng.gradle.extensions.alias
 import bacabareng.gradle.extensions.libs
 import bacabareng.gradle.extensions.plugins
+import com.diffplug.gradle.spotless.SpotlessExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure

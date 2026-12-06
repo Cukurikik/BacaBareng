@@ -1,7 +1,7 @@
 package bacabareng.gradle.configurations
 
-import com.gradleup.tapmoc.configureJavaCompatibility
 import bacabareng.gradle.extensions.bacabarengx
+import com.gradleup.tapmoc.configureJavaCompatibility
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
