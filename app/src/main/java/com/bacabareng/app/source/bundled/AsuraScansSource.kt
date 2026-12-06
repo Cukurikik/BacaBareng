@@ -15,7 +15,7 @@ import java.net.URLEncoder
  * Keyakinan: sebagian Terverifikasi-curl (2026-12-06), sebagian
  * Belum-terverifikasi. Yang terverifikasi dari HTML mentah yang di-curl:
  * katalog browse (`div.series-card` berisi `a[href^=/comics/]` + `img`
- * cover `cdn.asurascans.com/asura-images/covers/*` + `h3` judul + badge
+ * cover `cdn.asurascans.com/asura-images/covers/...` + `h3` judul + badge
  * status `span.capitalize`, 40 kartu per halaman, paginasi
  * `/browse/comics?page=N`); urutan populer berubah dengan
  * `?sort=popular` (kartu pertama Damn Reincarnation, Overgeared,

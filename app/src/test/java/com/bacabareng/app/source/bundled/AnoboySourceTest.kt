@@ -92,10 +92,13 @@ class AnoboySourceTest {
     @Test
     fun `parses series details and episode list`() {
         val document = Jsoup.parse(detailHtml)
-        val manga = source.parseDetails(document, SManga.create().apply {
-            url = "/anime/one-piece/"
-            title = "One Piece"
-        })
+        val manga = source.parseDetails(
+            document,
+            SManga.create().apply {
+                url = "/anime/one-piece/"
+                title = "One Piece"
+            },
+        )
 
         manga.title shouldBe "One Piece"
         manga.author shouldBe "Toei Animation"

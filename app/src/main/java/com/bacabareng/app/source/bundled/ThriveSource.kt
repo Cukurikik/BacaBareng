@@ -95,7 +95,7 @@ class ThriveSource : BundledHttpSource() {
         if (href.isBlank()) return null
         val title = link.selectFirst("div.line-clamp-2")?.text()?.trim()
             ?: link.attr("title").trim()
-            .ifEmpty { link.selectFirst("img")?.attr("alt")?.trim().orEmpty() }
+                .ifEmpty { link.selectFirst("img")?.attr("alt")?.trim().orEmpty() }
         if (title.isBlank()) return null
         return SManga.create().apply {
             url = href.removePrefix(baseUrl)

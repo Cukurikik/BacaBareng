@@ -131,6 +131,7 @@ class ThriveSourceTest {
         pages.size shouldBe 3
         pages[0].imageUrl shouldBe
             "https://cdn.thrive.moe/data/344a57ae4cb0158dfad14bce96a2ff24/1-2ee3699fa8053aacf96dff550871500072c805c9e7a83a703850c89fe45f544d.png"
-        pages[2].imageUrl?.endsWith("3-63a9acdc29b9245ae628a508a289b596296c9baa1e0d911a2affd6c9d27ec9e0.png") shouldBe true
+        pages[2].imageUrl?.endsWith("3-63a9acdc29b9245ae628a508a289b596296c9baa1e0d911a2affd6c9d27ec9e0.png") shouldBe
+            true
     }
 }

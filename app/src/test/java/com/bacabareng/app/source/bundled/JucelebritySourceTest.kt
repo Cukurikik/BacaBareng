@@ -91,10 +91,13 @@ class JucelebritySourceTest {
     @Test
     fun `parses TV series details and episode list`() {
         val document = Jsoup.parse(tvDetailHtml)
-        val manga = source.parseDetails(document, SManga.create().apply {
-            url = "/tv/agent-kim-reactivated-2026/"
-            title = "Agent Kim Reactivated (2026)"
-        })
+        val manga = source.parseDetails(
+            document,
+            SManga.create().apply {
+                url = "/tv/agent-kim-reactivated-2026/"
+                title = "Agent Kim Reactivated (2026)"
+            },
+        )
 
         manga.title shouldBe "Agent Kim Reactivated (2026)"
         manga.genre shouldBe "Action & Adventure, Crime, Drama, Trending"
@@ -112,10 +115,13 @@ class JucelebritySourceTest {
     @Test
     fun `film without episode list gets a single episode entry`() {
         val document = Jsoup.parse(filmDetailHtml)
-        val manga = source.parseDetails(document, SManga.create().apply {
-            url = "/drama/champion-2018/"
-            title = "Champion (2018)"
-        })
+        val manga = source.parseDetails(
+            document,
+            SManga.create().apply {
+                url = "/drama/champion-2018/"
+                title = "Champion (2018)"
+            },
+        )
 
         manga.genre shouldBe "Drama"
         manga.description shouldBe
