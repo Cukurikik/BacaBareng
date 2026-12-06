@@ -74,6 +74,9 @@ import bacabareng.core.common.i18n.stringResource
 import bacabareng.core.common.util.system.logcat
 import bacabareng.core.metro.metroGraph
 import bacabareng.i18n.MR
+import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
+import bacabareng.icons.custommaterialsymbols.rounded.ReaderLeftToRight
+import bacabareng.icons.custommaterialsymbols.rounded.ReaderRightToLeft
 import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.util.collectAsState
 import com.bacabareng.app.R
@@ -97,9 +100,6 @@ import com.bacabareng.app.ui.reader.viewer.Viewer
 import com.bacabareng.app.ui.reader.viewer.ViewerEasing
 import com.bacabareng.app.ui.reader.viewer.ViewerNavigation.Action
 import com.bacabareng.app.ui.reader.viewer.ViewerNavigation.NavigationRegion
-import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
-import bacabareng.icons.custommaterialsymbols.rounded.ReaderLeftToRight
-import bacabareng.icons.custommaterialsymbols.rounded.ReaderRightToLeft
 import com.bacabareng.app.ui.webview.WebViewActivity
 import com.bacabareng.app.util.system.openInBrowser
 import com.bacabareng.app.util.system.readerBackgroundColor
