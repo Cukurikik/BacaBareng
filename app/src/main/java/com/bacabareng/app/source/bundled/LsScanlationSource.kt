@@ -127,7 +127,9 @@ class LsScanlationSource : BloggerMangaSource() {
             title = document.selectFirst("h1")?.text()?.trim().orEmpty().ifEmpty { title }
             thumbnail_url = document.selectFirst("figure img")?.attr("src")?.ifEmpty { null }
                 ?: thumbnail_url
-            genre = labels.filterNot { it in IGNORED_LABELS || it == title || it.startsWith("Score ") }
+            genre = labels.filterNot {
+                it in IGNORED_LABELS || BloggerFeed.sameTitle(it, title) || it.startsWith("Score ")
+            }
                 .joinToString(", ").ifEmpty { null }
             status = when {
                 labels.any { it.equals("Ongoing", ignoreCase = true) } -> SManga.ONGOING

@@ -126,6 +126,19 @@ internal object BloggerFeed {
     }
 
     /**
+     * Whether two spellings are the same series title. Blogger spells one
+     * title three ways on the same page: the `<h1>` ("Cry, or Better Yet,
+     * Beg"), the label link text ("Cry or Better Yet, Beg") and the
+     * label-feed URL segment ("Cry or Better Yet Beg"). Comparing
+     * letters-and-digits only, lowercased, treats them as one title, so
+     * the series' own label is kept out of the genre list.
+     */
+    internal fun sameTitle(a: String, b: String): Boolean {
+        fun normalized(text: String) = text.filter { it.isLetterOrDigit() }.lowercase()
+        return normalized(a) == normalized(b)
+    }
+
+    /**
      * Synopsis text from a series post's feed content. Prefers the
      * `#synopsis` paragraph when present; when the site itself marks it
      * empty ("Kosong.") there is no synopsis to return, and the remaining
