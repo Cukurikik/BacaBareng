@@ -328,6 +328,12 @@ insertNetworkManga {
 -- Backfill (v22/v24): rows written before the migration have NULL
 -- normalized_title and no manga_genre rows. The app job fills them in
 -- chunks; both statements are idempotent (WHERE ... IS NULL / NOT IN).
+-- NULL means "not processed yet". A title that normalizes to nothing
+-- ("Manga", "!!!", "") is stored as '' instead: '' is never a real
+-- normalized title (TitleNormalizer never returns it), so the row is
+-- not picked up again. Writing NULL back would loop on it forever,
+-- and mirroring it into media_title would duplicate a row per pass
+-- (NULL never conflicts in a UNIQUE index).
 getWithoutNormalizedTitle:
 SELECT *
 FROM manga

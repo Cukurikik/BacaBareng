@@ -20,8 +20,12 @@ upsert:
 INSERT INTO media_title(media_kind, local_id, title, normalized_title, title_kind)
 VALUES (:mediaKind, :localId, :title, :normalizedTitle, :titleKind)
 ON CONFLICT(media_kind, local_id, normalized_title) DO UPDATE SET
-    title = excluded.title,
-    title_kind = excluded.title_kind;
+    -- An alternative title that normalizes the same as the main title
+    -- must not demote the main row or replace its canonical title.
+    title = CASE WHEN media_title.title_kind = 'main' AND excluded.title_kind <> 'main'
+        THEN media_title.title ELSE excluded.title END,
+    title_kind = CASE WHEN media_title.title_kind = 'main' OR excluded.title_kind = 'main'
+        THEN 'main' ELSE excluded.title_kind END;
 
 getByEntity:
 SELECT id, media_kind, local_id, title, normalized_title, title_kind

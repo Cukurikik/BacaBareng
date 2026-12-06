@@ -52,11 +52,19 @@ class MediaRepositoryImpl(
     }
 
     override suspend fun addTitle(id: MediaId, title: String, titleKind: String) {
+        val normalizedTitle = TitleNormalizer.normalize(title)
+        if (normalizedTitle == null) {
+            // NULL never conflicts in the UNIQUE index, so the upsert
+            // below would add a duplicate row on every call; keep one
+            // stored row per (title, kind) for display instead.
+            val alreadyStored = getTitles(id).any { it.first == title && it.third == titleKind }
+            if (alreadyStored) return
+        }
         database.media_titleQueries.upsert(
             mediaKind = id.kind.code,
             localId = id.localId,
             title = title,
-            normalizedTitle = TitleNormalizer.normalize(title),
+            normalizedTitle = normalizedTitle,
             titleKind = titleKind,
         )
     }

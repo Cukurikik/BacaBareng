@@ -46,7 +46,9 @@ interface MangaRepository {
     /**
      * Backfill (v22/v24, idempotent): manga written before the migrations
      * have NULL normalized_title and no manga_genre rows. The app job
-     * fills them in chunks; re-running is a no-op.
+     * fills them in chunks; re-running is a no-op. A title with no
+     * normalizable form is stored as '' so it is not picked up again
+     * (NULL means "not processed yet", see manga.sq).
      */
     suspend fun getMangaWithoutNormalizedTitle(limit: Long): List<Manga>
 

@@ -54,14 +54,23 @@ class BackfillWorker(context: Context, workerParams: WorkerParameters) :
             if (batch.isEmpty()) return
             batch.forEach { manga ->
                 val normalized = TitleNormalizer.normalize(manga.title)
-                mangaRepository.updateNormalizedTitle(manga.id, normalized)
+                // A title with no normalizable form ("Manga", "!!!", "")
+                // is stored as '' (see manga.sq): NULL means "not
+                // processed yet", so writing NULL back would make the
+                // worker pick this row up again on every pass, forever.
+                mangaRepository.updateNormalizedTitle(manga.id, normalized ?: "")
                 // Mirror the main title into media_title (§3.5) so search
-                // and backup see manga titles too.
-                mediaRepository.addTitle(
-                    MediaId(MediaKind.MANGA, manga.id),
-                    title = manga.title,
-                    titleKind = "main",
-                )
+                // and backup see manga titles too — but never a title
+                // with no normalized form: NULL never conflicts in the
+                // media_title UNIQUE index, so every pass would add
+                // another duplicate row for the same title.
+                if (normalized != null) {
+                    mediaRepository.addTitle(
+                        MediaId(MediaKind.MANGA, manga.id),
+                        title = manga.title,
+                        titleKind = "main",
+                    )
+                }
             }
         }
     }
