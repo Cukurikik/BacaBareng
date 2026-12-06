@@ -160,7 +160,10 @@ class MangaRepositoryImpl(
 
     override suspend fun getMangaForGenreBackfill(limit: Long): List<Pair<Long, List<String>>> {
         return database.mangaQueries.getForGenreBackfill(limit) { id, remoteGenre ->
-            id to (remoteGenre ?: emptyList())
+            // remoteGenre is non-null here: the query filters
+            // `remote_genre IS NOT NULL`, so SQLDelight types it
+            // List<String> and an Elvis would be dead code.
+            id to remoteGenre
         }.awaitAsList()
     }
 

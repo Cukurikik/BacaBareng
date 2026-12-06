@@ -28,7 +28,7 @@ import logcat.LogPriority
 class BackfillWorker(context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
 
-    private val graph: AppGraph = context.appGraph()
+    private val graph: AppGraph = context.appGraph
 
     @Inject
     private lateinit var mangaRepository: MangaRepository
