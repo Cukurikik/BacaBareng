@@ -84,8 +84,10 @@ class BackupRoundTripTest {
         )
         val bytes = parser.encodeToByteArray(Backup.serializer(), backup)
         // Field 107, wire type 2 (length-delimited): tag = (107 << 3) | 2 = 858,
-        // encoded as varint 0xDA 0x06.
-        bytes.toList().containsAll(listOf(0xDA.toByte(), 0x06.toByte())) shouldBe true
+        // encoded as varint 0xDA 0x06. The two bytes must appear adjacent
+        // and in order — merely containing both bytes anywhere proves
+        // nothing about the tag.
+        bytes.toList().windowed(2).any { it == listOf(0xDA.toByte(), 0x06.toByte()) } shouldBe true
     }
 
     private fun backup(): Backup {
