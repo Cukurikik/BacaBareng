@@ -1,6 +1,6 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.spotless)
+    alias(bacabarengx.plugins.android.library)
+    alias(bacabarengx.plugins.spotless)
 
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.sqldelight)
@@ -8,12 +8,12 @@ plugins {
 }
 
 android {
-    namespace = "tachiyomi.data"
+    namespace = "bacabareng.data"
 
     sqldelight {
         databases {
             create("Database") {
-                packageName.set("tachiyomi.data")
+                packageName.set("bacabareng.data")
                 dialect(libs.sqldelight.sqliteDialect338)
                 schemaOutputDirectory.set(project.file("./src/main/sqldelight"))
                 generateAsync.set(true)

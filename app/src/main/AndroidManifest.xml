@@ -47,13 +47,13 @@
         android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Tachiyomi">
+        android:theme="@style/Theme.BacaBareng">
 
         <activity
             android:name=".ui.main.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Tachiyomi.SplashScreen">
+            android:theme="@style/Theme.BacaBareng.SplashScreen">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -67,7 +67,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="tachiyomi" />
+                <data android:scheme="bacabareng" />
                 <data android:host="add-repo" />
             </intent-filter>
 
@@ -78,7 +78,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="mihon" />
+                <data android:scheme="bacabareng" />
                 <data android:host="extension-store" />
             </intent-filter>
 
@@ -133,7 +133,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
-                <action android:name="eu.kanade.tachiyomi.SEARCH" />
+                <action android:name="com.bacabareng.app.SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <intent-filter>
@@ -167,7 +167,7 @@
         <activity
             android:name=".ui.security.UnlockActivity"
             android:exported="false"
-            android:theme="@style/Theme.Tachiyomi" />
+            android:theme="@style/Theme.BacaBareng" />
 
         <activity
             android:name=".ui.webview.WebViewActivity"
@@ -189,7 +189,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="mihon" />
+                <data android:scheme="bacabareng" />
 
                 <data android:host="anilist-auth" />
                 <data android:host="bangumi-auth" />
@@ -206,7 +206,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <!-- Comick requires native reverse-domain schemes  -->
-                <data android:scheme="app.mihon" />
+                <data android:scheme="com.bacabareng.app" />
                 <data android:host="comick-auth" />
             </intent-filter>
         </activity>

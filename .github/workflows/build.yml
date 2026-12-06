@@ -29,6 +29,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Secret scan
+        run: |
+          set -eu
+          if grep -rInE --exclude-dir=.git --exclude-dir=build \
+              -e '-----BEGIN (RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----' \
+              -e 'ghp_[A-Za-z0-9]{20,}' \
+              -e 'github_pat_[A-Za-z0-9_]{20,}' \
+              -e 'AKIA[0-9A-Z]{16}' \
+              -e 'xox[baprs]-[A-Za-z0-9-]{10,}' \
+              . ; then
+            echo "::error::Secret scan found a secret pattern. Remove it from the repo."
+            exit 1
+          fi
+          echo "Secret scan: no secret patterns matched."
+
       - name: Dependency Review
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
@@ -51,6 +66,17 @@ jobs:
         id: unit_tests
         run: ./gradlew testDebugUnitTest
 
+      - name: Run Android Lint
+        id: android_lint
+        run: ./gradlew lintDebug
+
+      - name: Upload lint report
+        if: steps.android_lint.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-report-${{ github.sha }}
+          path: app/build/reports/lint-results-debug.html
+
       - name: Verify SQLDelight migrations
         run: ./gradlew verifySqlDelightMigration
 
@@ -62,7 +88,8 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
 
       - name: Build app
-        run: ./gradlew assembleRelease -Pdist=ci
+        # Telemetry stays off: the upstream Firebase config was removed (see docs/DECISIONS.md).
+        run: ./gradlew assembleRelease -Pdist=ci -Pinclude-telemetry=false
 
       - name: Upload APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

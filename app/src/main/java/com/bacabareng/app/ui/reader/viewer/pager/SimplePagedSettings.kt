@@ -1,0 +1,13 @@
+package com.bacabareng.app.ui.reader.viewer.pager
+
+import com.bacabareng.app.ui.reader.viewer.DualPageSettings
+
+/**
+ * Settings only the pager viewers use, all of them part of what the pages are made with.
+ */
+data class SimplePagedSettings(
+    override val dualPageSplit: Boolean,
+    override val dualPageInvert: Boolean,
+    override val dualPageRotateToFit: Boolean,
+    override val dualPageRotateToFitInvert: Boolean,
+) : DualPageSettings

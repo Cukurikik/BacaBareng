@@ -1,12 +1,12 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.compose)
+    alias(bacabarengx.plugins.android.library)
+    alias(bacabarengx.plugins.compose)
 
-    alias(mihonx.plugins.spotless)
+    alias(bacabarengx.plugins.spotless)
 }
 
 android {
-    namespace = "tachiyomi.presentation.core"
+    namespace = "bacabareng.presentation.core"
 }
 
 kotlin {

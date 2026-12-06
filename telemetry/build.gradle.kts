@@ -1,12 +1,12 @@
-import mihon.gradle.Config
+import bacabareng.gradle.Config
 
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.spotless)
+    alias(bacabarengx.plugins.android.library)
+    alias(bacabarengx.plugins.spotless)
 }
 
 android {
-    namespace = "mihon.telemetry"
+    namespace = "bacabareng.telemetry"
 
     sourceSets {
         getByName("main") {

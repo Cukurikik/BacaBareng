@@ -62,11 +62,11 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
--keep,includedescriptorclasses class eu.kanade.**$$serializer { *; }
--keepclassmembers class eu.kanade.** {
+-keep,includedescriptorclasses class com.bacabareng.**$$serializer { *; }
+-keepclassmembers class com.bacabareng.** {
     *** Companion;
 }
--keepclasseswithmembers class eu.kanade.** {
+-keepclasseswithmembers class com.bacabareng.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
@@ -87,7 +87,7 @@
 -keep,allowoptimization class kotlinx.datetime.** { public protected *; }
 
 # Methods called by Shizuku only
--keepclassmembers class mihon.app.shizuku.ShellInterface {
+-keepclassmembers class bacabareng.app.shizuku.ShellInterface {
     public <init>();
     public void destroy();
 }

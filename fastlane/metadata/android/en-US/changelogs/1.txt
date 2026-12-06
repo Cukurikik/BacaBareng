@@ -1,0 +1,4 @@
+BacaBareng 1.0.0 — first release.
+
+- Indonesian as the default language, with English translation.
+- Based on Mihon (Apache-2.0), rebranded as BacaBareng.

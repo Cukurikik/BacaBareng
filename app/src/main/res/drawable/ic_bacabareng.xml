@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- BacaBareng app mark: bold white "B" over an open book -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M40,18L56,18A12,12 0 0 1 56,42L58,42A13,13 0 0 1 58,68L40,68zM48,26L52,26A4,4 0 0 1 52,34L48,34zM48,50L53,50A5,5 0 0 1 53,60L48,60z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M20,76C30,70 42,70 52,76L52,88C42,82 30,82 20,88z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,76C66,70 78,70 88,76L88,88C78,82 66,82 56,88z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M54,75L54,88" />
+</vector>

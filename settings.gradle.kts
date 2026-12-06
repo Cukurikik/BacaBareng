@@ -10,8 +10,8 @@ pluginManagement {
 
 dependencyResolutionManagement {
     versionCatalogs {
-        create("mihonx") {
-            from(files("gradle/mihon.versions.toml"))
+        create("bacabarengx") {
+            from(files("gradle/bacabareng.versions.toml"))
         }
     }
 
@@ -28,7 +28,7 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "Mihon"
+rootProject.name = "Bacabareng"
 include(":app")
 include(":baseline-profile")
 include(":core-metadata")

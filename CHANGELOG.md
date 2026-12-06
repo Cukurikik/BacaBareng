@@ -10,8 +10,22 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - `Fixed` - for any bug fixes.
 - `Other` - for technical stuff.
 
+## [1.0.0] - 2026-12-06
+### Added
+- BacaBareng is here: the app has a new name, a new look, and Indonesian as its default language.
+- New "night reading" look in indigo and violet, with a new app icon.
+- A support screen that points to the BacaBareng repository on GitHub.
+### Changed
+- The app now opens in Indonesian by default, with English available as a translation.
+- Help links inside the app now point to the BacaBareng repository.
+- The update checker now looks for new BacaBareng releases.
+### Removed
+- The old donation and chat links are gone, since BacaBareng has no donation or chat channel yet.
+- The old Firebase setup that belonged to the previous project is gone.
+
 ## [Unreleased]
 ### Added
+- Nine comic sources are now built into the app, so their titles can be browsed and read without installing a separate extension.
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
   - Support the Fit width, Fit height and Original size scale types and the zoom start position ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3801](https://github.com/mihonapp/mihon/pull/3801))
@@ -39,6 +53,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Use the installed WebView's Chrome version in the default user agent ([@AwkwardPeak7](https://github.com/AwkwardPeak7)) ([#4224](https://github.com/mihonapp/mihon/pull/4224))
 
 ### Improved
+- The night reading look now follows the BacaBareng design, with matching violet and gold colours.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))

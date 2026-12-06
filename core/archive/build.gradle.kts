@@ -1,12 +1,12 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.spotless)
+    alias(bacabarengx.plugins.android.library)
+    alias(bacabarengx.plugins.spotless)
 
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "mihon.core.archive"
+    namespace = "bacabareng.core.archive"
 }
 
 dependencies {

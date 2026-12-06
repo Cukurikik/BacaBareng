@@ -1,13 +1,13 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.compose)
+    alias(bacabarengx.plugins.android.library)
+    alias(bacabarengx.plugins.compose)
 
-    alias(mihonx.plugins.spotless)
+    alias(bacabarengx.plugins.spotless)
     alias(libs.plugins.metro)
 }
 
 android {
-    namespace = "tachiyomi.presentation.widget"
+    namespace = "bacabareng.presentation.widget"
 }
 
 dependencies {

@@ -1,13 +1,13 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.spotless)
+    alias(bacabarengx.plugins.android.library)
+    alias(bacabarengx.plugins.spotless)
 
     alias(libs.plugins.metro)
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "eu.kanade.tachiyomi.core.common"
+    namespace = "com.bacabareng.app.core.common"
 }
 
 kotlin {

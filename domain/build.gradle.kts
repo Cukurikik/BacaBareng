@@ -1,13 +1,13 @@
 plugins {
-    alias(mihonx.plugins.android.library)
-    alias(mihonx.plugins.spotless)
+    alias(bacabarengx.plugins.android.library)
+    alias(bacabarengx.plugins.spotless)
 
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.metro)
 }
 
 android {
-    namespace = "tachiyomi.domain"
+    namespace = "bacabareng.domain"
 }
 
 kotlin {
