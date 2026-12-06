@@ -37,7 +37,7 @@
  * SOFTWARE.
  */
 
-package bacabareng.app.shizuku
+package com.bacabareng.app.shizuku
 
 import android.annotation.SuppressLint
 import android.content.IntentSender

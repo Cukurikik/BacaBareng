@@ -12,12 +12,12 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.IBinder
 import androidx.core.content.ContextCompat
-import bacabareng.app.shizuku.IShellInterface
-import bacabareng.app.shizuku.ShellInterface
 import bacabareng.core.common.util.system.logcat
 import bacabareng.i18n.MR
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.extension.model.InstallStep
+import com.bacabareng.app.shizuku.IShellInterface
+import com.bacabareng.app.shizuku.ShellInterface
 import com.bacabareng.app.util.system.toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
