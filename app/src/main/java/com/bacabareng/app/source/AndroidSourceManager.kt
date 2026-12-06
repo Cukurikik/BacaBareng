@@ -4,12 +4,12 @@ import bacabareng.core.metro.AppCoroutineScope
 import bacabareng.domain.source.model.StubSource
 import bacabareng.domain.source.repository.StubSourceRepository
 import bacabareng.domain.source.service.SourceManager
-import bacabareng.domain.source.service.SourcePreferences
 import bacabareng.source.local.LocalSource
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.extension.ExtensionManager
 import com.bacabareng.app.source.bundled.BundledSources
 import com.bacabareng.app.source.online.HttpSource
+import com.bacabareng.domain.source.service.SourcePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
