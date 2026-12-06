@@ -64,7 +64,7 @@ class AnimeRepositoryImpl(
         val now = Clock.System.now()
         var seriesId = -1L
         database.transaction {
-            seriesId = anime_seriesQueries.insertReturningId(
+            seriesId = database.anime_seriesQueries.insertReturningId(
                 provider = provider,
                 remoteId = remoteId,
                 remoteTitle = remoteTitle,
@@ -97,7 +97,7 @@ class AnimeRepositoryImpl(
                 updatedBy = null,
             ).executeAsOne()
             // §4.2.2a: every series gets an implicit season in the same transaction.
-            anime_seasonQueries.insertReturningId(
+            database.anime_seasonQueries.insertReturningId(
                 seriesId = seriesId,
                 seasonNumber = null,
                 kind = "regular",
@@ -111,7 +111,7 @@ class AnimeRepositoryImpl(
                 updatedBy = null,
             ).executeAsOne()
             // The main title is mirrored into media_title (§3.5).
-            media_titleQueries.upsert(
+            database.media_titleQueries.upsert(
                 mediaKind = "anime",
                 localId = seriesId,
                 title = remoteTitle,
@@ -197,14 +197,14 @@ class AnimeRepositoryImpl(
     override suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?) {
         val now = Clock.System.now()
         database.transaction {
-            anime_episodeQueries.markWatched(
+            database.anime_episodeQueries.markWatched(
                 userWatched = watched,
                 userWatchedAt = watchedAt,
                 updatedAt = now,
                 updatedBy = null,
                 id = episodeId,
             )
-            val seriesId = anime_episodeQueries.getById(episodeId, AnimeMapper::mapEpisode)
+            val seriesId = database.anime_episodeQueries.getById(episodeId, AnimeMapper::mapEpisode)
                 .executeAsOne().seriesId
             reevaluateStatus(seriesId, now)
         }
@@ -292,13 +292,13 @@ class AnimeRepositoryImpl(
 
     /** Re-evaluates the series status after a watched-flag change (§4.5a). */
     private fun reevaluateStatus(seriesId: Long, now: Instant) {
-        val series = anime_seriesQueries.getById(seriesId, AnimeMapper::mapSeries).executeAsOne()
-        val watched = anime_episodeQueries.countRegularWatched(seriesId).executeAsOne()
+        val series = database.anime_seriesQueries.getById(seriesId, AnimeMapper::mapSeries).executeAsOne()
+        val watched = database.anime_episodeQueries.countRegularWatched(seriesId).executeAsOne()
         val effective = CompletionRule.reevaluate(series.status, series.remoteEpisodeCount, watched)
         val completedNow = CompletionRule.isCompleted(series.remoteEpisodeCount, watched)
         when {
             effective != series.status -> {
-                anime_seriesQueries.updateUserState(
+                database.anime_seriesQueries.updateUserState(
                     userFavoriteAt = series.favoriteAt,
                     userNotes = series.notes,
                     userStatus = effective.value.toLong(),
@@ -311,7 +311,7 @@ class AnimeRepositoryImpl(
                     updatedBy = null,
                     id = seriesId,
                 )
-                activity_eventQueries.insertReturningId(
+                database.activity_eventQueries.insertReturningId(
                     eventType = "status_change",
                     mediaKind = "anime",
                     localId = seriesId,
@@ -322,7 +322,7 @@ class AnimeRepositoryImpl(
                 )
             }
             completedNow && series.status == WatchStatus.WATCHING -> {
-                anime_seriesQueries.updateUserState(
+                database.anime_seriesQueries.updateUserState(
                     userFavoriteAt = series.favoriteAt,
                     userNotes = series.notes,
                     userStatus = WatchStatus.COMPLETED.value.toLong(),

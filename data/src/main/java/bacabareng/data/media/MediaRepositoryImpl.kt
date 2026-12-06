@@ -65,7 +65,7 @@ class MediaRepositoryImpl(
         val now = Clock.System.now()
         var relationId = -1L
         database.transaction {
-            media_relationQueries.upsert(
+            database.media_relationQueries.upsert(
                 fromKind = first.kind.code,
                 fromLocalId = first.localId,
                 toKind = second.kind.code,
@@ -76,22 +76,22 @@ class MediaRepositoryImpl(
                 verifiedAt = now.toEpochMilliseconds(),
                 createdAt = now.toEpochMilliseconds(),
             )
-            relationId = media_relationQueries
+            relationId = database.media_relationQueries
                 .getFromEntity(first.kind.code, first.localId) { id, _, _, toKind, toLocalId, relationType, _, _, _, _ ->
                     if (toKind == second.kind.code && toLocalId == second.localId && relationType == "same_work") id else null
                 }
                 .executeAsList().firstNotNullOf { it }
             // Cross-copy mappings neither side has (§3.4 step 2).
-            val firstMappings = external_id_mappingQueries.getByEntity(first.kind.code, first.localId)
+            val firstMappings = database.external_id_mappingQueries.getByEntity(first.kind.code, first.localId)
                 .executeAsList()
-            val secondMappings = external_id_mappingQueries.getByEntity(second.kind.code, second.localId)
+            val secondMappings = database.external_id_mappingQueries.getByEntity(second.kind.code, second.localId)
                 .executeAsList()
             val secondKeys = secondMappings.map { it.provider to it.external_id }.toSet()
             val firstKeys = firstMappings.map { it.provider to it.external_id }.toSet()
             firstMappings
                 .filter { (it.provider to it.external_id) !in secondKeys }
                 .forEach { mapping ->
-                    external_id_mappingQueries.upsert(
+                    database.external_id_mappingQueries.upsert(
                         mediaKind = second.kind.code,
                         localId = second.localId,
                         provider = mapping.provider,
@@ -105,7 +105,7 @@ class MediaRepositoryImpl(
             secondMappings
                 .filter { (it.provider to it.external_id) !in firstKeys }
                 .forEach { mapping ->
-                    external_id_mappingQueries.upsert(
+                    database.external_id_mappingQueries.upsert(
                         mediaKind = first.kind.code,
                         localId = first.localId,
                         provider = mapping.provider,
@@ -123,8 +123,8 @@ class MediaRepositoryImpl(
     override suspend fun unlinkSameWork(relationId: Long) {
         database.transaction {
             // Delete merge-copied mappings first, then the relation itself.
-            external_id_mappingQueries.deleteByProvenance(provenance = "merge:$relationId")
-            media_relationQueries.delete(id = relationId)
+            database.external_id_mappingQueries.deleteByProvenance(provenance = "merge:$relationId")
+            database.media_relationQueries.delete(id = relationId)
         }
     }
 

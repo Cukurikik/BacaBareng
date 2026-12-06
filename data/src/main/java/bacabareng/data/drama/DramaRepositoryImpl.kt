@@ -66,7 +66,7 @@ class DramaRepositoryImpl(
         val now = Clock.System.now()
         var showId = -1L
         database.transaction {
-            showId = drama_showQueries.insertReturningId(
+            showId = database.drama_showQueries.insertReturningId(
                 provider = provider,
                 remoteId = remoteId,
                 remoteTitle = remoteTitle,
@@ -102,7 +102,7 @@ class DramaRepositoryImpl(
                 updatedBy = null,
             ).executeAsOne()
             // §4.3.2a: every show gets an implicit season in the same transaction.
-            drama_seasonQueries.insertReturningId(
+            database.drama_seasonQueries.insertReturningId(
                 seriesId = showId,
                 seasonNumber = null,
                 kind = "regular",
@@ -116,7 +116,7 @@ class DramaRepositoryImpl(
                 updatedBy = null,
             ).executeAsOne()
             // The main title is mirrored into media_title (§3.5).
-            media_titleQueries.upsert(
+            database.media_titleQueries.upsert(
                 mediaKind = "drama",
                 localId = showId,
                 title = remoteTitle,
@@ -204,14 +204,14 @@ class DramaRepositoryImpl(
     override suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?) {
         val now = Clock.System.now()
         database.transaction {
-            drama_episodeQueries.markWatched(
+            database.drama_episodeQueries.markWatched(
                 userWatched = watched,
                 userWatchedAt = watchedAt,
                 updatedAt = now,
                 updatedBy = null,
                 id = episodeId,
             )
-            val showId = drama_episodeQueries.getById(episodeId, DramaMapper::mapEpisode)
+            val showId = database.drama_episodeQueries.getById(episodeId, DramaMapper::mapEpisode)
                 .executeAsOne().seriesId
             reevaluateStatus(showId, now)
         }
@@ -299,13 +299,13 @@ class DramaRepositoryImpl(
 
     /** Re-evaluates the show status after a watched-flag change (§4.5a). */
     private fun reevaluateStatus(showId: Long, now: Instant) {
-        val show = drama_showQueries.getById(showId, DramaMapper::mapShow).executeAsOne()
-        val watched = drama_episodeQueries.countRegularWatched(showId).executeAsOne()
+        val show = database.drama_showQueries.getById(showId, DramaMapper::mapShow).executeAsOne()
+        val watched = database.drama_episodeQueries.countRegularWatched(showId).executeAsOne()
         val effective = CompletionRule.reevaluate(show.status, show.remoteEpisodeCount, watched)
         val completedNow = CompletionRule.isCompleted(show.remoteEpisodeCount, watched)
         when {
             effective != show.status -> {
-                drama_showQueries.updateUserState(
+                database.drama_showQueries.updateUserState(
                     userFavoriteAt = show.favoriteAt,
                     userNotes = show.notes,
                     userStatus = effective.value.toLong(),
@@ -318,7 +318,7 @@ class DramaRepositoryImpl(
                     updatedBy = null,
                     id = showId,
                 )
-                activity_eventQueries.insertReturningId(
+                database.activity_eventQueries.insertReturningId(
                     eventType = "status_change",
                     mediaKind = "drama",
                     localId = showId,
@@ -329,7 +329,7 @@ class DramaRepositoryImpl(
                 )
             }
             completedNow && show.status == WatchStatus.WATCHING -> {
-                drama_showQueries.updateUserState(
+                database.drama_showQueries.updateUserState(
                     userFavoriteAt = show.favoriteAt,
                     userNotes = show.notes,
                     userStatus = WatchStatus.COMPLETED.value.toLong(),
