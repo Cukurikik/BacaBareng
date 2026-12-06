@@ -46,6 +46,39 @@ class BackupChapter(
             memo = this@BackupChapter.memo.toJsonObject(),
         )
     }
+
+    // Value equality: a plain class has none, and memo is a ByteArray, so a
+    // decoded backup would never equal the original without this.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is BackupChapter) return false
+        return url == other.url &&
+            name == other.name &&
+            scanlator == other.scanlator &&
+            read == other.read &&
+            bookmark == other.bookmark &&
+            lastPageRead == other.lastPageRead &&
+            dateFetch == other.dateFetch &&
+            dateUpload == other.dateUpload &&
+            chapterNumber == other.chapterNumber &&
+            sourceOrder == other.sourceOrder &&
+            memo.contentEquals(other.memo)
+    }
+
+    override fun hashCode(): Int {
+        var result = url.hashCode()
+        result = 31 * result + name.hashCode()
+        result = 31 * result + (scanlator?.hashCode() ?: 0)
+        result = 31 * result + read.hashCode()
+        result = 31 * result + bookmark.hashCode()
+        result = 31 * result + lastPageRead.hashCode()
+        result = 31 * result + dateFetch.hashCode()
+        result = 31 * result + dateUpload.hashCode()
+        result = 31 * result + chapterNumber.hashCode()
+        result = 31 * result + sourceOrder.hashCode()
+        result = 31 * result + memo.contentHashCode()
+        return result
+    }
 }
 
 fun Chapter.toBackupChapter() = BackupChapter(

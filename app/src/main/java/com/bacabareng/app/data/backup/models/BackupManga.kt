@@ -81,4 +81,69 @@ class BackupManga(
             nextUpdate = this@BackupManga.nextUpdate.toInstantOrNull(),
         )
     }
+
+    // Value equality: a plain class has none, and memo is a ByteArray, so a
+    // decoded backup would never equal the original without this.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is BackupManga) return false
+        return source == other.source &&
+            url == other.url &&
+            title == other.title &&
+            artist == other.artist &&
+            author == other.author &&
+            description == other.description &&
+            genre == other.genre &&
+            status == other.status &&
+            thumbnailUrl == other.thumbnailUrl &&
+            dateAdded == other.dateAdded &&
+            viewer == other.viewer &&
+            chapters == other.chapters &&
+            categories == other.categories &&
+            tracking == other.tracking &&
+            favorite == other.favorite &&
+            chapterFlags == other.chapterFlags &&
+            viewer_flags == other.viewer_flags &&
+            history == other.history &&
+            updateStrategy == other.updateStrategy &&
+            favoriteModifiedAt == other.favoriteModifiedAt &&
+            excludedScanlators == other.excludedScanlators &&
+            notes == other.notes &&
+            initialized == other.initialized &&
+            memo.contentEquals(other.memo) &&
+            nextUpdate == other.nextUpdate &&
+            externalIds == other.externalIds &&
+            titles == other.titles
+    }
+
+    override fun hashCode(): Int {
+        var result = source.hashCode()
+        result = 31 * result + url.hashCode()
+        result = 31 * result + title.hashCode()
+        result = 31 * result + (artist?.hashCode() ?: 0)
+        result = 31 * result + (author?.hashCode() ?: 0)
+        result = 31 * result + (description?.hashCode() ?: 0)
+        result = 31 * result + genre.hashCode()
+        result = 31 * result + status
+        result = 31 * result + (thumbnailUrl?.hashCode() ?: 0)
+        result = 31 * result + dateAdded.hashCode()
+        result = 31 * result + viewer
+        result = 31 * result + chapters.hashCode()
+        result = 31 * result + categories.hashCode()
+        result = 31 * result + tracking.hashCode()
+        result = 31 * result + favorite.hashCode()
+        result = 31 * result + chapterFlags
+        result = 31 * result + (viewer_flags?.hashCode() ?: 0)
+        result = 31 * result + history.hashCode()
+        result = 31 * result + updateStrategy.hashCode()
+        result = 31 * result + (favoriteModifiedAt?.hashCode() ?: 0)
+        result = 31 * result + excludedScanlators.hashCode()
+        result = 31 * result + notes.hashCode()
+        result = 31 * result + initialized.hashCode()
+        result = 31 * result + memo.contentHashCode()
+        result = 31 * result + nextUpdate.hashCode()
+        result = 31 * result + externalIds.hashCode()
+        result = 31 * result + titles.hashCode()
+        return result
+    }
 }

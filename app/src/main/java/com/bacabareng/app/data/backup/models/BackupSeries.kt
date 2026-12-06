@@ -36,7 +36,70 @@ data class BackupAnimeSeries(
     @ProtoNumber(24) var notifyAiring: Boolean = false,
     @ProtoNumber(25) var rewatchCount: Int = 0,
     @ProtoNumber(26) var genres: List<String> = emptyList(),
-)
+) {
+    // Generated equals() compares the ByteArray memo by reference, so a
+    // decoded backup would never equal the original.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is BackupAnimeSeries) return false
+        return provider == other.provider &&
+            remoteId == other.remoteId &&
+            title == other.title &&
+            synopsis == other.synopsis &&
+            status == other.status &&
+            format == other.format &&
+            startDate == other.startDate &&
+            endDate == other.endDate &&
+            cover == other.cover &&
+            banner == other.banner &&
+            episodeCount == other.episodeCount &&
+            durationMin == other.durationMin &&
+            studios == other.studios &&
+            favoriteAt == other.favoriteAt &&
+            userStatus == other.userStatus &&
+            userScore == other.userScore &&
+            notes == other.notes &&
+            seasons == other.seasons &&
+            tracking == other.tracking &&
+            externalIds == other.externalIds &&
+            titles == other.titles &&
+            memo.contentEquals(other.memo) &&
+            nextAiring == other.nextAiring &&
+            notifyAiring == other.notifyAiring &&
+            rewatchCount == other.rewatchCount &&
+            genres == other.genres
+    }
+
+    override fun hashCode(): Int {
+        var result = provider.hashCode()
+        result = 31 * result + remoteId.hashCode()
+        result = 31 * result + title.hashCode()
+        result = 31 * result + (synopsis?.hashCode() ?: 0)
+        result = 31 * result + status
+        result = 31 * result + format
+        result = 31 * result + (startDate?.hashCode() ?: 0)
+        result = 31 * result + (endDate?.hashCode() ?: 0)
+        result = 31 * result + (cover?.hashCode() ?: 0)
+        result = 31 * result + (banner?.hashCode() ?: 0)
+        result = 31 * result + (episodeCount?.hashCode() ?: 0)
+        result = 31 * result + (durationMin?.hashCode() ?: 0)
+        result = 31 * result + studios.hashCode()
+        result = 31 * result + (favoriteAt?.hashCode() ?: 0)
+        result = 31 * result + userStatus
+        result = 31 * result + (userScore?.hashCode() ?: 0)
+        result = 31 * result + notes.hashCode()
+        result = 31 * result + seasons.hashCode()
+        result = 31 * result + tracking.hashCode()
+        result = 31 * result + externalIds.hashCode()
+        result = 31 * result + titles.hashCode()
+        result = 31 * result + memo.contentHashCode()
+        result = 31 * result + (nextAiring?.hashCode() ?: 0)
+        result = 31 * result + notifyAiring.hashCode()
+        result = 31 * result + rewatchCount
+        result = 31 * result + genres.hashCode()
+        return result
+    }
+}
 
 /**
  * Backup model for one `drama_show` + its seasons, episodes and tracks
@@ -74,7 +137,76 @@ data class BackupDramaShow(
     @ProtoNumber(27) var network: String? = null,
     @ProtoNumber(28) var originalLanguage: String? = null,
     @ProtoNumber(29) var genres: List<String> = emptyList(),
-)
+) {
+    // Generated equals() compares the ByteArray memo by reference, so a
+    // decoded backup would never equal the original.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is BackupDramaShow) return false
+        return provider == other.provider &&
+            remoteId == other.remoteId &&
+            title == other.title &&
+            synopsis == other.synopsis &&
+            status == other.status &&
+            showType == other.showType &&
+            startDate == other.startDate &&
+            endDate == other.endDate &&
+            cover == other.cover &&
+            banner == other.banner &&
+            episodeCount == other.episodeCount &&
+            durationMin == other.durationMin &&
+            studios == other.studios &&
+            favoriteAt == other.favoriteAt &&
+            userStatus == other.userStatus &&
+            userScore == other.userScore &&
+            notes == other.notes &&
+            seasons == other.seasons &&
+            tracking == other.tracking &&
+            externalIds == other.externalIds &&
+            titles == other.titles &&
+            memo.contentEquals(other.memo) &&
+            nextAiring == other.nextAiring &&
+            notifyAiring == other.notifyAiring &&
+            rewatchCount == other.rewatchCount &&
+            country == other.country &&
+            network == other.network &&
+            originalLanguage == other.originalLanguage &&
+            genres == other.genres
+    }
+
+    override fun hashCode(): Int {
+        var result = provider.hashCode()
+        result = 31 * result + remoteId.hashCode()
+        result = 31 * result + title.hashCode()
+        result = 31 * result + (synopsis?.hashCode() ?: 0)
+        result = 31 * result + status
+        result = 31 * result + (showType?.hashCode() ?: 0)
+        result = 31 * result + (startDate?.hashCode() ?: 0)
+        result = 31 * result + (endDate?.hashCode() ?: 0)
+        result = 31 * result + (cover?.hashCode() ?: 0)
+        result = 31 * result + (banner?.hashCode() ?: 0)
+        result = 31 * result + (episodeCount?.hashCode() ?: 0)
+        result = 31 * result + (durationMin?.hashCode() ?: 0)
+        result = 31 * result + studios.hashCode()
+        result = 31 * result + (favoriteAt?.hashCode() ?: 0)
+        result = 31 * result + userStatus
+        result = 31 * result + (userScore?.hashCode() ?: 0)
+        result = 31 * result + notes.hashCode()
+        result = 31 * result + seasons.hashCode()
+        result = 31 * result + tracking.hashCode()
+        result = 31 * result + externalIds.hashCode()
+        result = 31 * result + titles.hashCode()
+        result = 31 * result + memo.contentHashCode()
+        result = 31 * result + (nextAiring?.hashCode() ?: 0)
+        result = 31 * result + notifyAiring.hashCode()
+        result = 31 * result + rewatchCount
+        result = 31 * result + (country?.hashCode() ?: 0)
+        result = 31 * result + (network?.hashCode() ?: 0)
+        result = 31 * result + (originalLanguage?.hashCode() ?: 0)
+        result = 31 * result + genres.hashCode()
+        return result
+    }
+}
 
 @Serializable
 data class BackupDramaSeason(
@@ -86,7 +218,34 @@ data class BackupDramaSeason(
     @ProtoNumber(6) var endDate: Long? = null,
     @ProtoNumber(7) var episodes: List<BackupDramaEpisode> = emptyList(),
     @ProtoNumber(8) var memo: ByteArray = JsonObjectEmptyBytes,
-)
+) {
+    // Generated equals() compares the ByteArray memo by reference, so a
+    // decoded backup would never equal the original.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is BackupDramaSeason) return false
+        return seasonNumber == other.seasonNumber &&
+            kind == other.kind &&
+            title == other.title &&
+            episodeCount == other.episodeCount &&
+            startDate == other.startDate &&
+            endDate == other.endDate &&
+            episodes == other.episodes &&
+            memo.contentEquals(other.memo)
+    }
+
+    override fun hashCode(): Int {
+        var result = (seasonNumber?.hashCode() ?: 0)
+        result = 31 * result + kind.hashCode()
+        result = 31 * result + (title?.hashCode() ?: 0)
+        result = 31 * result + (episodeCount?.hashCode() ?: 0)
+        result = 31 * result + (startDate?.hashCode() ?: 0)
+        result = 31 * result + (endDate?.hashCode() ?: 0)
+        result = 31 * result + episodes.hashCode()
+        result = 31 * result + memo.contentHashCode()
+        return result
+    }
+}
 
 @Serializable
 data class BackupDramaEpisode(
@@ -104,7 +263,46 @@ data class BackupDramaEpisode(
     @ProtoNumber(12) var rewatchCount: Int = 0,
     @ProtoNumber(13) var memo: ByteArray = JsonObjectEmptyBytes,
     @ProtoNumber(14) var broadcastOrder: Int? = null,
-)
+) {
+    // Generated equals() compares the ByteArray memo by reference, so a
+    // decoded backup would never equal the original.
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is BackupDramaEpisode) return false
+        return numberText == other.numberText &&
+            numberSort == other.numberSort &&
+            absoluteNumber == other.absoluteNumber &&
+            episodeKind == other.episodeKind &&
+            title == other.title &&
+            synopsis == other.synopsis &&
+            airDate == other.airDate &&
+            durationMin == other.durationMin &&
+            url == other.url &&
+            watched == other.watched &&
+            watchedAt == other.watchedAt &&
+            rewatchCount == other.rewatchCount &&
+            memo.contentEquals(other.memo) &&
+            broadcastOrder == other.broadcastOrder
+    }
+
+    override fun hashCode(): Int {
+        var result = numberText.hashCode()
+        result = 31 * result + (numberSort?.hashCode() ?: 0)
+        result = 31 * result + (absoluteNumber?.hashCode() ?: 0)
+        result = 31 * result + episodeKind.hashCode()
+        result = 31 * result + (title?.hashCode() ?: 0)
+        result = 31 * result + (synopsis?.hashCode() ?: 0)
+        result = 31 * result + (airDate?.hashCode() ?: 0)
+        result = 31 * result + (durationMin?.hashCode() ?: 0)
+        result = 31 * result + (url?.hashCode() ?: 0)
+        result = 31 * result + watched.hashCode()
+        result = 31 * result + (watchedAt?.hashCode() ?: 0)
+        result = 31 * result + rewatchCount
+        result = 31 * result + memo.contentHashCode()
+        result = 31 * result + (broadcastOrder?.hashCode() ?: 0)
+        return result
+    }
+}
 
 /** One `collection_rule` (§6.2, top-level field 109). */
 @Serializable
