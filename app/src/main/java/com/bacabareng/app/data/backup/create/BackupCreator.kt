@@ -12,10 +12,15 @@ import bacabareng.i18n.MR
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.data.backup.BackupFileValidator
 import com.bacabareng.app.data.backup.BackupWriter
+import com.bacabareng.app.data.backup.create.creators.AnimeBackupCreator
 import com.bacabareng.app.data.backup.create.creators.CategoriesBackupCreator
+import com.bacabareng.app.data.backup.create.creators.CollectionBackupCreator
+import com.bacabareng.app.data.backup.create.creators.ActivityBackupCreator
+import com.bacabareng.app.data.backup.create.creators.DramaBackupCreator
 import com.bacabareng.app.data.backup.create.creators.ExtensionStoresBackupCreator
 import com.bacabareng.app.data.backup.create.creators.MangaBackupCreator
 import com.bacabareng.app.data.backup.create.creators.PreferenceBackupCreator
+import com.bacabareng.app.data.backup.create.creators.ReadingProfileBackupCreator
 import com.bacabareng.app.data.backup.create.creators.SourcesBackupCreator
 import com.bacabareng.app.data.backup.models.Backup
 import com.bacabareng.app.data.backup.models.BackupCategory
@@ -51,6 +56,11 @@ class BackupCreator(
     private val mangaRepository: MangaRepository,
     private val categoriesBackupCreator: CategoriesBackupCreator,
     private val mangaBackupCreator: MangaBackupCreator,
+    private val animeBackupCreator: AnimeBackupCreator,
+    private val dramaBackupCreator: DramaBackupCreator,
+    private val collectionBackupCreator: CollectionBackupCreator,
+    private val activityBackupCreator: ActivityBackupCreator,
+    private val readingProfileBackupCreator: ReadingProfileBackupCreator,
     private val preferenceBackupCreator: PreferenceBackupCreator,
     private val extensionStoresBackupCreator: ExtensionStoresBackupCreator,
     private val sourcesBackupCreator: SourcesBackupCreator,
@@ -108,6 +118,11 @@ class BackupCreator(
                             backupPreferences = backupAppPreferences(options),
                             backupExtensionStores = backupExtensionStores(options),
                             backupSourcePreferences = backupSourcePreferences(options),
+                            backupAnime = if (options.libraryEntries) animeBackupCreator() else emptyList(),
+                            backupDrama = if (options.libraryEntries) dramaBackupCreator() else emptyList(),
+                            backupCollections = if (options.collections) collectionBackupCreator() else emptyList(),
+                            backupActivity = if (options.activity) activityBackupCreator() else emptyList(),
+                            backupReadingProfiles = if (options.readingProfiles) readingProfileBackupCreator() else emptyList(),
                         ),
                     )
                     if (writer.isEmpty) {

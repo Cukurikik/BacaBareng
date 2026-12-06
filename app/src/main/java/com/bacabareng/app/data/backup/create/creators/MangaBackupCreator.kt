@@ -7,10 +7,16 @@ import bacabareng.domain.chapter.repository.ChapterRepository
 import bacabareng.domain.history.repository.HistoryRepository
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.repository.MangaRepository
+import bacabareng.domain.media.ExternalId
+import bacabareng.domain.media.MediaId
+import bacabareng.domain.media.MediaKind
+import bacabareng.domain.media.repository.MediaRepository
 import bacabareng.domain.track.repository.TrackRepository
 import com.bacabareng.app.data.backup.create.BackupOptions
+import com.bacabareng.app.data.backup.models.BackupExternalId
 import com.bacabareng.app.data.backup.models.BackupHistory
 import com.bacabareng.app.data.backup.models.BackupManga
+import com.bacabareng.app.data.backup.models.BackupMediaTitle
 import com.bacabareng.app.data.backup.models.toBackupChapter
 import com.bacabareng.app.data.backup.models.toBackupTracking
 import com.bacabareng.app.ui.reader.setting.ReadingMode
@@ -25,6 +31,7 @@ class MangaBackupCreator(
     private val categoryRepository: CategoryRepository,
     private val historyRepository: HistoryRepository,
     private val trackRepository: TrackRepository,
+    private val mediaRepository: MediaRepository,
 ) {
 
     /**
@@ -57,8 +64,14 @@ class MangaBackupCreator(
         return mangas.map { manga ->
             val mangaObject = manga.toBackupManga()
             val chapters = chaptersByMangaId[manga.id].orEmpty()
+            val mediaId = MediaId(MediaKind.MANGA, manga.id)
 
             mangaObject.excludedScanlators = excludedScanlatorsByMangaId[manga.id].orEmpty()
+            mangaObject.externalIds = mediaRepository.getExternalIds(mediaId).map { it.toBackup() }
+            mangaObject.titles = mediaRepository.getTitles(mediaId)
+                .map { (title, normalizedTitle, titleKind) ->
+                    BackupMediaTitle(title, normalizedTitle, titleKind)
+                }
 
             if (options.chapters) {
                 mangaObject.chapters = chapters.map { it.toBackupChapter() }
@@ -112,3 +125,11 @@ private fun Manga.toBackupManga() =
         memo = this.memo.toByteArray(),
         nextUpdate = this.nextUpdate.toEpochMillisOrZero(),
     )
+
+private fun ExternalId.toBackup() = BackupExternalId(
+    provider = provider,
+    externalId = externalId,
+    confidence = confidence,
+    provenance = provenance,
+    verifiedAt = verifiedAt.toEpochMillisOrZero().takeIf { verifiedAt != null },
+)

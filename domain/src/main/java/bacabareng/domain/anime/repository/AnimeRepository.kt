@@ -41,7 +41,36 @@ interface AnimeRepository {
 
     suspend fun getSeasons(seriesId: Long): List<AnimeSeason>
 
+    suspend fun insertSeason(
+        seriesId: Long,
+        seasonNumber: Int?,
+        kind: String,
+        remoteTitle: String?,
+        remoteEpisodeCount: Int?,
+        remoteStartDate: Instant?,
+        remoteEndDate: Instant?,
+        remoteMemo: JsonObject,
+    ): Long
+
     suspend fun getEpisodesBySeason(seasonId: Long): List<AnimeEpisode>
+
+    suspend fun insertEpisode(
+        seriesId: Long,
+        seasonId: Long,
+        numberText: String,
+        numberSort: Double?,
+        absoluteNumber: Int?,
+        episodeKind: String,
+        remoteTitle: String?,
+        remoteSynopsis: String?,
+        airDate: Instant?,
+        durationMin: Int?,
+        remoteUrl: String?,
+        remoteMemo: JsonObject,
+        watched: Boolean,
+        watchedAt: Instant?,
+        rewatchCount: Int,
+    ): Long
 
     /**
      * Marks an episode watched/unwatched and re-evaluates the series status
@@ -56,9 +85,14 @@ interface AnimeRepository {
      */
     suspend fun setUserStatus(seriesId: Long, status: WatchStatus): WatchStatus
 
+    /** Sets the library membership timestamp (null removes from library). */
+    suspend fun setFavorite(seriesId: Long, favoriteAt: Instant?)
+
     suspend fun getLibrary(): List<AnimeSeries>
 
     suspend fun getTracks(seriesId: Long): List<AnimeTrack>
+
+    suspend fun upsertTrack(track: AnimeTrack)
 
     suspend fun deleteSeries(seriesId: Long)
 }

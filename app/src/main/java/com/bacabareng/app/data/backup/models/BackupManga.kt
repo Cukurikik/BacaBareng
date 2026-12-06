@@ -49,6 +49,8 @@ class BackupManga(
     @ProtoNumber(111) var initialized: Boolean = false,
     @ProtoNumber(112) var memo: ByteArray = JsonObjectEmptyBytes,
     @ProtoNumber(113) var nextUpdate: Long = 0,
+    @ProtoNumber(114) var externalIds: List<BackupExternalId> = emptyList(),
+    @ProtoNumber(115) var titles: List<BackupMediaTitle> = emptyList(),
 ) {
     fun getMangaImpl(): Manga {
         return Manga.create().copy(

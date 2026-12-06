@@ -131,8 +131,74 @@ class DramaRepositoryImpl(
         return database.drama_seasonQueries.getBySeriesId(showId, DramaMapper::mapSeason).awaitAsList()
     }
 
+    override suspend fun insertSeason(
+        showId: Long,
+        seasonNumber: Int?,
+        kind: String,
+        remoteTitle: String?,
+        remoteEpisodeCount: Int?,
+        remoteStartDate: Instant?,
+        remoteEndDate: Instant?,
+        remoteMemo: JsonObject,
+    ): Long {
+        return database.drama_seasonQueries.insertReturningId(
+            seriesId = showId,
+            seasonNumber = seasonNumber?.toLong(),
+            kind = kind,
+            remoteTitle = remoteTitle,
+            remoteEpisodeCount = remoteEpisodeCount?.toLong(),
+            remoteStartDate = remoteStartDate,
+            remoteEndDate = remoteEndDate,
+            remoteMemo = remoteMemo,
+            updatedAt = Clock.System.now(),
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
+    }
+
     override suspend fun getEpisodesBySeason(seasonId: Long): List<DramaEpisode> {
         return database.drama_episodeQueries.getBySeasonId(seasonId, DramaMapper::mapEpisode).awaitAsList()
+    }
+
+    override suspend fun insertEpisode(
+        showId: Long,
+        seasonId: Long,
+        numberText: String,
+        numberSort: Double?,
+        absoluteNumber: Int?,
+        broadcastOrder: Int?,
+        episodeKind: String,
+        remoteTitle: String?,
+        remoteSynopsis: String?,
+        airDate: Instant?,
+        durationMin: Int?,
+        remoteUrl: String?,
+        remoteMemo: JsonObject,
+        watched: Boolean,
+        watchedAt: Instant?,
+        rewatchCount: Int,
+    ): Long {
+        return database.drama_episodeQueries.insertReturningId(
+            seriesId = showId,
+            seasonId = seasonId,
+            numberText = numberText,
+            numberSort = numberSort,
+            absoluteNumber = absoluteNumber?.toLong(),
+            broadcastOrder = broadcastOrder?.toLong(),
+            episodeKind = episodeKind,
+            remoteTitle = remoteTitle,
+            remoteSynopsis = remoteSynopsis,
+            airDate = airDate,
+            durationMin = durationMin?.toLong(),
+            remoteUrl = remoteUrl,
+            remoteMemo = remoteMemo,
+            userWatched = watched,
+            userWatchedAt = watchedAt,
+            userRewatchCount = rewatchCount.toLong(),
+            updatedAt = Clock.System.now(),
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
     }
 
     override suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?) {
@@ -181,12 +247,50 @@ class DramaRepositoryImpl(
         return status
     }
 
+    override suspend fun setFavorite(showId: Long, favoriteAt: Instant?) {
+        val now = Clock.System.now()
+        val show = getShowById(showId)
+        database.drama_showQueries.updateUserState(
+            userFavoriteAt = favoriteAt,
+            userNotes = show.notes,
+            userStatus = show.status.value.toLong(),
+            userScore = show.score,
+            userStartedAt = show.startedAt,
+            userFinishedAt = show.finishedAt,
+            userRewatchCount = show.rewatchCount.toLong(),
+            userNotifyAiring = show.notifyAiring,
+            updatedAt = now,
+            updatedBy = null,
+            id = showId,
+        )
+    }
+
     override suspend fun getLibrary(): List<DramaShow> {
         return database.drama_showQueries.getLibrary(DramaMapper::mapShow).awaitAsList()
     }
 
     override suspend fun getTracks(showId: Long): List<DramaTrack> {
         return database.drama_trackQueries.getBySeriesId(showId, DramaMapper::mapTrack).awaitAsList()
+    }
+
+    override suspend fun upsertTrack(track: DramaTrack) {
+        database.drama_trackQueries.upsert(
+            seriesId = track.seriesId,
+            trackerId = track.trackerId,
+            remoteId = track.remoteId,
+            remoteUrl = track.remoteUrl,
+            libraryId = track.libraryId,
+            title = track.title,
+            status = track.status.toLong(),
+            score = track.score,
+            lastEpisodeText = track.lastEpisodeText,
+            episodesWatched = track.episodesWatched.toLong(),
+            startDate = track.startDate,
+            finishDate = track.finishDate,
+            private = track.private,
+            updatedAt = Clock.System.now(),
+            updatedBy = null,
+        )
     }
 
     override suspend fun deleteShow(showId: Long) {

@@ -14,6 +14,9 @@ data class BackupOptions(
     val extensionStores: Boolean = true,
     val sourceSettings: Boolean = true,
     val privateSettings: Boolean = false,
+    val collections: Boolean = true,
+    val activity: Boolean = true,
+    val readingProfiles: Boolean = true,
 ) {
 
     fun asBooleanArray() = booleanArrayOf(
@@ -27,9 +30,13 @@ data class BackupOptions(
         extensionStores,
         sourceSettings,
         privateSettings,
+        collections,
+        activity,
+        readingProfiles,
     )
 
-    fun canCreate() = libraryEntries || categories || appSettings || extensionStores || sourceSettings
+    fun canCreate() = libraryEntries || categories || appSettings || extensionStores || sourceSettings ||
+        collections || activity || readingProfiles
 
     companion object {
         val libraryOptions = listOf(
@@ -104,6 +111,9 @@ data class BackupOptions(
             extensionStores = array[7],
             sourceSettings = array[8],
             privateSettings = array[9],
+            collections = array.getOrElse(10) { true },
+            activity = array.getOrElse(11) { true },
+            readingProfiles = array.getOrElse(12) { true },
         )
     }
 

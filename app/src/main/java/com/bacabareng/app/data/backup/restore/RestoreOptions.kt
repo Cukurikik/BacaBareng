@@ -9,6 +9,9 @@ data class RestoreOptions(
     val appSettings: Boolean = true,
     val extensionStores: Boolean = true,
     val sourceSettings: Boolean = true,
+    val collections: Boolean = true,
+    val activity: Boolean = true,
+    val readingProfiles: Boolean = true,
 ) {
 
     fun asBooleanArray() = booleanArrayOf(
@@ -17,9 +20,13 @@ data class RestoreOptions(
         appSettings,
         extensionStores,
         sourceSettings,
+        collections,
+        activity,
+        readingProfiles,
     )
 
-    fun canRestore() = libraryEntries || categories || appSettings || extensionStores || sourceSettings
+    fun canRestore() = libraryEntries || categories || appSettings || extensionStores || sourceSettings ||
+        collections || activity || readingProfiles
 
     companion object {
         val options = listOf(
@@ -56,6 +63,9 @@ data class RestoreOptions(
             appSettings = array[2],
             extensionStores = array[3],
             sourceSettings = array[4],
+            collections = array.getOrElse(5) { true },
+            activity = array.getOrElse(6) { true },
+            readingProfiles = array.getOrElse(7) { true },
         )
     }
 

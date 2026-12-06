@@ -14,10 +14,15 @@ import com.bacabareng.app.data.backup.models.BackupExtensionStore
 import com.bacabareng.app.data.backup.models.BackupPreference
 import com.bacabareng.app.data.backup.models.BackupSource
 import com.bacabareng.app.data.backup.models.BackupSourcePreferences
+import com.bacabareng.app.data.backup.restore.restorers.ActivityRestorer
+import com.bacabareng.app.data.backup.restore.restorers.AnimeRestorer
 import com.bacabareng.app.data.backup.restore.restorers.CategoriesRestorer
+import com.bacabareng.app.data.backup.restore.restorers.CollectionRestorer
+import com.bacabareng.app.data.backup.restore.restorers.DramaRestorer
 import com.bacabareng.app.data.backup.restore.restorers.ExtensionStoreRestorer
 import com.bacabareng.app.data.backup.restore.restorers.MangaRestorer
 import com.bacabareng.app.data.backup.restore.restorers.PreferenceRestorer
+import com.bacabareng.app.data.backup.restore.restorers.ReadingProfileRestorer
 import com.bacabareng.app.data.download.DownloadCache
 import com.bacabareng.app.util.system.createFileInCacheDir
 import dev.zacsweers.metro.Assisted
@@ -51,6 +56,11 @@ class BackupRestorer(
     private val preferenceRestorer: PreferenceRestorer,
     private val extensionStoreRestorer: ExtensionStoreRestorer,
     private val mangaRestorer: MangaRestorer,
+    private val animeRestorer: AnimeRestorer,
+    private val dramaRestorer: DramaRestorer,
+    private val collectionRestorer: CollectionRestorer,
+    private val activityRestorer: ActivityRestorer,
+    private val readingProfileRestorer: ReadingProfileRestorer,
     private val backupDecoder: BackupDecoder,
     private val sourceManager: SourceManager,
     private val stubSourceRepository: StubSourceRepository,
@@ -147,6 +157,19 @@ class BackupRestorer(
             if (options.extensionStores) {
                 restoreExtensionStores(backup.backupExtensionStores)
             }
+            if (options.libraryEntries) {
+                restoreAnime(backup.backupAnime)
+                restoreDrama(backup.backupDrama)
+            }
+            if (options.collections) {
+                restoreCollections(backup.backupCollections)
+            }
+            if (options.activity) {
+                restoreActivity(backup.backupActivity)
+            }
+            if (options.readingProfiles) {
+                restoreReadingProfiles(backup.backupReadingProfiles)
+            }
 
             // TODO: optionally trigger online library + tracker update
         }
@@ -173,6 +196,31 @@ class BackupRestorer(
             restoreAmount,
             isSync,
         )
+    }
+
+    private fun CoroutineScope.restoreAnime(backupAnime: List<com.bacabareng.app.data.backup.models.BackupAnimeSeries>) = launch {
+        ensureActive()
+        animeRestorer.restore(backupAnime)
+    }
+
+    private fun CoroutineScope.restoreDrama(backupDrama: List<com.bacabareng.app.data.backup.models.BackupDramaShow>) = launch {
+        ensureActive()
+        dramaRestorer.restore(backupDrama)
+    }
+
+    private fun CoroutineScope.restoreCollections(rules: List<com.bacabareng.app.data.backup.models.BackupCollectionRule>) = launch {
+        ensureActive()
+        collectionRestorer.restore(rules)
+    }
+
+    private fun CoroutineScope.restoreActivity(events: List<com.bacabareng.app.data.backup.models.BackupActivityEvent>) = launch {
+        ensureActive()
+        activityRestorer.restore(events)
+    }
+
+    private fun CoroutineScope.restoreReadingProfiles(profiles: List<com.bacabareng.app.data.backup.models.BackupReadingProfile>) = launch {
+        ensureActive()
+        readingProfileRestorer.restore(profiles)
     }
 
     @IgnorableReturnValue

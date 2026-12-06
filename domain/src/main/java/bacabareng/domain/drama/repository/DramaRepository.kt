@@ -44,7 +44,37 @@ interface DramaRepository {
 
     suspend fun getSeasons(showId: Long): List<DramaSeason>
 
+    suspend fun insertSeason(
+        showId: Long,
+        seasonNumber: Int?,
+        kind: String,
+        remoteTitle: String?,
+        remoteEpisodeCount: Int?,
+        remoteStartDate: Instant?,
+        remoteEndDate: Instant?,
+        remoteMemo: JsonObject,
+    ): Long
+
     suspend fun getEpisodesBySeason(seasonId: Long): List<DramaEpisode>
+
+    suspend fun insertEpisode(
+        showId: Long,
+        seasonId: Long,
+        numberText: String,
+        numberSort: Double?,
+        absoluteNumber: Int?,
+        broadcastOrder: Int?,
+        episodeKind: String,
+        remoteTitle: String?,
+        remoteSynopsis: String?,
+        airDate: Instant?,
+        durationMin: Int?,
+        remoteUrl: String?,
+        remoteMemo: JsonObject,
+        watched: Boolean,
+        watchedAt: Instant?,
+        rewatchCount: Int,
+    ): Long
 
     /**
      * Marks an episode watched/unwatched and re-evaluates the show status
@@ -59,9 +89,14 @@ interface DramaRepository {
      */
     suspend fun setUserStatus(showId: Long, status: WatchStatus): WatchStatus
 
+    /** Sets the library membership timestamp (null removes from library). */
+    suspend fun setFavorite(showId: Long, favoriteAt: Instant?)
+
     suspend fun getLibrary(): List<DramaShow>
 
     suspend fun getTracks(showId: Long): List<DramaTrack>
+
+    suspend fun upsertTrack(track: DramaTrack)
 
     suspend fun deleteShow(showId: Long)
 }
