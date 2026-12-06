@@ -1,0 +1,54 @@
+import kotlin.Boolean;
+import kotlin.time.Instant;
+
+CREATE TABLE collection_rule(
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    media_kind TEXT NOT NULL,
+    rule_json TEXT NOT NULL,
+    rule_version INTEGER NOT NULL DEFAULT 1,
+    is_dynamic INTEGER NOT NULL DEFAULT 1,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER AS Instant NOT NULL,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT
+);
+
+insertReturningId:
+INSERT INTO collection_rule(
+    name, media_kind, rule_json, rule_version, is_dynamic, sort_order,
+    created_at, updated_at, row_version, updated_by
+)
+VALUES (
+    :name, :mediaKind, :ruleJson, :ruleVersion, :isDynamic, :sortOrder,
+    :createdAt, :updatedAt, 1, :updatedBy
+)
+RETURNING id;
+
+getById:
+SELECT *
+FROM collection_rule
+WHERE id = :id;
+
+getAll:
+SELECT *
+FROM collection_rule
+ORDER BY sort_order, id;
+
+-- Rule edit is a user-state change: bumps row_version.
+updateRule:
+UPDATE collection_rule
+SET name = :name,
+    rule_json = :ruleJson,
+    rule_version = :ruleVersion,
+    is_dynamic = :isDynamic,
+    sort_order = :sortOrder,
+    updated_at = :updatedAt,
+    row_version = row_version + 1,
+    updated_by = :updatedBy
+WHERE id = :id;
+
+deleteById:
+DELETE FROM collection_rule
+WHERE id = :id;

@@ -152,6 +152,24 @@ object DatabaseBindings {
                 finish_dateAdapter = InstantColumnAdapter,
                 updated_atAdapter = InstantColumnAdapter,
             ),
+            collection_ruleAdapter = Collection_rule.Adapter(
+                created_atAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
+            ),
+            media_enrichmentAdapter = Media_enrichment.Adapter(
+                fetched_atAdapter = InstantColumnAdapter,
+            ),
+            media_availabilityAdapter = Media_availability.Adapter(
+                fetched_atAdapter = InstantColumnAdapter,
+                expires_atAdapter = InstantColumnAdapter,
+            ),
+            activity_eventAdapter = Activity_event.Adapter(
+                occurred_atAdapter = InstantColumnAdapter,
+            ),
+            reading_profileAdapter = Reading_profile.Adapter(
+                created_atAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
+            ),
         )
     }
 }

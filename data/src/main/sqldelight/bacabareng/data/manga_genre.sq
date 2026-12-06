@@ -1,0 +1,30 @@
+-- Normalized manga genres (F01/F08): one row per (manga, genre), backfilled
+-- from manga.remote_genre by an idempotent app job, not by SQL (section 5.4).
+
+CREATE TABLE manga_genre(
+    manga_id INTEGER NOT NULL,
+    genre TEXT NOT NULL,
+    UNIQUE(manga_id, genre),
+    FOREIGN KEY(manga_id) REFERENCES manga(id) ON DELETE CASCADE
+);
+
+CREATE INDEX manga_genre_genre_index ON manga_genre(genre);
+
+insert:
+INSERT OR IGNORE INTO manga_genre(manga_id, genre)
+VALUES (:mangaId, :genre);
+
+getByMangaId:
+SELECT genre
+FROM manga_genre
+WHERE manga_id = :mangaId
+ORDER BY genre;
+
+getMangaIdsByGenre:
+SELECT manga_id
+FROM manga_genre
+WHERE genre = :genre;
+
+deleteByMangaId:
+DELETE FROM manga_genre
+WHERE manga_id = :mangaId;

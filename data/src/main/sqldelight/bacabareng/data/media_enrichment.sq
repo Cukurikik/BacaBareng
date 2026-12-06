@@ -1,0 +1,57 @@
+import kotlin.Boolean;
+import kotlin.time.Instant;
+
+-- Provider enrichment cache (F10): one row per (entity, field, provider).
+-- Enrichment is NOT backed up (section 6.3): it is re-fetchable cache.
+
+CREATE TABLE media_enrichment(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    field_name TEXT NOT NULL,
+    field_value TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    fetched_at INTEGER AS Instant NOT NULL,
+    ttl_seconds INTEGER,
+    is_user_locked INTEGER AS Boolean NOT NULL DEFAULT 0,
+    UNIQUE(media_kind, local_id, field_name, provider)
+);
+
+CREATE INDEX media_enrichment_media_index ON media_enrichment(media_kind, local_id, field_name);
+CREATE INDEX media_enrichment_provider_index ON media_enrichment(provider, fetched_at);
+
+upsert:
+INSERT INTO media_enrichment(
+    media_kind, local_id, field_name, field_value, provider, fetched_at, ttl_seconds, is_user_locked
+)
+VALUES (
+    :mediaKind, :localId, :fieldName, :fieldValue, :provider, :fetchedAt, :ttlSeconds, :isUserLocked
+)
+ON CONFLICT(media_kind, local_id, field_name, provider) DO UPDATE SET
+    field_value = excluded.field_value,
+    fetched_at = excluded.fetched_at,
+    ttl_seconds = excluded.ttl_seconds,
+    is_user_locked = excluded.is_user_locked;
+
+getByEntity:
+SELECT *
+FROM media_enrichment
+WHERE media_kind = :mediaKind AND local_id = :localId;
+
+getByEntityAndField:
+SELECT *
+FROM media_enrichment
+WHERE media_kind = :mediaKind AND local_id = :localId AND field_name = :fieldName;
+
+deleteByEntity:
+DELETE FROM media_enrichment
+WHERE media_kind = :mediaKind AND local_id = :localId;
+
+deleteByProvider:
+DELETE FROM media_enrichment
+WHERE provider = :provider;
+
+deleteExpired:
+DELETE FROM media_enrichment
+WHERE ttl_seconds IS NOT NULL
+AND fetched_at < :now - ttl_seconds * 1000;

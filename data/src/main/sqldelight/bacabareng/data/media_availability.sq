@@ -1,0 +1,48 @@
+import kotlin.time.Instant;
+
+-- Where a title can be watched/read (F30): re-fetchable cache, NOT backed
+-- up (section 6.3). region is an ISO country code, or 'global'.
+
+CREATE TABLE media_availability(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    provider TEXT NOT NULL,
+    region TEXT NOT NULL,
+    availability_kind TEXT NOT NULL,
+    provider_name TEXT,
+    deep_link TEXT,
+    fetched_at INTEGER AS Instant NOT NULL,
+    expires_at INTEGER AS Instant,
+    UNIQUE(media_kind, local_id, provider, region, availability_kind, provider_name)
+);
+
+CREATE INDEX media_availability_media_index ON media_availability(media_kind, local_id, region);
+CREATE INDEX media_availability_expiry_index ON media_availability(expires_at) WHERE expires_at IS NOT NULL;
+
+upsert:
+INSERT INTO media_availability(
+    media_kind, local_id, provider, region, availability_kind, provider_name,
+    deep_link, fetched_at, expires_at
+)
+VALUES (
+    :mediaKind, :localId, :provider, :region, :availabilityKind, :providerName,
+    :deepLink, :fetchedAt, :expiresAt
+)
+ON CONFLICT(media_kind, local_id, provider, region, availability_kind, provider_name) DO UPDATE SET
+    deep_link = excluded.deep_link,
+    fetched_at = excluded.fetched_at,
+    expires_at = excluded.expires_at;
+
+getByEntityAndRegion:
+SELECT *
+FROM media_availability
+WHERE media_kind = :mediaKind AND local_id = :localId AND region = :region;
+
+deleteByEntity:
+DELETE FROM media_availability
+WHERE media_kind = :mediaKind AND local_id = :localId;
+
+deleteExpired:
+DELETE FROM media_availability
+WHERE expires_at IS NOT NULL AND expires_at < :now;

@@ -1,0 +1,29 @@
+CREATE TABLE media_profile(
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    profile_id INTEGER NOT NULL,
+    UNIQUE(media_kind, local_id),
+    FOREIGN KEY(profile_id) REFERENCES reading_profile(id) ON DELETE CASCADE
+);
+
+CREATE INDEX media_profile_profile_index ON media_profile(profile_id);
+
+upsert:
+INSERT INTO media_profile(media_kind, local_id, profile_id)
+VALUES (:mediaKind, :localId, :profileId)
+ON CONFLICT(media_kind, local_id) DO UPDATE SET
+    profile_id = excluded.profile_id;
+
+getByEntity:
+SELECT profile_id
+FROM media_profile
+WHERE media_kind = :mediaKind AND local_id = :localId;
+
+getByProfileId:
+SELECT media_kind, local_id
+FROM media_profile
+WHERE profile_id = :profileId;
+
+deleteByEntity:
+DELETE FROM media_profile
+WHERE media_kind = :mediaKind AND local_id = :localId;

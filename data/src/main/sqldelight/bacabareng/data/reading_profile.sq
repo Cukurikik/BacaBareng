@@ -1,0 +1,58 @@
+import kotlin.Boolean;
+import kotlin.time.Instant;
+
+-- Reading profiles (F08): named reading settings sets. media_profile
+-- assigns at most one profile per entity (UNIQUE(media_kind, local_id)).
+
+CREATE TABLE reading_profile(
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    settings_json TEXT NOT NULL,
+    is_default INTEGER AS Boolean NOT NULL DEFAULT 0,
+    created_at INTEGER AS Instant NOT NULL,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT
+);
+
+insertReturningId:
+INSERT INTO reading_profile(
+    name, settings_json, is_default, created_at, updated_at, row_version, updated_by
+)
+VALUES (
+    :name, :settingsJson, :isDefault, :createdAt, :updatedAt, 1, :updatedBy
+)
+RETURNING id;
+
+getById:
+SELECT *
+FROM reading_profile
+WHERE id = :id;
+
+getAll:
+SELECT *
+FROM reading_profile
+ORDER BY name;
+
+getDefault:
+SELECT *
+FROM reading_profile
+WHERE is_default = 1
+LIMIT 1;
+
+-- Profile edit is a user-state change: bumps row_version.
+updateSettings:
+UPDATE reading_profile
+SET settings_json = :settingsJson,
+    updated_at = :updatedAt,
+    row_version = row_version + 1,
+    updated_by = :updatedBy
+WHERE id = :id;
+
+setDefault:
+UPDATE reading_profile
+SET is_default = CASE WHEN id = :id THEN 1 ELSE 0 END;
+
+deleteById:
+DELETE FROM reading_profile
+WHERE id = :id;

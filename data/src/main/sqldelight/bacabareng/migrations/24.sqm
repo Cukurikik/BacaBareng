@@ -1,0 +1,92 @@
+-- v24: koleksi dinamis, enrichment, availability, aktivitas, genre, profil baca.
+
+CREATE TABLE collection_rule(
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    media_kind TEXT NOT NULL,
+    rule_json TEXT NOT NULL,
+    rule_version INTEGER NOT NULL DEFAULT 1,
+    is_dynamic INTEGER NOT NULL DEFAULT 1,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT
+);
+
+CREATE TABLE media_enrichment(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    field_name TEXT NOT NULL,
+    field_value TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    fetched_at INTEGER NOT NULL,
+    ttl_seconds INTEGER,
+    is_user_locked INTEGER NOT NULL DEFAULT 0,
+    UNIQUE(media_kind, local_id, field_name, provider)
+);
+
+CREATE INDEX media_enrichment_media_index ON media_enrichment(media_kind, local_id, field_name);
+CREATE INDEX media_enrichment_provider_index ON media_enrichment(provider, fetched_at);
+
+CREATE TABLE media_availability(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    provider TEXT NOT NULL,
+    region TEXT NOT NULL,
+    availability_kind TEXT NOT NULL,
+    provider_name TEXT,
+    deep_link TEXT,
+    fetched_at INTEGER NOT NULL,
+    expires_at INTEGER,
+    UNIQUE(media_kind, local_id, provider, region, availability_kind, provider_name)
+);
+
+CREATE INDEX media_availability_media_index ON media_availability(media_kind, local_id, region);
+CREATE INDEX media_availability_expiry_index ON media_availability(expires_at) WHERE expires_at IS NOT NULL;
+
+CREATE TABLE activity_event(
+    id INTEGER NOT NULL PRIMARY KEY,
+    event_type TEXT NOT NULL,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    detail_json TEXT,
+    occurred_at INTEGER NOT NULL,
+    device_id TEXT,
+    sync_op_id TEXT UNIQUE
+);
+
+CREATE INDEX activity_event_time_index ON activity_event(occurred_at DESC);
+CREATE INDEX activity_event_media_index ON activity_event(media_kind, local_id, occurred_at DESC);
+
+CREATE TABLE manga_genre(
+    manga_id INTEGER NOT NULL,
+    genre TEXT NOT NULL,
+    UNIQUE(manga_id, genre),
+    FOREIGN KEY(manga_id) REFERENCES manga(id) ON DELETE CASCADE
+);
+
+CREATE INDEX manga_genre_genre_index ON manga_genre(genre);
+
+CREATE TABLE reading_profile(
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    settings_json TEXT NOT NULL,
+    is_default INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT
+);
+
+CREATE TABLE media_profile(
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    profile_id INTEGER NOT NULL,
+    UNIQUE(media_kind, local_id),
+    FOREIGN KEY(profile_id) REFERENCES reading_profile(id) ON DELETE CASCADE
+);
+
+CREATE INDEX media_profile_profile_index ON media_profile(profile_id);
