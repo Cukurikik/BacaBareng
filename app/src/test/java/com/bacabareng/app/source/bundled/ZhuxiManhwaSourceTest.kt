@@ -131,7 +131,7 @@ class ZhuxiManhwaSourceTest {
         val document = Jsoup.parse(detailHtml)
         val feed = BloggerFeed.parse(labelFeedJson)
 
-        BloggerFeed.chapterFeedLabel(document) shouldBe "Cry or Better Yet, Beg"
+        BloggerFeed.chapterFeedLabel(document) shouldBe "Cry or Better Yet Beg"
 
         val manga = source.parseDetails(
             document,

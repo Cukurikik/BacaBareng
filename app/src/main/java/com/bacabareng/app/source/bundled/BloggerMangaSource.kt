@@ -111,7 +111,7 @@ abstract class BloggerMangaSource : BundledHttpSource() {
         }
     }
 
-    internal fun parsePageList(document: Document): List<Page> {
+    internal open fun parsePageList(document: Document): List<Page> {
         val images = document.select(".post-body img")
         return images.mapIndexed { index, img ->
             Page(index, imageUrl = img.attr("data-src").ifEmpty { img.attr("src") })

@@ -83,7 +83,7 @@ abstract class WordPressMangaSource : BundledHttpSource() {
         }
     }
 
-    internal fun parseDetails(document: Document, manga: SManga): SManga {
+    internal open fun parseDetails(document: Document, manga: SManga): SManga {
         return manga.copy().apply {
             title = document.selectFirst(".post-title h1, h1")?.text()?.trim().orEmpty().ifEmpty { title }
             author = document.selectFirst(".author-content a, .author-content")?.text()?.trim()

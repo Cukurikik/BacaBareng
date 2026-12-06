@@ -96,7 +96,7 @@ class JucelebritySource : WordPressMangaSource() {
         }
     }
 
-    internal fun parseDetails(document: Document, manga: SManga): SManga {
+    internal override fun parseDetails(document: Document, manga: SManga): SManga {
         val title = document.selectFirst("article h1")?.text()?.trim()
             ?: document.selectFirst("h1")?.text()?.trim().orEmpty()
         val entryText = document.selectFirst(".entry-content")?.text().orEmpty()

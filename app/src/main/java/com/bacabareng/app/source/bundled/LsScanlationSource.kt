@@ -182,7 +182,7 @@ class LsScanlationSource : BloggerMangaSource() {
     }
 
     /** Reading pages render every page as `div.separator img`. */
-    internal fun parsePageList(document: Document): List<Page> {
+    internal override fun parsePageList(document: Document): List<Page> {
         return document.select("div.separator img").mapIndexed { index, img ->
             val src = img.attr("src").ifEmpty { img.attr("data-src") }
             Page(index, imageUrl = src)
