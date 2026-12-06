@@ -65,8 +65,6 @@ import com.bacabareng.domain.ui.UiPreferences
 import com.bacabareng.domain.ui.model.setAppCompatDelegateThemeMode
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
-import java.security.Security
-import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
@@ -77,6 +75,8 @@ import logcat.LogcatLogger
 import org.conscrypt.Conscrypt
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.InjektScope
+import java.security.Security
+import kotlin.concurrent.thread
 
 class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factory, GraphProvider<AppGraph> {
 

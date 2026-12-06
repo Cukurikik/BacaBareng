@@ -11,14 +11,14 @@ import com.bacabareng.app.util.system.WebViewUtil
 import com.bacabareng.app.util.system.setDefaultSettings
 import com.bacabareng.app.util.system.setUserAgent
 import com.bacabareng.app.util.system.toast
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 abstract class WebViewInterceptor(
     private val context: Context,

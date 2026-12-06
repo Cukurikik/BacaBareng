@@ -4,8 +4,8 @@ import bacabareng.domain.library.model.LibraryManga
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaWithChapterCount
 import com.bacabareng.app.source.model.UpdateStrategy
-import kotlin.time.Instant
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Instant
 
 object MangaMapper {
     fun mapManga(

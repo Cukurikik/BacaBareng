@@ -17,14 +17,14 @@ import com.bacabareng.app.source.SourceFactory
 import com.bacabareng.app.util.lang.Hash
 import com.bacabareng.app.util.storage.copyAndSetReadOnlyTo
 import com.bacabareng.domain.extension.interactor.TrustExtension
-import java.io.File
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import java.io.File
+import java.io.IOException
 
 /**
  * Class that handles the loading of the extensions. Supports two kinds of extensions:

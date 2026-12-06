@@ -21,14 +21,14 @@ import com.bacabareng.domain.manga.interactor.GetExcludedScanlators
 import com.bacabareng.domain.manga.interactor.UpdateManga
 import com.bacabareng.domain.manga.model.toSManga
 import dev.zacsweers.metro.Inject
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import java.lang.Long.max
 import java.util.TreeSet
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 
 @Inject
 class SyncChaptersWithSource(

@@ -6,12 +6,12 @@ import bacabareng.core.common.extensions.EMPTY
 import bacabareng.core.common.preference.TriState
 import com.bacabareng.app.source.model.SManga
 import com.bacabareng.app.source.model.UpdateStrategy
-import java.io.ObjectStreamException
-import java.io.Serializable as JavaSerializable
-import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import java.io.ObjectStreamException
+import java.io.Serializable as JavaSerializable
+import kotlin.time.Instant
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

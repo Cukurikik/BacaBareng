@@ -132,13 +132,6 @@ import com.bacabareng.presentation.more.AppMigratingScreen
 import com.bacabareng.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
 import com.bacabareng.presentation.more.settings.screen.openSettings
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
-import kotlin.time.TimeSource
-import kotlin.time.times
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -153,6 +146,13 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlin.time.TimeSource
+import kotlin.time.times
 
 class MainActivity : BaseActivity() {
 

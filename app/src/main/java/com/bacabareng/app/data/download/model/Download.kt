@@ -4,7 +4,6 @@ import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.manga.model.Manga
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.source.online.HttpSource
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -12,6 +11,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlin.time.Duration.Companion.milliseconds
 
 data class Download(
     val source: HttpSource,

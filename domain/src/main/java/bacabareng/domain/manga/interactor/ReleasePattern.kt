@@ -1,6 +1,5 @@
 package bacabareng.domain.manga.interactor
 
-import kotlin.math.abs
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -8,6 +7,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlin.math.abs
 
 /** The days an entry is expected to release on. */
 internal sealed interface ReleasePattern {

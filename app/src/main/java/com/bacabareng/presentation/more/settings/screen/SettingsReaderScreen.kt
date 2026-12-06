@@ -16,8 +16,8 @@ import com.bacabareng.app.ui.reader.setting.ReaderPreferences
 import com.bacabareng.app.ui.reader.setting.ReadingMode
 import com.bacabareng.app.util.system.hasDisplayCutout
 import com.bacabareng.presentation.more.settings.Preference
-import java.text.NumberFormat
 import kotlinx.serialization.Serializable
+import java.text.NumberFormat
 
 @Serializable
 data object SettingsReaderScreen : SearchableSettings {

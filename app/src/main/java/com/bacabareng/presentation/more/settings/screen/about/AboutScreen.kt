@@ -49,14 +49,14 @@ import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.more.LogoHeader
 import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
 import com.bacabareng.presentation.util.rememberIs24HourSystem
-import java.util.Locale
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
+import java.util.Locale
+import kotlin.time.Instant
 
 @Composable
 fun AboutScreen() {

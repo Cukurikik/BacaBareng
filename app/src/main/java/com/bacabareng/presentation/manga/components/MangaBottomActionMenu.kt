@@ -60,11 +60,11 @@ import bacabareng.presentation.core.i18n.stringResource
 import com.bacabareng.presentation.components.DownloadDropdownMenu
 import com.bacabareng.presentation.components.DropdownMenu
 import com.bacabareng.presentation.manga.DownloadAction
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun MangaBottomActionMenu(

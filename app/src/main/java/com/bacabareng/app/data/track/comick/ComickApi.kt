@@ -21,10 +21,6 @@ import com.bacabareng.app.network.interceptor.rateLimit
 import com.bacabareng.app.network.jsonMime
 import com.bacabareng.app.network.parseAs
 import com.bacabareng.app.util.PkceUtil
-import java.math.RoundingMode
-import java.security.SecureRandom
-import java.util.Base64
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -37,6 +33,10 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.math.RoundingMode
+import java.security.SecureRandom
+import java.util.Base64
+import kotlin.time.Duration.Companion.minutes
 
 class ComickApi(
     private val trackerId: Long,

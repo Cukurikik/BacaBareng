@@ -19,8 +19,6 @@ import com.bacabareng.app.network.await
 import com.bacabareng.app.network.awaitSuccess
 import com.bacabareng.app.network.parseAs
 import com.bacabareng.app.util.PkceUtil
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -29,6 +27,8 @@ import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class MyAnimeListApi(
     private val trackerId: Long,

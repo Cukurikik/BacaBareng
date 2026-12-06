@@ -7,9 +7,9 @@ import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.source.model.SChapter
 import com.bacabareng.app.source.model.SManga
 import com.bacabareng.app.source.model.SMangaUpdate
-import java.net.URLEncoder
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import java.net.URLEncoder
 
 /**
  * Jucelebrity (https://jucelebrity.com) — drama/film, a WordPress LK21

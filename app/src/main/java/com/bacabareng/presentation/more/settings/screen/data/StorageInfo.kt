@@ -22,9 +22,9 @@ import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.theme.header
 import bacabareng.presentation.core.util.secondaryItemAlpha
 import com.bacabareng.app.util.storage.DiskUtil
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 
 @Composable
 fun StorageInfo(

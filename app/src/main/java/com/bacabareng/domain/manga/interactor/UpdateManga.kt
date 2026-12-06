@@ -5,11 +5,11 @@ import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaUpdate
 import bacabareng.domain.manga.repository.MangaRepository
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Inject
 class UpdateManga(

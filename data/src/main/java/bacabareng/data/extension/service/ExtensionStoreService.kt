@@ -13,7 +13,6 @@ import com.bacabareng.app.network.awaitSuccess
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromByteArray
@@ -24,6 +23,7 @@ import logcat.LogPriority
 import okio.BufferedSource
 import okio.buffer
 import okio.gzip
+import kotlin.coroutines.cancellation.CancellationException
 
 @Inject
 @SingleIn(AppScope::class)

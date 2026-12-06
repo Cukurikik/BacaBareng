@@ -6,13 +6,13 @@ import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.source.model.SChapter
 import com.bacabareng.app.source.model.SManga
 import com.bacabareng.app.source.model.SMangaUpdate
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import org.jsoup.nodes.Document
-import org.jsoup.nodes.Element
 
 /**
  * Thrive — Next.js, data MangaDex (cover `uploads.mangadex.org`, cache

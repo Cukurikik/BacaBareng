@@ -17,7 +17,6 @@ import com.bacabareng.app.ui.reader.viewer.webgpu.WebGpuSettings
 import com.bacabareng.app.ui.reader.viewer.webtoon.SimpleLongStripSettings
 import com.bacabareng.domain.base.BasePreferences
 import com.bacabareng.domain.manga.model.readingMode
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +30,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The reader's settings, each as one value re-read whenever a preference it's made of changes, so the activity and

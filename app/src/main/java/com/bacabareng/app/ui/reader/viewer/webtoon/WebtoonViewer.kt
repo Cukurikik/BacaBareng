@@ -28,12 +28,12 @@ import com.bacabareng.app.ui.reader.viewer.ReaderPageImageView
 import com.bacabareng.app.ui.reader.viewer.Viewer
 import com.bacabareng.app.ui.reader.viewer.collectChanges
 import com.bacabareng.app.ui.reader.viewer.mouseWheelInput
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.max
 import kotlin.math.min
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.cancel
 
 /**
  * Implementation of a [Viewer] to display pages with a [RecyclerView].

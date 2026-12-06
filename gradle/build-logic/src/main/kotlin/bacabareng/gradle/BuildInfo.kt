@@ -1,10 +1,5 @@
 package bacabareng.gradle
 
-import java.io.ByteArrayOutputStream
-import javax.inject.Inject
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.nanoseconds
-import kotlin.time.Instant
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.logging.Logging
@@ -14,6 +9,11 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
 import org.gradle.process.ExecOperations
+import java.io.ByteArrayOutputStream
+import javax.inject.Inject
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Instant
 
 private val logger = Logging.getLogger("bacabareng.gradle.BuildInfo")
 

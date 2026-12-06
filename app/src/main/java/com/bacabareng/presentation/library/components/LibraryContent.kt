@@ -21,9 +21,9 @@ import bacabareng.domain.library.model.LibraryManga
 import bacabareng.presentation.core.components.material.PullRefresh
 import com.bacabareng.app.ui.library.LibraryItem
 import com.bacabareng.core.preference.PreferenceMutableState
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun LibraryContent(

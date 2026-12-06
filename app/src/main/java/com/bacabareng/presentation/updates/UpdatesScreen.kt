@@ -40,10 +40,10 @@ import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.components.AppBarActions
 import com.bacabareng.presentation.manga.components.ChapterDownloadAction
 import com.bacabareng.presentation.manga.components.MangaBottomActionMenu
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun UpdateScreen(

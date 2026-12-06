@@ -14,9 +14,9 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import java.text.DecimalFormat
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import java.text.DecimalFormat
 
 @Inject
 @SingleIn(AppScope::class)

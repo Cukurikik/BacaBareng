@@ -6,9 +6,9 @@ import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import bacabareng.core.common.util.lang.pausedWhileUnsubscribed
+import kotlinx.coroutines.flow.Flow
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
-import kotlinx.coroutines.flow.Flow
 
 fun <T : Any> Query<T>.subscribeToList(
     context: CoroutineContext = EmptyCoroutineContext,

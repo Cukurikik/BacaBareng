@@ -4,12 +4,12 @@ import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.library.model.LibraryManga
 import bacabareng.domain.manga.repository.MangaRepository
 import dev.zacsweers.metro.Inject
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.retry
 import logcat.LogPriority
+import kotlin.time.Duration.Companion.seconds
 
 @Inject
 class GetLibraryManga(

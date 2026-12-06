@@ -23,6 +23,13 @@ import com.bacabareng.app.util.system.createFileInCacheDir
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.chunked
+import kotlinx.coroutines.launch
+import logcat.LogPriority
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -32,13 +39,6 @@ import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.concurrent.atomics.plusAssign
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.chunked
-import kotlinx.coroutines.launch
-import logcat.LogPriority
 
 @OptIn(ExperimentalAtomicApi::class)
 @AssistedInject

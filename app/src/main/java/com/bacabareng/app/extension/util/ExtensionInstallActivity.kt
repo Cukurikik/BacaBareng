@@ -10,8 +10,8 @@ import com.bacabareng.app.extension.model.InstallStep
 import com.bacabareng.app.util.system.hasMiuiPackageInstaller
 import com.bacabareng.app.util.system.toast
 import dev.zacsweers.metro.Inject
-import kotlin.time.Duration.Companion.seconds
 import logcat.LogPriority
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Activity used to install extensions, because we can only receive the result of the installation

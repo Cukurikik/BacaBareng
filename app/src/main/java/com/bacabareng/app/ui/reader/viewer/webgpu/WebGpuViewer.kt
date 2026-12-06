@@ -52,13 +52,6 @@ import com.bacabareng.app.ui.reader.viewer.mouseWheelInput
 import com.bacabareng.app.ui.reader.viewer.position
 import com.bacabareng.app.util.system.createReaderThemeContext
 import com.bacabareng.app.util.system.readerBackgroundColor
-import java.io.FilterInputStream
-import java.lang.ref.WeakReference
-import java.util.TreeSet
-import java.util.concurrent.Executors
-import kotlin.math.abs
-import kotlin.math.min
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +66,13 @@ import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import java.io.FilterInputStream
+import java.lang.ref.WeakReference
+import java.util.TreeSet
+import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val STREAM_CHUNK = 1 shl 18
 

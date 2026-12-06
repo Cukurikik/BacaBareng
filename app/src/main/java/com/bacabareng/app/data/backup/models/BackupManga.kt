@@ -5,9 +5,9 @@ import bacabareng.core.common.extensions.toInstantOrNull
 import bacabareng.core.common.extensions.toJsonObject
 import bacabareng.domain.manga.model.Manga
 import com.bacabareng.app.source.model.UpdateStrategy
-import kotlin.time.Instant
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
+import kotlin.time.Instant
 
 @Suppress("DEPRECATION")
 @Serializable

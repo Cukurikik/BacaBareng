@@ -25,11 +25,11 @@ import com.bacabareng.presentation.more.settings.Preference
 import com.bacabareng.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.AppThemePreferenceWidget
 import com.bacabareng.presentation.util.rememberIs24HourSystem
-import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
+import kotlin.time.Clock
 
 @Serializable
 data object SettingsAppearanceScreen : SearchableSettings {

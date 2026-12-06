@@ -9,10 +9,10 @@ import ca.mpreg.webgpuviewer.viewer.ImageViewerContinuousState
 import com.bacabareng.app.ui.reader.ReaderActivity
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.ui.reader.viewer.mouseWheelInput
-import kotlin.math.max
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.max
 
 class WebGpuViewerContinuous(activity: ReaderActivity, val useGap: Boolean = false) :
     WebGpuViewer(activity, isReversed = false, isVertical = true, viewerState = ImageViewerContinuousState()) {

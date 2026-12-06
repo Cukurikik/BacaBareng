@@ -20,8 +20,6 @@ import com.bacabareng.app.data.coil.MangaCoverFetcher.Companion.USE_CUSTOM_COVER
 import com.bacabareng.app.network.await
 import com.bacabareng.app.source.online.HttpSource
 import com.hippo.unifile.UniFile
-import java.io.File
-import java.io.IOException
 import logcat.LogPriority
 import okhttp3.CacheControl
 import okhttp3.Call
@@ -33,6 +31,8 @@ import okio.Source
 import okio.buffer
 import okio.sink
 import okio.source
+import java.io.File
+import java.io.IOException
 
 /**
  * A [Fetcher] that fetches cover image for [Manga] object.

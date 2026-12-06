@@ -19,11 +19,11 @@ import com.bacabareng.domain.chapter.model.toSChapter
 import com.bacabareng.domain.manga.model.hasCustomCover
 import com.bacabareng.domain.manga.model.toSManga
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Inject
 class UpdateMangaFromRemote(

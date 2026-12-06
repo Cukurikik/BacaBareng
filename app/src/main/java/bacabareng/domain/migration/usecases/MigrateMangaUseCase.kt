@@ -21,10 +21,10 @@ import com.bacabareng.domain.manga.interactor.UpdateManga
 import com.bacabareng.domain.manga.model.hasCustomCover
 import com.bacabareng.domain.source.service.SourcePreferences
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 @Inject
 class MigrateMangaUseCase(

@@ -32,9 +32,9 @@ import com.bacabareng.app.ui.reader.viewer.Viewer
 import com.bacabareng.app.ui.reader.viewer.collectChanges
 import com.bacabareng.app.ui.reader.viewer.mouseWheelInput
 import com.bacabareng.app.ui.reader.viewer.position
-import kotlin.math.min
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlin.math.min
 
 /**
  * Implementation of a [Viewer] to display pages with a [ViewPager].

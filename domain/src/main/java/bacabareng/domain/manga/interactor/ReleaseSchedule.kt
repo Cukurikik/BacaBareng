@@ -1,13 +1,13 @@
 package bacabareng.domain.manga.interactor
 
 import bacabareng.domain.chapter.model.Chapter
-import kotlin.time.Instant
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /** How often an entry releases, and so when to check it for the next release. */
 internal data class ReleaseSchedule(

@@ -14,7 +14,6 @@ import com.bacabareng.app.data.backup.models.BooleanPreferenceValue
 import com.bacabareng.app.data.backup.models.StringPreferenceValue
 import com.bacabareng.app.data.backup.models.StringSetPreferenceValue
 import io.kotest.matchers.shouldBe
-import java.io.IOException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
@@ -23,6 +22,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import java.io.IOException
 
 @Execution(ExecutionMode.CONCURRENT)
 class BackupStreamTest {

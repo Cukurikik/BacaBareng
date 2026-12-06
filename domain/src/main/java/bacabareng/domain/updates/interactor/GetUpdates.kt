@@ -3,8 +3,8 @@ package bacabareng.domain.updates.interactor
 import bacabareng.domain.updates.model.UpdatesWithRelations
 import bacabareng.domain.updates.repository.UpdatesRepository
 import dev.zacsweers.metro.Inject
-import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
+import kotlin.time.Instant
 
 @Inject
 class GetUpdates(

@@ -2,10 +2,10 @@ package com.bacabareng.app.source.bundled
 
 import com.bacabareng.app.source.model.SManga
 import io.kotest.matchers.shouldBe
-import java.time.LocalDate
-import java.time.ZoneOffset
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * Fixtures are minimal trims of real HTML fetched with curl from

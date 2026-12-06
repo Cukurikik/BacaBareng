@@ -7,7 +7,6 @@ import bacabareng.i18n.MR
 import com.bacabareng.app.data.backup.models.Backup
 import com.bacabareng.app.data.backup.models.BackupManga
 import dev.zacsweers.metro.Inject
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.DeserializationStrategy
@@ -16,6 +15,7 @@ import okio.BufferedSource
 import okio.buffer
 import okio.gzip
 import okio.source
+import java.io.IOException
 
 @Inject
 class BackupDecoder(

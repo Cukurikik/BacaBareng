@@ -1,7 +1,7 @@
 package bacabareng.domain.chapter.model
 
-import kotlin.time.Instant
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Instant
 
 data class ChapterRemoteUpdate(
     val id: Long,

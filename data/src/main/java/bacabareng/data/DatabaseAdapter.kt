@@ -4,8 +4,8 @@ import app.cash.sqldelight.ColumnAdapter
 import bacabareng.core.common.extensions.toByteArray
 import bacabareng.core.common.extensions.toJsonObject
 import com.bacabareng.app.source.model.UpdateStrategy
-import kotlin.time.Instant
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Instant
 
 object InstantColumnAdapter : ColumnAdapter<Instant, Long> {
     override fun decode(databaseValue: Long): Instant = Instant.fromEpochMilliseconds(databaseValue)

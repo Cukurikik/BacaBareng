@@ -17,8 +17,6 @@ import com.bacabareng.app.util.system.isPackageInstalled
 import com.bacabareng.app.util.system.startActivityOrToast
 import com.bacabareng.domain.base.BasePreferences
 import dev.zacsweers.metro.Inject
-import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -32,6 +30,8 @@ import kotlinx.coroutines.runInterruptible
 import logcat.LogPriority
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The installer which installs, updates and uninstalls the extensions.

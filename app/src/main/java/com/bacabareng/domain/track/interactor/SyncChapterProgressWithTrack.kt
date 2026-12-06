@@ -11,8 +11,8 @@ import com.bacabareng.app.data.track.Tracker
 import com.bacabareng.domain.track.model.toDbTrack
 import com.bacabareng.domain.track.model.toDomainTrack
 import dev.zacsweers.metro.Inject
-import kotlin.math.max
 import logcat.LogPriority
+import kotlin.math.max
 
 @Inject
 class SyncChapterProgressWithTrack(

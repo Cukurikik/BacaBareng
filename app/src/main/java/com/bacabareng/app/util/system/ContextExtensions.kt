@@ -27,10 +27,10 @@ import com.bacabareng.app.util.lang.truncateCenter
 import com.bacabareng.domain.ui.model.ThemeMode
 import com.hippo.unifile.UniFile
 import dev.icerock.moko.resources.StringResource
-import java.io.File
 import logcat.LogPriority
 import rikka.shizuku.ShizukuProvider
 import rikka.sui.Sui
+import java.io.File
 
 /**
  * Copies a string to clipboard

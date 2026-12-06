@@ -15,8 +15,8 @@ import com.bacabareng.app.network.dataOrElse
 import com.bacabareng.app.source.ConfigurableSource
 import com.bacabareng.app.source.online.HttpSource
 import com.bacabareng.app.source.sourcePreferences
-import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
+import java.security.MessageDigest
 
 class SuwayomiApi(
     private val trackerId: Long,

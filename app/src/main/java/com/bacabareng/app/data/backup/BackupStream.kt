@@ -2,13 +2,13 @@ package com.bacabareng.app.data.backup
 
 import com.bacabareng.app.data.backup.models.Backup
 import com.bacabareng.app.data.backup.models.BackupManga
-import java.io.IOException
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.protobuf.ProtoBuf
 import okio.Buffer
 import okio.BufferedSink
 import okio.BufferedSource
+import java.io.IOException
 
 /**
  * Writes the same bytes as encoding a whole [Backup], without holding all of its entries at once.

@@ -13,8 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import bacabareng.presentation.core.util.collectAsState
 import com.bacabareng.app.ui.reader.setting.ReaderPreferences
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 @Stable
 class DisplayRefreshHost(readerPreferences: ReaderPreferences) {

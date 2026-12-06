@@ -117,7 +117,6 @@ import com.bacabareng.presentation.reader.appbars.ReaderAppBars
 import com.bacabareng.presentation.reader.components.ChapterNavigatorType
 import com.bacabareng.presentation.reader.settings.ReaderSettingsDialog
 import dev.zacsweers.metro.Inject
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -130,6 +129,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import kotlin.time.Duration.Companion.seconds
 
 class ReaderActivity : BaseActivity() {
 

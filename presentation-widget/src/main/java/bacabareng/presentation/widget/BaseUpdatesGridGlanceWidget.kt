@@ -44,14 +44,14 @@ import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.util.system.dpToPx
 import dev.zacsweers.metro.HasMemberInjections
 import dev.zacsweers.metro.Inject
-import kotlin.time.Clock
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @HasMemberInjections
 abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {

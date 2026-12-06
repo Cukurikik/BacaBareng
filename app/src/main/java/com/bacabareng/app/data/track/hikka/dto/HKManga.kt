@@ -4,10 +4,10 @@ import com.bacabareng.app.data.track.hikka.HikkaApi
 import com.bacabareng.app.data.track.hikka.stringToNumber
 import com.bacabareng.app.data.track.hikka.toTrackStatus
 import com.bacabareng.app.data.track.model.TrackSearch
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 @Serializable
 data class HKManga(

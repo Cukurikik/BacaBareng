@@ -2,10 +2,10 @@ package com.bacabareng.app.source.bundled
 
 import com.bacabareng.app.source.model.SManga
 import io.kotest.matchers.shouldBe
-import java.time.LocalDate
-import java.time.ZoneId
 import org.jsoup.Jsoup
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * Fixture: cuplikan nyata dari https://komik6.mangatoon.cc (redirect ke

@@ -24,14 +24,14 @@ import com.bacabareng.app.network.awaitSuccess
 import com.bacabareng.app.network.dataOrElse
 import com.bacabareng.app.network.interceptor.rateLimit
 import com.bacabareng.app.network.parseAs
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class KitsuApi(
     private val trackerId: Long,

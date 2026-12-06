@@ -6,7 +6,6 @@ import bacabareng.app.di.AppGraph
 import bacabareng.core.metro.GraphProvider
 import com.bacabareng.app.network.JavaScriptEngine
 import com.bacabareng.app.network.NetworkHelper
-import java.lang.reflect.Type
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
 import nl.adaptivity.xmlutil.serialization.XML
@@ -14,6 +13,7 @@ import uy.kohesive.injekt.api.InjektModule
 import uy.kohesive.injekt.api.InjektRegistrar
 import uy.kohesive.injekt.api.InjektionException
 import uy.kohesive.injekt.api.TypeReference
+import java.lang.reflect.Type
 
 class MetroInjektRegistrar(
     private val application: Application,

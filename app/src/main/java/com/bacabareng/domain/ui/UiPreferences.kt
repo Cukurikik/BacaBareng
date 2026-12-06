@@ -14,11 +14,11 @@ import com.bacabareng.domain.ui.model.TimeFormat
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import logcat.LogPriority
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
 import java.util.Locale
-import logcat.LogPriority
 
 @Inject
 @SingleIn(AppScope::class)

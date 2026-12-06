@@ -71,12 +71,12 @@ import com.bacabareng.domain.manga.model.readerOrientation
 import com.bacabareng.domain.manga.model.readingMode
 import com.bacabareng.presentation.reader.settings.TapZonesItems
 import dev.icerock.moko.resources.StringResource
-import java.text.NumberFormat
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import sh.calvin.reorderable.ReorderableColumn
+import java.text.NumberFormat
+import kotlin.math.roundToInt
 
 @Composable
 internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {

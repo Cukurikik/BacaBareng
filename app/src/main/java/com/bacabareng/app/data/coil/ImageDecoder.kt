@@ -15,11 +15,11 @@ import coil3.decode.Decoder
 import coil3.decode.ImageSource
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
-import kotlin.math.min
-import kotlin.math.sqrt
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okio.BufferedSource
+import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
  * A [Decoder] that uses [ImageDecoder] to decode image formats not supported

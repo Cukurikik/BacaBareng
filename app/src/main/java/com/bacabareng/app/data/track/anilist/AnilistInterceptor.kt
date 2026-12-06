@@ -2,9 +2,9 @@ package com.bacabareng.app.data.track.anilist
 
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.data.track.anilist.dto.ALOAuth
-import java.io.IOException
 import okhttp3.Interceptor
 import okhttp3.Response
+import java.io.IOException
 
 class AnilistInterceptor(val anilist: Anilist, private var token: String?) : Interceptor {
 

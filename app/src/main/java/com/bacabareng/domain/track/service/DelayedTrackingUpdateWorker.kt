@@ -16,10 +16,10 @@ import com.bacabareng.app.util.system.workManager
 import com.bacabareng.domain.track.interactor.TrackChapter
 import com.bacabareng.domain.track.store.DelayedTrackingStore
 import dev.zacsweers.metro.Inject
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import java.util.concurrent.TimeUnit
 
 class DelayedTrackingUpdateWorker(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {

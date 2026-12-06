@@ -6,9 +6,9 @@ import bacabareng.domain.source.repository.SourceRepository
 import bacabareng.source.local.isLocal
 import com.bacabareng.domain.source.service.SourcePreferences
 import dev.zacsweers.metro.Inject
-import java.util.Collections
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import java.util.Collections
 
 @Inject
 class GetSourcesWithFavoriteCount(

@@ -20,13 +20,13 @@ import com.bacabareng.app.data.track.anilist.dto.ALUser
 import com.bacabareng.app.data.track.model.TrackSearch
 import com.bacabareng.app.network.dataOrElse
 import com.bacabareng.app.network.interceptor.rateLimit
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import okhttp3.OkHttpClient
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 class AnilistApi(
     val trackerId: Long,
