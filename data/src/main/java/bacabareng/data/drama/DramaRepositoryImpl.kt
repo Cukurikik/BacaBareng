@@ -318,15 +318,7 @@ class DramaRepositoryImpl(
                     updatedBy = null,
                     id = showId,
                 )
-                database.activity_eventQueries.insertReturningId(
-                    eventType = "status_change",
-                    mediaKind = "drama",
-                    localId = showId,
-                    detailJson = """{"from":"completed","to":"watching","reason":"episode_count_corrected"}""",
-                    occurredAt = now,
-                    deviceId = null,
-                    syncOpId = null,
-                )
+                insertStatusChangeEvent(showId, show.status, effective, "episode_count_corrected", now)
             }
             completedNow && show.status == WatchStatus.WATCHING -> {
                 database.drama_showQueries.updateUserState(
@@ -343,6 +335,50 @@ class DramaRepositoryImpl(
                     id = showId,
                 )
             }
+            // §4.5: the first watched episode promotes a fresh show to
+            // WATCHING; a show whose every episode is already watched
+            // completes outright instead of stopping at WATCHING.
+            watched > 0 && (show.status == WatchStatus.NONE || show.status == WatchStatus.PLAN_TO_WATCH) -> {
+                val target = if (completedNow) WatchStatus.COMPLETED else WatchStatus.WATCHING
+                database.drama_showQueries.updateUserState(
+                    userFavoriteAt = show.favoriteAt,
+                    userNotes = show.notes,
+                    userStatus = target.value.toLong(),
+                    userScore = show.score,
+                    userStartedAt = show.startedAt,
+                    userFinishedAt = if (target == WatchStatus.COMPLETED) now else show.finishedAt,
+                    userRewatchCount = show.rewatchCount.toLong(),
+                    userNotifyAiring = show.notifyAiring,
+                    updatedAt = now,
+                    updatedBy = null,
+                    id = showId,
+                )
+                insertStatusChangeEvent(showId, show.status, target, "first_episode_watched", now)
+            }
         }
+    }
+
+    /**
+     * Writes a status_change audit event. The insert is a lazy SQLDelight
+     * query, so it needs a terminal call to run at all; executeAsOneOrNull
+     * matches ActivityRepositoryImpl (a conflicting sync_op_id returns no
+     * row instead of throwing).
+     */
+    private fun insertStatusChangeEvent(
+        showId: Long,
+        from: WatchStatus,
+        to: WatchStatus,
+        reason: String,
+        now: Instant,
+    ) {
+        database.activity_eventQueries.insertReturningId(
+            eventType = "status_change",
+            mediaKind = "drama",
+            localId = showId,
+            detailJson = """{"from":"${from.name.lowercase()}","to":"${to.name.lowercase()}","reason":"$reason"}""",
+            occurredAt = now,
+            deviceId = null,
+            syncOpId = null,
+        ).executeAsOneOrNull()
     }
 }
