@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Default theme
+  ~ Dark scheme aligned with the Stitch "Malam Membaca" design tokens
+  ~ (DESIGN.md in stitch_bacabareng_manga_library_0_bi8h.zip).
+  ~
+  ~ Key colors:
+  ~ Primary #CFBCFF
+  ~ Secondary #D0BCFF
+  ~ Tertiary #E7C365
+  ~ Neutral #5E5E62
+-->
+<resources>
+
+    <color name="bacabareng_primary">#CFBCFF</color>
+    <color name="bacabareng_onPrimary">#381E72</color>
+    <color name="bacabareng_primaryContainer">#6750A4</color>
+    <color name="bacabareng_onPrimaryContainer">#E0D2FF</color>
+    <color name="bacabareng_inversePrimary">#6750A4</color>
+    <color name="bacabareng_secondary">#D0BCFF</color>
+    <color name="bacabareng_onSecondary">#37265E</color>
+    <color name="bacabareng_secondaryContainer">#503F79</color>
+    <color name="bacabareng_onSecondaryContainer">#C2AEF0</color>
+    <color name="bacabareng_tertiary">#E7C365</color>
+    <color name="bacabareng_onTertiary">#3E2E00</color>
+    <color name="bacabareng_tertiaryContainer">#C9A74D</color>
+    <color name="bacabareng_onTertiaryContainer">#503D00</color>
+    <color name="bacabareng_background">#141218</color>
+    <color name="bacabareng_onBackground">#E7E0E9</color>
+    <color name="bacabareng_surface">#141218</color>
+    <color name="bacabareng_onSurface">#E7E0E9</color>
+    <color name="bacabareng_surfaceVariant">#36343A</color>
+    <color name="bacabareng_onSurfaceVariant">#CBC4D2</color>
+    <color name="bacabareng_surfaceTint">#CFBCFF</color>
+    <color name="bacabareng_inverseSurface">#E7E0E9</color>
+    <color name="bacabareng_inverseOnSurface">#322F36</color>
+    <color name="bacabareng_error">#FFB4AB</color>
+    <color name="bacabareng_onError">#690005</color>
+    <color name="bacabareng_errorContainer">#93000A</color>
+    <color name="bacabareng_onErrorContainer">#FFDAD6</color>
+    <color name="bacabareng_outline">#948E9C</color>
+    <color name="bacabareng_outlineVariant">#494551</color>
+    <color name="bacabareng_surfaceContainerLowest">#0F0D13</color>
+    <color name="bacabareng_surfaceContainerLow">#1D1B21</color>
+    <color name="bacabareng_surfaceContainer">#211F25</color>
+    <color name="bacabareng_surfaceContainerHigh">#2B292F</color>
+    <color name="bacabareng_surfaceContainerHighest">#36343A</color>
+</resources>

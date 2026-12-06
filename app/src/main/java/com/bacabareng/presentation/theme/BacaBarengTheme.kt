@@ -1,4 +1,4 @@
-package eu.kanade.presentation.theme
+package com.bacabareng.presentation.theme
 
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -7,34 +7,34 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import eu.kanade.domain.ui.model.AppTheme
-import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
-import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
-import eu.kanade.presentation.theme.colorscheme.GreenAppleColorScheme
-import eu.kanade.presentation.theme.colorscheme.LavenderColorScheme
-import eu.kanade.presentation.theme.colorscheme.MidnightDuskColorScheme
-import eu.kanade.presentation.theme.colorscheme.MonetColorScheme
-import eu.kanade.presentation.theme.colorscheme.MonochromeColorScheme
-import eu.kanade.presentation.theme.colorscheme.NordColorScheme
-import eu.kanade.presentation.theme.colorscheme.StrawberryColorScheme
-import eu.kanade.presentation.theme.colorscheme.TachiyomiColorScheme
-import eu.kanade.presentation.theme.colorscheme.TakoColorScheme
-import eu.kanade.presentation.theme.colorscheme.TealTurqoiseColorScheme
-import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
-import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
-import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
-import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
-import mihon.app.di.appGraph
+import com.bacabareng.domain.ui.model.AppTheme
+import com.bacabareng.presentation.theme.colorscheme.BaseColorScheme
+import com.bacabareng.presentation.theme.colorscheme.CatppuccinColorScheme
+import com.bacabareng.presentation.theme.colorscheme.GreenAppleColorScheme
+import com.bacabareng.presentation.theme.colorscheme.LavenderColorScheme
+import com.bacabareng.presentation.theme.colorscheme.MidnightDuskColorScheme
+import com.bacabareng.presentation.theme.colorscheme.MonetColorScheme
+import com.bacabareng.presentation.theme.colorscheme.MonochromeColorScheme
+import com.bacabareng.presentation.theme.colorscheme.NordColorScheme
+import com.bacabareng.presentation.theme.colorscheme.StrawberryColorScheme
+import com.bacabareng.presentation.theme.colorscheme.BacaBarengColorScheme
+import com.bacabareng.presentation.theme.colorscheme.TakoColorScheme
+import com.bacabareng.presentation.theme.colorscheme.TealTurqoiseColorScheme
+import com.bacabareng.presentation.theme.colorscheme.TidalWaveColorScheme
+import com.bacabareng.presentation.theme.colorscheme.TokyoNightColorScheme
+import com.bacabareng.presentation.theme.colorscheme.YinYangColorScheme
+import com.bacabareng.presentation.theme.colorscheme.YotsubaColorScheme
+import bacabareng.app.di.appGraph
 
 @Composable
-fun TachiyomiTheme(
+fun BacaBarengTheme(
     appTheme: AppTheme? = null,
     amoled: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
-    BaseTachiyomiTheme(
+    BaseBacaBarengTheme(
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
         content = content,
@@ -42,14 +42,14 @@ fun TachiyomiTheme(
 }
 
 @Composable
-fun TachiyomiPreviewTheme(
+fun BacaBarengPreviewTheme(
     appTheme: AppTheme = AppTheme.DEFAULT,
     isAmoled: Boolean = false,
     content: @Composable () -> Unit,
-) = BaseTachiyomiTheme(appTheme, isAmoled, content)
+) = BaseBacaBarengTheme(appTheme, isAmoled, content)
 
 @Composable
-private fun BaseTachiyomiTheme(
+private fun BaseBacaBarengTheme(
     appTheme: AppTheme,
     isAmoled: Boolean,
     content: @Composable () -> Unit,
@@ -65,6 +65,8 @@ private fun BaseTachiyomiTheme(
                 isAmoled = isAmoled,
             )
         },
+        typography = BacaBarengTypography,
+        shapes = BacaBarengShapes,
         content = content,
     )
 }
@@ -78,7 +80,7 @@ private fun getThemeColorScheme(
     val colorScheme = if (appTheme == AppTheme.MONET) {
         MonetColorScheme(context)
     } else {
-        colorSchemes.getOrDefault(appTheme, TachiyomiColorScheme)
+        colorSchemes.getOrDefault(appTheme, BacaBarengColorScheme)
     }
     return colorScheme.getColorScheme(
         isDark = isDark,
@@ -88,7 +90,7 @@ private fun getThemeColorScheme(
 }
 
 private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(
-    AppTheme.DEFAULT to TachiyomiColorScheme,
+    AppTheme.DEFAULT to BacaBarengColorScheme,
     AppTheme.CATPPUCCIN to CatppuccinColorScheme,
     AppTheme.TOKYONIGHT to TokyoNightColorScheme,
     AppTheme.GREEN_APPLE to GreenAppleColorScheme,
