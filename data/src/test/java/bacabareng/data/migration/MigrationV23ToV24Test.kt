@@ -67,7 +67,9 @@ class MigrationV23ToV24Test {
         }
         driver.queryLong("SELECT count(*) FROM media_enrichment") shouldBe 1L
 
-        // Activity dedup: the same sync_op_id is one row.
+        // Activity dedup: the same sync_op_id is one row. The second
+        // insert hits ON CONFLICT(sync_op_id) DO NOTHING and returns no
+        // row, so this needs executeAsOneOrNull, not executeAsOne.
         repeat(2) {
             database.activity_eventQueries.insertReturningId(
                 eventType = "read_chapter",
@@ -77,7 +79,7 @@ class MigrationV23ToV24Test {
                 occurredAt = fixture.base,
                 deviceId = "device-1",
                 syncOpId = "device-1:activity:1",
-            )
+            ).executeAsOneOrNull()
         }
         driver.queryLong("SELECT count(*) FROM activity_event") shouldBe 1L
 
