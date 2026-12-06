@@ -98,5 +98,6 @@ class SourceRepositoryImpl(
         name = source.name,
         supportsLatest = false,
         isStub = false,
+        isBundled = source.isBundled,
     )
 }

@@ -26,6 +26,8 @@ abstract class BundledHttpSource : HttpSource() {
      */
     open val contentWarning: ContentWarning = ContentWarning.SAFE
 
+    override val isBundled: Boolean = true
+
     override val supportsLatest: Boolean = true
 
     protected suspend fun fetchDocument(url: String): Document {

@@ -32,6 +32,14 @@ interface Source {
     val supportsLatest: Boolean
 
     /**
+     * Whether the source ships with the app instead of coming from an extension APK.
+     * Bundled sources need no download and no repository; see
+     * [com.bacabareng.app.source.bundled.BundledSources].
+     */
+    val isBundled: Boolean
+        get() = false
+
+    /**
      * Returns the list of filters for the source.
      */
     fun getFilterList(): FilterList = FilterList()

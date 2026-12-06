@@ -50,6 +50,7 @@ fun sourcesTab(): TabContent {
                 },
                 onClickPin = viewModel::togglePin,
                 onLongClickItem = viewModel::showSourceDialog,
+                onSelectLanguage = viewModel::selectLanguage,
             )
 
             state.dialog?.let { dialog ->

@@ -41,6 +41,13 @@ class BundledSourcesTest {
     }
 
     @Test
+    fun `bundled sources report themselves as bundled`() {
+        sources.forEach { source ->
+            source.isBundled shouldBe true
+        }
+    }
+
+    @Test
     fun `base urls have no trailing slash`() {
         sources.forEach { source ->
             source.baseUrl.endsWith("/") shouldBe false

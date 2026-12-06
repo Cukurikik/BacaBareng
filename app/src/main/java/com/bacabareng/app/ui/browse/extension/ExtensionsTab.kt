@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bacabareng.core.navigation.ExtensionDetailsRoute
 import bacabareng.core.navigation.ExtensionFilterRoute
-import bacabareng.core.navigation.ExtensionStoresRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.WebViewRoute
 import bacabareng.i18n.MR
@@ -40,10 +39,6 @@ fun extensionsTab(
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.action_filter),
                 onClick = { navigator.push(ExtensionFilterRoute) },
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.extensionStores),
-                onClick = { navigator.push(ExtensionStoresRoute) },
             ),
         ),
         content = { contentPadding, _ ->
@@ -88,6 +83,7 @@ fun extensionsTab(
                 onUninstallExtension = { extensionsViewModel.uninstallExtension(it) },
                 onUpdateExtension = extensionsViewModel::updateExtension,
                 onRefresh = extensionsViewModel::findAvailableExtensions,
+                onSelectLanguage = extensionsViewModel::selectLanguage,
             )
 
             privateExtensionToUninstall?.let { extension ->

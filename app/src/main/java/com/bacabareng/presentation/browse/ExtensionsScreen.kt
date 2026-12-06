@@ -1,6 +1,7 @@
 package com.bacabareng.presentation.browse
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.stickyHeader
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -72,6 +74,7 @@ import com.bacabareng.app.util.system.launchRequestPackageInstallsPermission
 import com.bacabareng.presentation.browse.components.BaseBrowseItem
 import com.bacabareng.presentation.browse.components.ExtensionIcon
 import com.bacabareng.presentation.browse.components.ExtensionPill
+import com.bacabareng.presentation.browse.components.LanguageFilterChips
 import com.bacabareng.presentation.browse.components.label
 import com.bacabareng.presentation.components.WarningBanner
 import com.bacabareng.presentation.util.rememberRequestPackageInstallsPermissionState
@@ -92,6 +95,7 @@ fun ExtensionScreen(
     onOpenExtension: (Extension.Loaded) -> Unit,
     onClickUpdateAll: () -> Unit,
     onRefresh: () -> Unit,
+    onSelectLanguage: (String?) -> Unit,
 ) {
     val navigator = LocalNavigator.current
 
@@ -112,8 +116,11 @@ fun ExtensionScreen(
                     stringRes = msg,
                     modifier = Modifier.padding(contentPadding),
                     actions = listOf(
+                        // The repository flow lives behind this advanced entry
+                        // on purpose: extensions are optional, bundled sources
+                        // already work without any repository.
                         EmptyScreenAction(
-                            stringRes = MR.strings.extensionStores,
+                            stringRes = MR.strings.ext_advanced,
                             icon = MaterialSymbols.Rounded.Settings,
                             onClick = { navigator.push(ExtensionStoresRoute) },
                         ),
@@ -133,6 +140,7 @@ fun ExtensionScreen(
                     onTrustExtension = onTrustExtension,
                     onOpenExtension = onOpenExtension,
                     onClickUpdateAll = onClickUpdateAll,
+                    onSelectLanguage = onSelectLanguage,
                 )
             }
         }
@@ -152,14 +160,28 @@ private fun ExtensionContent(
     onTrustExtension: (Extension.NotLoaded) -> Unit,
     onOpenExtension: (Extension.Loaded) -> Unit,
     onClickUpdateAll: () -> Unit,
+    onSelectLanguage: (String?) -> Unit,
 ) {
     val context = LocalContext.current
+    val navigator = LocalNavigator.current
     var notLoadedState by remember { mutableStateOf<Extension.NotLoaded?>(null) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
 
     FastScrollLazyColumn(
         contentPadding = contentPadding + topSmallPaddingValues,
     ) {
+        stickyHeader(key = "language-filter") {
+            LanguageFilterChips(
+                languages = state.languages,
+                selectedLanguage = state.selectedLanguage,
+                onSelectLanguage = onSelectLanguage,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(vertical = MaterialTheme.padding.small),
+            )
+        }
+
         if (!installGranted && state.installer?.requiresSystemPermission == true) {
             item(key = "extension-permissions-warning") {
                 WarningBanner(
@@ -257,6 +279,15 @@ private fun ExtensionContent(
                     },
                 )
             }
+        }
+
+        // Manual extension repositories are an advanced option, kept at the
+        // bottom of this screen instead of gating anything above it.
+        item(key = "extension-advanced") {
+            ExtensionAdvancedItem(
+                modifier = Modifier.animateItem(),
+                onClick = { navigator.push(ExtensionStoresRoute) },
+            )
         }
     }
     notLoadedState?.let { extension ->
@@ -537,6 +568,32 @@ private fun ExtensionHeader(
             style = MaterialTheme.typography.header,
         )
         action()
+    }
+}
+
+@Composable
+private fun ExtensionAdvancedItem(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clickable(onClick = onClick)
+            .fillMaxWidth()
+            .padding(
+                horizontal = MaterialTheme.padding.medium,
+                vertical = MaterialTheme.padding.small,
+            ),
+    ) {
+        Text(
+            text = stringResource(MR.strings.ext_advanced),
+            style = MaterialTheme.typography.header,
+        )
+        Text(
+            text = stringResource(MR.strings.ext_advanced_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

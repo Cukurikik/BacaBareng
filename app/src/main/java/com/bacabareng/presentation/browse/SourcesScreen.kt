@@ -1,11 +1,13 @@
 package com.bacabareng.presentation.browse
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.stickyHeader
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +39,7 @@ import com.bacabareng.app.ui.browse.source.SourcesViewModel
 import com.bacabareng.app.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import com.bacabareng.app.util.system.LocaleHelper
 import com.bacabareng.presentation.browse.components.BaseSourceItem
+import com.bacabareng.presentation.browse.components.LanguageFilterChips
 
 @Composable
 fun SourcesScreen(
@@ -45,6 +48,7 @@ fun SourcesScreen(
     onClickItem: (Source, Listing) -> Unit,
     onClickPin: (Source) -> Unit,
     onLongClickItem: (Source) -> Unit,
+    onSelectLanguage: (String?) -> Unit,
 ) {
     when {
         state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
@@ -56,6 +60,17 @@ fun SourcesScreen(
             ScrollbarLazyColumn(
                 contentPadding = contentPadding + topSmallPaddingValues,
             ) {
+                stickyHeader(key = "language-filter") {
+                    LanguageFilterChips(
+                        languages = state.languages,
+                        selectedLanguage = state.selectedLanguage,
+                        onSelectLanguage = onSelectLanguage,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(vertical = MaterialTheme.padding.small),
+                    )
+                }
                 items(
                     items = state.items,
                     contentType = {
@@ -98,12 +113,27 @@ private fun SourceHeader(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    Text(
-        text = LocaleHelper.getSourceDisplayName(language, context),
+    val isBundled = language == SourcesViewModel.BUNDLED_KEY
+    Column(
         modifier = modifier
             .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
-        style = MaterialTheme.typography.header,
-    )
+    ) {
+        Text(
+            text = if (isBundled) {
+                stringResource(MR.strings.bundled_sources)
+            } else {
+                LocaleHelper.getSourceDisplayName(language, context)
+            },
+            style = MaterialTheme.typography.header,
+        )
+        if (isBundled) {
+            Text(
+                text = stringResource(MR.strings.bundled_sources_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable

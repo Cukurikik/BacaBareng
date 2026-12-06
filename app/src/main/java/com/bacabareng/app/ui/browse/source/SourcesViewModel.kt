@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.source.model.Pin
 import bacabareng.domain.source.model.Source
+import com.bacabareng.app.util.system.LocaleHelper
 import com.bacabareng.domain.source.interactor.GetEnabledSources
 import com.bacabareng.domain.source.interactor.ToggleSource
 import com.bacabareng.domain.source.interactor.ToggleSourcePin
@@ -46,21 +47,38 @@ class SourcesViewModel(
 
     private val dialog = MutableStateFlow<Dialog?>(null)
 
+    private val languageFilter = MutableStateFlow<String?>(null)
+
     private val enabledSources = getEnabledSources.subscribe()
         .catch {
             logcat(LogPriority.ERROR, it)
             _events.send(Event.FailedFetchingSources)
         }
-        .map(::toSourceUiModels)
 
     val state: StateFlow<State> = combine(
         enabledSources,
+        languageFilter,
         dialog,
-    ) { items, dialog ->
-        State(dialog = dialog, isLoading = false, items = items)
+    ) { sources, language, dialog ->
+        State(
+            dialog = dialog,
+            isLoading = false,
+            items = toSourceUiModels(
+                if (language == null) sources else sources.filter { it.lang == language },
+            ),
+            languages = sources.map { it.lang }
+                .filter { it.isNotEmpty() }
+                .distinct()
+                .sortedWith(LocaleHelper.comparator),
+            selectedLanguage = language,
+        )
     }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
+
+    fun selectLanguage(language: String?) {
+        languageFilter.update { language }
+    }
 
     private fun toSourceUiModels(sources: List<Source>): List<SourceUiModel> {
         val map = TreeMap<String, MutableList<Source>> { d1, d2 ->
@@ -70,6 +88,8 @@ class SourcesViewModel(
                 d2 == LAST_USED_KEY && d1 != LAST_USED_KEY -> 1
                 d1 == PINNED_KEY && d2 != PINNED_KEY -> -1
                 d2 == PINNED_KEY && d1 != PINNED_KEY -> 1
+                d1 == BUNDLED_KEY && d2 != BUNDLED_KEY -> -1
+                d2 == BUNDLED_KEY && d1 != BUNDLED_KEY -> 1
                 d1 == "" && d2 != "" -> 1
                 d2 == "" && d1 != "" -> -1
                 else -> d1.compareTo(d2)
@@ -79,6 +99,7 @@ class SourcesViewModel(
             when {
                 it.isUsedLast -> LAST_USED_KEY
                 Pin.Actual in it.pin -> PINNED_KEY
+                it.isBundled -> BUNDLED_KEY
                 else -> it.lang
             }
         }
@@ -120,6 +141,8 @@ class SourcesViewModel(
         val dialog: Dialog? = null,
         val isLoading: Boolean = true,
         val items: List<SourceUiModel> = listOf(),
+        val languages: List<String> = listOf(),
+        val selectedLanguage: String? = null,
     ) {
         val isEmpty = items.isEmpty()
     }
@@ -127,5 +150,6 @@ class SourcesViewModel(
     companion object {
         const val PINNED_KEY = "pinned"
         const val LAST_USED_KEY = "last_used"
+        const val BUNDLED_KEY = "bundled"
     }
 }

@@ -63,6 +63,8 @@ class ExtensionsViewModel(
 
     private val isRefreshing = MutableStateFlow(false)
 
+    private val languageFilter = MutableStateFlow<String?>(null)
+
     private fun extensionMapper(map: Map<String, InstallStep>): (Extension) -> ExtensionUiModel.Item = {
         ExtensionUiModel.Item(it, map[it.pkgName] ?: InstallStep.Idle)
     }
@@ -73,9 +75,17 @@ class ExtensionsViewModel(
             // No query is the common case on every open, so don't delay it
             .debounce { if (it.isNullOrEmpty()) Duration.ZERO else 0.25.seconds }
             .map { searchQueryPredicate(it ?: "") },
+        languageFilter,
         currentDownloads,
         getExtensions.subscribe(),
-    ) { predicate, downloads, (_updates, _loaded, _available, _notLoaded) ->
+    ) { searchPredicate, language, downloads, (_updates, _loaded, _available, _notLoaded) ->
+        val predicate: (Extension) -> Boolean =
+            { extension -> searchPredicate(extension) && (language == null || extension.lang == language) }
+        val languages = listOf(_updates, _loaded, _available, _notLoaded)
+            .flatten()
+            .mapNotNull { it.lang }
+            .distinct()
+            .sortedWith(LocaleHelper.comparator)
         buildMap {
             val updates = _updates.filter(predicate).map(extensionMapper(downloads))
             if (updates.isNotEmpty()) {
@@ -103,7 +113,7 @@ class ExtensionsViewModel(
             if (languagesWithExtensions.isNotEmpty()) {
                 putAll(languagesWithExtensions)
             }
-        }
+        } to languages
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
@@ -114,17 +124,24 @@ class ExtensionsViewModel(
         isRefreshing,
         preferences.extensionUpdatesCount.changes(),
         basePreferences.extensionInstaller.changes(),
-    ) { items, searchQuery, isRefreshing, updates, installer ->
+        languageFilter,
+    ) { items, searchQuery, isRefreshing, updates, installer, language ->
         State(
             isLoading = items == null,
             isRefreshing = isRefreshing,
-            items = items.orEmpty(),
+            items = items?.first.orEmpty(),
+            languages = items?.second.orEmpty(),
+            selectedLanguage = language,
             updates = updates,
             installer = installer,
             searchQuery = searchQuery,
         )
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
+
+    fun selectLanguage(language: String?) {
+        languageFilter.update { language }
+    }
 
     init {
 
@@ -233,6 +250,8 @@ class ExtensionsViewModel(
         val isLoading: Boolean = true,
         val isRefreshing: Boolean = false,
         val items: ItemGroups = mutableMapOf(),
+        val languages: List<String> = listOf(),
+        val selectedLanguage: String? = null,
         val updates: Int = 0,
         val installer: BasePreferences.ExtensionInstaller? = null,
         val searchQuery: String? = null,
