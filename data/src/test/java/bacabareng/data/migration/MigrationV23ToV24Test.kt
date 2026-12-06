@@ -2,7 +2,9 @@ package bacabareng.data.migration
 
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
+import bacabareng.data.migration.MigrationTestFixture.Companion.queryStrings
 import io.kotest.matchers.shouldBe
+import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -11,7 +13,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
  * v23 -> v24: collections, enrichment, availability, activity, genre,
  * reading profiles (05-data-model-and-migrations.md §5.4). All seven
  * tables start empty; manga_genre is empty until the app backfill job
- * runs; no legacy table changes; no view touch.
+ * runs; no legacy table changes; no view touch. Anime and drama rows
+ * written at v23 must survive the step to v24 (§8.4).
  */
 @Execution(ExecutionMode.CONCURRENT)
 class MigrationV23ToV24Test {
@@ -22,9 +25,163 @@ class MigrationV23ToV24Test {
     fun `v23 to v24 keeps fixture data and adds empty v24 tables`() {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 24)
+        Database.Schema.migrate(driver, 20, 21)
+        Database.Schema.migrate(driver, 21, 22)
+        Database.Schema.migrate(driver, 22, 23)
+        driver.queryLong("PRAGMA user_version") shouldBe 23L
+
+        // §8.4: anime + drama data written at v23, not at v20.
+        val database = fixture.createDatabase(driver)
+        val seriesId = database.anime_seriesQueries.insertReturningId(
+            provider = "kitsu",
+            remoteId = "1",
+            remoteTitle = "Cowboy Bebop",
+            normalizedTitle = "cowboy bebop",
+            remoteSynopsis = null,
+            remoteStatus = 2,
+            remoteFormat = 1,
+            remoteStartDate = null,
+            remoteEndDate = null,
+            remoteCover = null,
+            remoteBanner = null,
+            remoteEpisodeCount = 26,
+            remoteDurationMin = 24,
+            remoteStudios = listOf("Sunrise"),
+            remoteGenres = listOf("Action", "Sci-Fi"),
+            remoteMemo = JsonObject(emptyMap()),
+            userFavoriteAt = fixture.base,
+            userNotes = "",
+            userStatus = 1,
+            userScore = null,
+            userStartedAt = null,
+            userFinishedAt = null,
+            userRewatchCount = 0,
+            userNotifyAiring = false,
+            stateLastUpdate = null,
+            stateNextAiring = null,
+            stateInitialized = true,
+            updatedAt = fixture.base,
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
+        val seasonId = database.anime_seasonQueries.insertReturningId(
+            seriesId = seriesId,
+            seasonNumber = null,
+            kind = "regular",
+            remoteTitle = null,
+            remoteEpisodeCount = 26,
+            remoteStartDate = null,
+            remoteEndDate = null,
+            remoteMemo = JsonObject(emptyMap()),
+            updatedAt = fixture.base,
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
+        val episodeId = database.anime_episodeQueries.insertReturningId(
+            seriesId = seriesId,
+            seasonId = seasonId,
+            numberText = "1",
+            numberSort = 1.0,
+            absoluteNumber = 1,
+            episodeKind = "regular",
+            remoteTitle = "Asteroid Blues",
+            remoteSynopsis = null,
+            airDate = fixture.base,
+            durationMin = 24,
+            remoteUrl = null,
+            remoteMemo = JsonObject(emptyMap()),
+            userWatched = true,
+            userWatchedAt = fixture.base,
+            userRewatchCount = 0,
+            updatedAt = fixture.base,
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
+        val showId = database.drama_showQueries.insertReturningId(
+            provider = "tmdb",
+            remoteId = "1396",
+            remoteTitle = "Breaking Bad",
+            normalizedTitle = "breaking bad",
+            remoteSynopsis = null,
+            remoteStatus = 2,
+            remoteCountry = "US",
+            remoteShowType = "drama",
+            remoteNetwork = "AMC",
+            remoteOriginalLanguage = "en",
+            remoteStartDate = null,
+            remoteEndDate = null,
+            remoteCover = null,
+            remoteBanner = null,
+            remoteEpisodeCount = 62,
+            remoteDurationMin = 49,
+            remoteStudios = null,
+            remoteGenres = listOf("Crime", "Drama"),
+            remoteMemo = JsonObject(emptyMap()),
+            userFavoriteAt = null,
+            userNotes = "",
+            userStatus = 0,
+            userScore = null,
+            userStartedAt = null,
+            userFinishedAt = null,
+            userRewatchCount = 0,
+            userNotifyAiring = false,
+            stateLastUpdate = null,
+            stateNextAiring = null,
+            stateInitialized = false,
+            updatedAt = fixture.base,
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
+        val dramaSeasonId = database.drama_seasonQueries.insertReturningId(
+            seriesId = showId,
+            seasonNumber = null,
+            kind = "regular",
+            remoteTitle = null,
+            remoteEpisodeCount = 62,
+            remoteStartDate = null,
+            remoteEndDate = null,
+            remoteMemo = JsonObject(emptyMap()),
+            updatedAt = fixture.base,
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
+        val dramaEpisodeId = database.drama_episodeQueries.insertReturningId(
+            seriesId = showId,
+            seasonId = dramaSeasonId,
+            numberText = "1",
+            numberSort = 1.0,
+            absoluteNumber = 1,
+            broadcastOrder = 1,
+            episodeKind = "regular",
+            remoteTitle = "Pilot",
+            remoteSynopsis = null,
+            airDate = fixture.base,
+            durationMin = 49,
+            remoteUrl = null,
+            remoteMemo = JsonObject(emptyMap()),
+            userWatched = false,
+            userWatchedAt = null,
+            userRewatchCount = 0,
+            updatedAt = fixture.base,
+            rowVersion = 1,
+            updatedBy = null,
+        ).executeAsOne()
+
+        Database.Schema.migrate(driver, 23, 24)
         driver.queryLong("PRAGMA user_version") shouldBe 24L
         built.verify()
+
+        // The v23 anime + drama rows survived, user state included.
+        driver.queryLong("SELECT count(*) FROM anime_series") shouldBe 1L
+        driver.queryLong("SELECT count(*) FROM anime_season") shouldBe 1L
+        driver.queryLong("SELECT count(*) FROM anime_episode") shouldBe 1L
+        driver.queryLong("SELECT count(*) FROM drama_show") shouldBe 1L
+        driver.queryLong("SELECT count(*) FROM drama_season") shouldBe 1L
+        driver.queryLong("SELECT count(*) FROM drama_episode") shouldBe 1L
+        driver.queryStrings("SELECT remote_title FROM anime_series") shouldBe listOf("Cowboy Bebop")
+        driver.queryStrings("SELECT remote_title FROM drama_show") shouldBe listOf("Breaking Bad")
+        driver.queryLong("SELECT user_watched FROM anime_episode WHERE id = $episodeId") shouldBe 1L
+        driver.queryLong("SELECT user_watched FROM drama_episode WHERE id = $dramaEpisodeId") shouldBe 0L
 
         listOf(
             "collection_rule", "media_enrichment", "media_availability",
@@ -32,8 +189,6 @@ class MigrationV23ToV24Test {
         ).forEach { table ->
             driver.queryLong("SELECT count(*) FROM $table") shouldBe 0L
         }
-
-        val database = fixture.createDatabase(driver)
 
         // A collection rule round-trips.
         val ruleId = database.collection_ruleQueries.insertReturningId(

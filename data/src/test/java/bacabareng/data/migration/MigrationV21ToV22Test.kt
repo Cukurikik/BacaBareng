@@ -2,6 +2,7 @@ package bacabareng.data.migration
 
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
+import bacabareng.data.migration.MigrationTestFixture.Companion.queryStrings
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -22,9 +23,38 @@ class MigrationV21ToV22Test {
         val built = fixture.buildV20()
         val driver = built.driver
         Database.Schema.migrate(driver, 20, 21)
+
+        // §8.4: one manga carries sync state into the migration — three
+        // user-state writes, so row_version 3 with updated_at set. The
+        // notes value is unchanged, so the fixture still verifies.
+        repeat(3) {
+            built.database.mangaQueries.update(
+                userFavoriteAtSet = false,
+                userFavoriteAt = null,
+                stateChapterLastUpdate = null,
+                stateChapterNextUpdate = null,
+                stateChapterFetchInterval = null,
+                userReaderFlags = null,
+                userChapterFlags = null,
+                stateCoverLastModified = null,
+                id = built.nullsMangaId,
+                userNotes = "",
+                updatedAt = fixture.base,
+                updatedBy = "device-a",
+            )
+        }
+        driver.queryLong("SELECT row_version FROM manga WHERE id = ${built.nullsMangaId}") shouldBe 3L
+
         Database.Schema.migrate(driver, 21, 22)
         driver.queryLong("PRAGMA user_version") shouldBe 22L
         built.verify()
+
+        // The sync columns survived the migration untouched.
+        driver.queryLong("SELECT row_version FROM manga WHERE id = ${built.nullsMangaId}") shouldBe 3L
+        driver.queryLong("SELECT updated_at FROM manga WHERE id = ${built.nullsMangaId}") shouldBe
+            fixture.base.toEpochMilliseconds()
+        driver.queryStrings("SELECT updated_by FROM manga WHERE id = ${built.nullsMangaId}") shouldBe
+            listOf("device-a")
 
         driver.queryLong("SELECT count(*) FROM external_id_mapping") shouldBe 0L
         driver.queryLong("SELECT count(*) FROM media_title") shouldBe 0L
