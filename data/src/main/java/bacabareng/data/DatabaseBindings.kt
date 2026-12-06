@@ -68,6 +68,7 @@ object DatabaseBindings {
             driver = driver,
             historyAdapter = History.Adapter(
                 read_atAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
             mangaAdapter = Manga.Adapter(
                 remote_genreAdapter = StringListColumnAdapter,
@@ -77,16 +78,19 @@ object DatabaseBindings {
                 state_chapter_last_updateAdapter = InstantColumnAdapter,
                 state_chapter_next_updateAdapter = InstantColumnAdapter,
                 state_cover_last_modifiedAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
             chapterAdapter = Chapter.Adapter(
                 remote_date_uploadAdapter = InstantColumnAdapter,
                 remote_memoAdapter = MemoColumnAdapter,
                 user_last_page_readAdapter = IntColumnAdapter,
                 state_date_fetchAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
             manga_trackAdapter = Manga_track.Adapter(
                 start_dateAdapter = InstantColumnAdapter,
                 finish_dateAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
         )
     }

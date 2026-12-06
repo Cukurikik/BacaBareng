@@ -43,6 +43,7 @@ class MigrationTestFixture {
             driver = driver,
             historyAdapter = History.Adapter(
                 read_atAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
             mangaAdapter = Manga.Adapter(
                 remote_genreAdapter = StringListColumnAdapter,
@@ -52,24 +53,35 @@ class MigrationTestFixture {
                 state_chapter_last_updateAdapter = InstantColumnAdapter,
                 state_chapter_next_updateAdapter = InstantColumnAdapter,
                 state_cover_last_modifiedAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
             chapterAdapter = Chapter.Adapter(
                 remote_date_uploadAdapter = InstantColumnAdapter,
                 remote_memoAdapter = MemoColumnAdapter,
                 user_last_page_readAdapter = IntColumnAdapter,
                 state_date_fetchAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
             manga_trackAdapter = Manga_track.Adapter(
                 start_dateAdapter = InstantColumnAdapter,
                 finish_dateAdapter = InstantColumnAdapter,
+                updated_atAdapter = InstantColumnAdapter,
             ),
         )
     }
 
-    /** Migrates an empty database to v20 and fills it with the §8.3 fixture. */
+    /** Builds a v20 database from the frozen snapshot and fills it with the §8.3 fixture. */
     fun buildV20(): V20Fixture {
         val driver = createDriver()
-        Database.Schema.migrate(driver, 0, 20)
+        // Migrations 1-20 assume the legacy Mihon schema (mangas, manga_sync)
+        // and fail on an empty database, so v20 is built from the frozen
+        // snapshot of the v20 .sq files instead of migrate(driver, 0, 20).
+        val schema = javaClass.classLoader
+            ?.getResourceAsStream("bacabareng/data/migration/v20-schema.sql")
+            ?.bufferedReader()?.readText()
+            ?: error("v20-schema.sql test resource not found")
+        driver.execute(null, schema, 0)
+        driver.execute(null, "PRAGMA user_version = 20", 0)
         driver.queryLong("PRAGMA user_version") shouldBe 20L
         val database = createDatabase(driver)
 

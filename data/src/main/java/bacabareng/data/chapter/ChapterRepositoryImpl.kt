@@ -17,6 +17,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Inject
@@ -98,6 +99,11 @@ class ChapterRepositoryImpl(
                     userLastPageRead = chapterUpdate.lastPageRead,
                     stateDateFetch = chapterUpdate.dateFetch,
                     id = chapterUpdate.id,
+                    // Bumped only when a user-state field actually changes
+                    // (the query decides); updated_by stays NULL until the
+                    // device id is wired in (Stage 4).
+                    updatedAt = Clock.System.now(),
+                    updatedBy = null,
                 )
             }
         }

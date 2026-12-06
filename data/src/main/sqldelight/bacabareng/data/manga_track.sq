@@ -16,6 +16,9 @@ CREATE TABLE manga_track(
     start_date INTEGER AS Instant,
     finish_date INTEGER AS Instant,
     private INTEGER AS Boolean NOT NULL DEFAULT 0,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
     UNIQUE (manga_id, tracker_id),
     FOREIGN KEY(manga_id) REFERENCES manga (id)
     ON DELETE CASCADE
@@ -59,11 +62,13 @@ ORDER BY manga_id, tracker_id;
 upsert:
 INSERT INTO manga_track(
     manga_id, tracker_id, remote_id, remote_url, library_id, title, last_chapter_read,
-    total_chapters, status, score, start_date, finish_date, private
+    total_chapters, status, score, start_date, finish_date, private,
+    row_version, updated_at, updated_by
 )
 VALUES (
     :mangaId, :trackerId, :remoteId, :remoteUrl, :libraryId, :title, :lastChapterRead,
-    :totalChapters, :status, :score, :startDate, :finishDate, :private
+    :totalChapters, :status, :score, :startDate, :finishDate, :private,
+    1, :updatedAt, :updatedBy
 )
 ON CONFLICT(manga_id, tracker_id) DO UPDATE SET
     remote_id = excluded.remote_id,
@@ -76,7 +81,10 @@ ON CONFLICT(manga_id, tracker_id) DO UPDATE SET
     score = excluded.score,
     start_date = excluded.start_date,
     finish_date = excluded.finish_date,
-    private = excluded.private;
+    private = excluded.private,
+    row_version = row_version + 1,
+    updated_at = excluded.updated_at,
+    updated_by = excluded.updated_by;
 
 update:
 UPDATE manga_track
@@ -93,5 +101,8 @@ SET
     score = coalesce(:score, score),
     start_date = coalesce(:startDate, start_date),
     finish_date = coalesce(:finishDate, finish_date),
-    private = coalesce(:private, private)
+    private = coalesce(:private, private),
+    row_version = row_version + 1,
+    updated_at = :updatedAt,
+    updated_by = :updatedBy
 WHERE id = :id;

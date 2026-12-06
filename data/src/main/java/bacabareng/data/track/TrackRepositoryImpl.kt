@@ -11,6 +11,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlin.time.Clock
 
 @Inject
 @SingleIn(AppScope::class)
@@ -88,6 +89,8 @@ class TrackRepositoryImpl(
                     startDate = mangaTrack.startDate,
                     finishDate = mangaTrack.finishDate,
                     private = mangaTrack.private,
+                    updatedAt = Clock.System.now(),
+                    updatedBy = null,
                 )
             }
         }

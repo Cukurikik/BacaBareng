@@ -27,6 +27,9 @@ CREATE TABLE manga(
     state_chapter_fetch_interval INTEGER NOT NULL,
     state_cover_last_modified INTEGER AS Instant,
     state_initialized INTEGER AS Boolean NOT NULL,
+    updated_at INTEGER AS Instant,
+    row_version INTEGER NOT NULL DEFAULT 0,
+    updated_by TEXT,
     UNIQUE(source_id, remote_url)
 );
 
@@ -175,7 +178,10 @@ ORDER BY state_chapter_next_update ASC;
 
 resetViewerFlags:
 UPDATE manga
-SET user_reader_flags = 0
+SET user_reader_flags = 0,
+    row_version = row_version + 1,
+    updated_at = :updatedAt,
+    updated_by = :updatedBy
 WHERE user_reader_flags != 0;
 
 getSourceIdsWithNonLibraryManga:
@@ -225,7 +231,18 @@ UPDATE manga SET
     state_chapter_last_update = coalesce(:stateChapterLastUpdate, state_chapter_last_update),
     state_chapter_next_update = coalesce(:stateChapterNextUpdate, state_chapter_next_update),
     state_chapter_fetch_interval = coalesce(:stateChapterFetchInterval, state_chapter_fetch_interval),
-    state_cover_last_modified = coalesce(:stateCoverLastModified, state_cover_last_modified)
+    state_cover_last_modified = coalesce(:stateCoverLastModified, state_cover_last_modified),
+    -- The row version only rises for a user-state change (favorite, notes, flags).
+    -- A metadata refresh (last update, next update, fetch interval, cover time) leaves it alone.
+    row_version = row_version + CASE WHEN :userFavoriteAtSet = 1
+        OR :userNotes IS NOT NULL OR :userReaderFlags IS NOT NULL OR :userChapterFlags IS NOT NULL
+        THEN 1 ELSE 0 END,
+    updated_at = CASE WHEN :userFavoriteAtSet = 1
+        OR :userNotes IS NOT NULL OR :userReaderFlags IS NOT NULL OR :userChapterFlags IS NOT NULL
+        THEN :updatedAt ELSE updated_at END,
+    updated_by = CASE WHEN :userFavoriteAtSet = 1
+        OR :userNotes IS NOT NULL OR :userReaderFlags IS NOT NULL OR :userChapterFlags IS NOT NULL
+        THEN :updatedBy ELSE updated_by END
 WHERE id = :id;
 
 updateFromBackup:

@@ -1,0 +1,44 @@
+-- Local-first sync outbox (ADR-03): user-state mutations wait here until a
+-- sync backend exists. No backend is wired in Stage 3, so rows only pile up
+-- as 'pending'; the app works fully offline and never blocks on sync.
+
+CREATE TABLE sync_outbox(
+    id INTEGER NOT NULL PRIMARY KEY,
+    op_id TEXT NOT NULL UNIQUE,
+    entity_kind TEXT NOT NULL,
+    entity_id INTEGER NOT NULL,
+    op_type TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    base_row_version INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    device_id TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    attempts INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX sync_outbox_status_created_at_index ON sync_outbox(status, created_at);
+CREATE INDEX sync_outbox_entity_index ON sync_outbox(entity_kind, entity_id);
+
+insertOp:
+INSERT INTO sync_outbox(op_id, entity_kind, entity_id, op_type, payload_json, base_row_version, created_at, device_id)
+VALUES (:opId, :entityKind, :entityId, :opType, :payloadJson, :baseRowVersion, :createdAt, :deviceId);
+
+getPendingOps:
+SELECT id, op_id, entity_kind, entity_id, op_type, payload_json, base_row_version, created_at, device_id, status, attempts
+FROM sync_outbox
+WHERE status = 'pending'
+ORDER BY created_at;
+
+updateOpStatus:
+UPDATE sync_outbox
+SET status = :status,
+    attempts = :attempts
+WHERE op_id = :opId;
+
+deleteOp:
+DELETE FROM sync_outbox
+WHERE op_id = :opId;
+
+deleteAckedOps:
+DELETE FROM sync_outbox
+WHERE status = 'acked';

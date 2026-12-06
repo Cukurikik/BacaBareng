@@ -116,7 +116,13 @@ class MangaRepositoryImpl(
 
     override suspend fun resetViewerFlags(): Boolean {
         return try {
-            database.mangaQueries.resetViewerFlags()
+            database.mangaQueries.resetViewerFlags(
+                updatedAt = Clock.System.now(),
+                // Device id is not wired into the data module yet; NULL means
+                // "unknown writer" until Stage 4 binds installationId (see
+                // data-migrations-sync.md). Never write an empty string here.
+                updatedBy = null,
+            )
             true
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
@@ -266,6 +272,11 @@ class MangaRepositoryImpl(
                         stateCoverLastModified = coverLastModified,
                         id = id,
                         userNotes = notes,
+                        // Bumped only when a user-state field actually changes
+                        // (the query decides); updated_by stays NULL until the
+                        // device id is wired in (Stage 4, see resetViewerFlags).
+                        updatedAt = Clock.System.now(),
+                        updatedBy = null,
                     )
                 }
             }

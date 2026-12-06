@@ -22,6 +22,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.JsonObject
 import kotlin.math.max
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Inject
@@ -240,7 +241,13 @@ class RestoreRepositoryImpl(
             }
 
         toUpdate.forEach { (chapterId, readAt, readDuration) ->
-            database.historyQueries.upsert(chapterId = chapterId, readAt = readAt, readDuration = readDuration)
+            database.historyQueries.upsert(
+                chapterId = chapterId,
+                readAt = readAt,
+                readDuration = readDuration,
+                updatedAt = Clock.System.now(),
+                updatedBy = null,
+            )
         }
     }
 
@@ -283,6 +290,8 @@ class RestoreRepositoryImpl(
                 finishDate = track.finishDate,
                 `private` = track.private,
                 id = track.id,
+                updatedAt = Clock.System.now(),
+                updatedBy = null,
             )
         }
     }
