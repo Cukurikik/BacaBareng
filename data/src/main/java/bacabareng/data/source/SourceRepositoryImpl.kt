@@ -3,7 +3,6 @@ package bacabareng.data.source
 import bacabareng.data.Database
 import bacabareng.data.subscribeToList
 import bacabareng.domain.manga.interactor.NetworkToLocalManga
-import bacabareng.domain.source.model.Source as DomainSource
 import bacabareng.domain.source.model.SourceWithCount
 import bacabareng.domain.source.model.StubSource
 import bacabareng.domain.source.repository.SourcePagingSource
@@ -18,6 +17,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import bacabareng.domain.source.model.Source as DomainSource
 
 @Inject
 @SingleIn(AppScope::class)
