@@ -234,3 +234,39 @@ dan tampilan kartu/chip — semuanya butuh verifikasi perangkat.
 - **Widget / ikon:** tidak ada perubahan ikon di rombak ini.
 - **AsuraScans** tetap hanya browse/cari terverifikasi (DECISIONS
   butir 19); rombak ini tidak mengubah status itu.
+
+## 9. Hasil CI (ditambahkan setelah push)
+
+- **Run 12 — `47640586374`, head `a9196d91dd` — FAILURE.**
+  Job "Build & Test App" gagal di langkah **Check code format**
+  (`spotlessCheck`), total durasi 1m 13s. Penyebab: 2 pelanggaran
+  `import-ordering` ktlint — `ReaderActivity.kt` (tiga impor
+  `bacabareng.icons.custommaterialsymbols.*` diletakkan setelah
+  `com.bacabareng.*`) dan `UpdatesTab.kt` (impor `TriState` setelah
+  impor `bacabareng.core.navigation.*`). Secret scan, Checkout, JDK,
+  dan Gradle setup semuanya success. Diperbaiki di commit
+  `7839a2eab0` ("Fix Spotless import ordering in reader and updates");
+  verifikasi lokal dengan ktlint 1.8.0 standalone (versi yang sama
+  dengan `gradle/libs.versions.toml`): 0 pelanggaran pada 41 file
+  `.kt` yang diubah, tanpa trailing whitespace.
+- **Run 13 — `47642864790`, head `7839a2eab0` — FAILURE.**
+  Spotless kini success; job yang sama gagal di langkah **Run unit
+  tests**, total durasi 2m 4s. **Penyebabnya TIDAK teridentifikasi
+  (blocker):** log job butuh auth (API log 403 tanpa auth), artefak
+  `test-report` tidak terunggah (langkah upload di workflow memakai
+  `if: steps.unit_tests.outcome == 'failure'` tanpa `always()`,
+  sehingga ikut ter-skip saat step sebelumnya gagal), fetch halaman
+  job lewat browser gagal (network error), dan kompilasi lokal
+  terblokir handshake daemon Gradle (DECISIONS butir 20) ditambah
+  persetujuan untuk percobaan lokal itu keburu kedaluwarsa (tidak
+  diulang tanpa perintah owner). Pemeriksaan statis ulang tidak
+  menemukan kesalahan kompilasi maupun ekspektasi test yang salah
+  pada kode baru: preseden HEAD membuktikan pola
+  `sortedWith(LocaleHelper.comparator)` bisa dikompilasi, signature
+  `MangaCover.Book` cocok dengan pemakaian hero, semua wiring
+  ViewModel → layar cocok, dan 22 ekspektasi test baru dihitung ulang
+  dari implementasi (termasuk lipatan rentang "1–1"). Yang masih
+  dibutuhkan: baris log dari run 13 (via browser / API terotentikasi)
+  atau re-run job yang gagal untuk membedakan flake vs kegagalan
+  nyata. **TOTAL/FAILURES dan APK belum tersedia** — run tidak
+  mencapai langkah Build app.
