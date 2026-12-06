@@ -1,0 +1,161 @@
+-- v22: identitas lintas provider (ADR-02) + judul ternormalisasi (section 3.3).
+
+ALTER TABLE manga ADD COLUMN normalized_title TEXT;
+-- Backfill normalized_title dilakukan job aplikasi pasca-migrasi (bukan SQL).
+
+CREATE TABLE external_id_mapping(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    provider TEXT NOT NULL,
+    external_id TEXT NOT NULL,
+    confidence REAL NOT NULL DEFAULT 1.0,
+    provenance TEXT,
+    verified_at INTEGER,
+    created_at INTEGER NOT NULL,
+    UNIQUE(media_kind, local_id, provider, external_id)
+);
+
+CREATE INDEX external_id_mapping_provider_index ON external_id_mapping(provider, external_id);
+
+CREATE TABLE media_title(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    normalized_title TEXT,
+    title_kind TEXT NOT NULL DEFAULT 'alternative',
+    UNIQUE(media_kind, local_id, normalized_title)
+);
+
+CREATE INDEX media_title_normalized_index ON media_title(normalized_title) WHERE normalized_title IS NOT NULL;
+CREATE INDEX media_title_media_index ON media_title(media_kind, local_id);
+
+CREATE TABLE media_relation(
+    id INTEGER NOT NULL PRIMARY KEY,
+    from_kind TEXT NOT NULL,
+    from_local_id INTEGER NOT NULL,
+    to_kind TEXT NOT NULL,
+    to_local_id INTEGER NOT NULL,
+    relation_type TEXT NOT NULL,
+    confidence REAL NOT NULL DEFAULT 1.0,
+    provider TEXT,
+    verified_at INTEGER,
+    created_at INTEGER NOT NULL,
+    UNIQUE(from_kind, from_local_id, to_kind, to_local_id, relation_type)
+);
+
+CREATE INDEX media_relation_from_index ON media_relation(from_kind, from_local_id);
+CREATE INDEX media_relation_to_index ON media_relation(to_kind, to_local_id);
+
+-- manga disentuh (kolom baru) -> view drop + recreate, definisi TIDAK BERUBAH (section 7.3).
+DROP VIEW historyView;
+DROP VIEW libraryView;
+DROP VIEW updatesView;
+
+CREATE VIEW historyView AS
+SELECT
+    history.id AS id,
+    manga.id AS mangaId,
+    chapter.id AS chapterId,
+    manga.remote_title AS title,
+    manga.remote_cover AS thumbnailUrl,
+    manga.source_id AS sourceId,
+    manga.user_favorite_at IS NOT NULL AS favorite,
+    manga.state_cover_last_modified AS coverLastModified,
+    chapter.remote_chapter_number AS chapterNumber,
+    history.read_at AS readAt,
+    history.read_duration AS readDuration,
+    max_read.read_at AS maxReadAt,
+    max_read.chapter_id AS maxReadAtChapterId
+FROM manga
+JOIN chapter
+ON manga.id = chapter.manga_id
+JOIN history
+ON chapter.id = history.chapter_id
+JOIN (
+    SELECT manga_id, chapter_id, MAX(read_at) AS read_at
+    FROM history
+    GROUP BY manga_id
+) AS max_read
+ON chapter.manga_id = max_read.manga_id;
+
+CREATE VIEW libraryView AS
+SELECT
+    M.*,
+    coalesce(C.total, 0) AS totalCount,
+    coalesce(C.readCount, 0) AS readCount,
+    C.latestUpload AS latestUpload,
+    C.fetchedAt AS chapterFetchedAt,
+    -- Joining history to every chapter is the slowest part of the query, and only entries with excluded
+    -- scanlators need the chapters to leave theirs out
+    CASE WHEN EXISTS (SELECT 0 FROM excluded_scanlator WHERE excluded_scanlator.manga_id = M.id)
+    THEN (
+        SELECT max(history.read_at)
+        FROM history
+        JOIN chapter
+        ON chapter.id = history.chapter_id
+        WHERE history.manga_id = M.id
+        AND NOT EXISTS (
+            SELECT 0 FROM excluded_scanlator
+            WHERE excluded_scanlator.manga_id = M.id
+            AND excluded_scanlator.scanlator = chapter.remote_scanlator
+        )
+    )
+    ELSE (SELECT max(history.read_at) FROM history WHERE history.manga_id = M.id)
+    END AS lastRead,
+    coalesce(C.bookmarkCount, 0) AS bookmarkCount,
+    coalesce(MC.categories, '0') AS categories
+FROM manga M
+LEFT JOIN (
+    SELECT
+        chapter.manga_id,
+        count(*) AS total,
+        sum(user_read) AS readCount,
+        max(chapter.remote_date_upload) AS latestUpload,
+        max(chapter.state_date_fetch) AS fetchedAt,
+        sum(chapter.user_bookmark) AS bookmarkCount
+    FROM chapter
+    LEFT JOIN excluded_scanlator
+    ON chapter.manga_id = excluded_scanlator.manga_id
+    AND chapter.remote_scanlator = excluded_scanlator.scanlator
+    WHERE excluded_scanlator.scanlator IS NULL
+    AND chapter.manga_id IN (SELECT id FROM manga WHERE user_favorite_at IS NOT NULL)
+    GROUP BY chapter.manga_id
+) AS C
+ON M.id = C.manga_id
+LEFT JOIN (
+    SELECT manga_id, group_concat(category_id) AS categories
+    FROM manga_category
+    WHERE manga_id IN (SELECT id FROM manga WHERE user_favorite_at IS NOT NULL)
+    GROUP BY manga_id
+) AS MC
+ON MC.manga_id = M.id
+WHERE M.user_favorite_at IS NOT NULL;
+
+CREATE VIEW updatesView AS
+SELECT
+    manga.id AS mangaId,
+    manga.remote_title AS mangaTitle,
+    chapter.id AS chapterId,
+    chapter.remote_name AS chapterName,
+    chapter.remote_scanlator AS scanlator,
+    chapter.remote_url AS chapterUrl,
+    chapter.user_read AS read,
+    chapter.user_bookmark AS bookmark,
+    chapter.user_last_page_read AS lastPageRead,
+    manga.source_id AS sourceId,
+    manga.user_favorite_at IS NOT NULL AS favorite,
+    manga.remote_cover AS thumbnailUrl,
+    manga.state_cover_last_modified AS coverLastModified,
+    chapter.remote_date_upload AS dateUpload,
+    chapter.state_date_fetch AS dateFetch,
+    excluded_scanlator.scanlator AS excludedScanlator
+FROM manga JOIN chapter
+ON manga.id = chapter.manga_id
+LEFT JOIN excluded_scanlator
+ON manga.id = excluded_scanlator.manga_id
+AND chapter.remote_scanlator = excluded_scanlator.scanlator
+WHERE user_favorite_at IS NOT NULL
+AND state_date_fetch > user_favorite_at
+ORDER BY state_date_fetch DESC;

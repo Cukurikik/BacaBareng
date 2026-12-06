@@ -1,0 +1,40 @@
+-- Cross-provider identity (ADR-02): one row per (local entity, provider,
+-- external id). external_id is TEXT because some providers use non-numeric
+-- ids; comparisons are always as text. Title alone is never identity.
+
+CREATE TABLE external_id_mapping(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    provider TEXT NOT NULL,
+    external_id TEXT NOT NULL,
+    confidence REAL NOT NULL DEFAULT 1.0,
+    provenance TEXT,
+    verified_at INTEGER,
+    created_at INTEGER NOT NULL,
+    UNIQUE(media_kind, local_id, provider, external_id)
+);
+
+CREATE INDEX external_id_mapping_provider_index ON external_id_mapping(provider, external_id);
+
+upsert:
+INSERT INTO external_id_mapping(media_kind, local_id, provider, external_id, confidence, provenance, verified_at, created_at)
+VALUES (:mediaKind, :localId, :provider, :externalId, :confidence, :provenance, :verifiedAt, :createdAt)
+ON CONFLICT(media_kind, local_id, provider, external_id) DO UPDATE SET
+    confidence = excluded.confidence,
+    provenance = excluded.provenance,
+    verified_at = excluded.verified_at;
+
+getByEntity:
+SELECT id, media_kind, local_id, provider, external_id, confidence, provenance, verified_at, created_at
+FROM external_id_mapping
+WHERE media_kind = :mediaKind AND local_id = :localId;
+
+getLocalIdByProvider:
+SELECT media_kind, local_id
+FROM external_id_mapping
+WHERE provider = :provider AND external_id = :externalId;
+
+deleteByEntity:
+DELETE FROM external_id_mapping
+WHERE media_kind = :mediaKind AND local_id = :localId;

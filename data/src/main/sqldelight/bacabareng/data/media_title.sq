@@ -1,0 +1,38 @@
+-- Alternate titles per entity (ADR-02): one row per (media_kind,
+-- local_id, normalized_title). A row with title_kind = 'main' mirrors the
+-- entity's canonical title; NULL normalized_title means the title was
+-- empty after normalization and is kept only for display.
+
+CREATE TABLE media_title(
+    id INTEGER NOT NULL PRIMARY KEY,
+    media_kind TEXT NOT NULL,
+    local_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    normalized_title TEXT,
+    title_kind TEXT NOT NULL DEFAULT 'alternative',
+    UNIQUE(media_kind, local_id, normalized_title)
+);
+
+CREATE INDEX media_title_normalized_index ON media_title(normalized_title) WHERE normalized_title IS NOT NULL;
+CREATE INDEX media_title_media_index ON media_title(media_kind, local_id);
+
+upsert:
+INSERT INTO media_title(media_kind, local_id, title, normalized_title, title_kind)
+VALUES (:mediaKind, :localId, :title, :normalizedTitle, :titleKind)
+ON CONFLICT(media_kind, local_id, normalized_title) DO UPDATE SET
+    title = excluded.title,
+    title_kind = excluded.title_kind;
+
+getByEntity:
+SELECT id, media_kind, local_id, title, normalized_title, title_kind
+FROM media_title
+WHERE media_kind = :mediaKind AND local_id = :localId;
+
+searchByNormalizedTitle:
+SELECT media_kind, local_id
+FROM media_title
+WHERE normalized_title = :normalizedTitle;
+
+deleteByEntity:
+DELETE FROM media_title
+WHERE media_kind = :mediaKind AND local_id = :localId;

@@ -1,0 +1,43 @@
+-- Relations between entities (ADR-02): same_work is the merge link —
+-- two rows sharing a (provider, external_id) with confidence >= 0.8, or
+-- linked by a verified same_work row, are the same work. Merge never
+-- deletes; removing a relation unmerges.
+
+CREATE TABLE media_relation(
+    id INTEGER NOT NULL PRIMARY KEY,
+    from_kind TEXT NOT NULL,
+    from_local_id INTEGER NOT NULL,
+    to_kind TEXT NOT NULL,
+    to_local_id INTEGER NOT NULL,
+    relation_type TEXT NOT NULL,
+    confidence REAL NOT NULL DEFAULT 1.0,
+    provider TEXT,
+    verified_at INTEGER,
+    created_at INTEGER NOT NULL,
+    UNIQUE(from_kind, from_local_id, to_kind, to_local_id, relation_type)
+);
+
+CREATE INDEX media_relation_from_index ON media_relation(from_kind, from_local_id);
+CREATE INDEX media_relation_to_index ON media_relation(to_kind, to_local_id);
+
+upsert:
+INSERT INTO media_relation(from_kind, from_local_id, to_kind, to_local_id, relation_type, confidence, provider, verified_at, created_at)
+VALUES (:fromKind, :fromLocalId, :toKind, :toLocalId, :relationType, :confidence, :provider, :verifiedAt, :createdAt)
+ON CONFLICT(from_kind, from_local_id, to_kind, to_local_id, relation_type) DO UPDATE SET
+    confidence = excluded.confidence,
+    provider = excluded.provider,
+    verified_at = excluded.verified_at;
+
+getFromEntity:
+SELECT id, from_kind, from_local_id, to_kind, to_local_id, relation_type, confidence, provider, verified_at, created_at
+FROM media_relation
+WHERE from_kind = :fromKind AND from_local_id = :fromLocalId;
+
+getToEntity:
+SELECT id, from_kind, from_local_id, to_kind, to_local_id, relation_type, confidence, provider, verified_at, created_at
+FROM media_relation
+WHERE to_kind = :toKind AND to_local_id = :toLocalId;
+
+delete:
+DELETE FROM media_relation
+WHERE id = :id;
