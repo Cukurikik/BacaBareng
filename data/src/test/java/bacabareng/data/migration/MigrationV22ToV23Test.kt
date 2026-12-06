@@ -3,6 +3,7 @@ package bacabareng.data.migration
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -21,13 +22,13 @@ class MigrationV22ToV23Test {
     private val fixture = MigrationTestFixture()
 
     @Test
-    fun `v22 to v23 keeps fixture data and adds empty anime and drama tables`() {
+    fun `v22 to v23 keeps fixture data and adds empty anime and drama tables`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
-        Database.Schema.migrate(driver, 21, 22)
-        Database.Schema.migrate(driver, 22, 23)
-        driver.queryLong("PRAGMA user_version") shouldBe 23L
+        fixture.migrate(driver, 21, 22)
+        fixture.migrate(driver, 22, 23)
+        fixture.migrate(driver, 23, 24)
+        driver.queryLong("PRAGMA user_version") shouldBe 24L
         built.verify()
 
         listOf(

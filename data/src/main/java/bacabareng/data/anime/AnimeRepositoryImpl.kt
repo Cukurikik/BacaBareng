@@ -291,7 +291,7 @@ class AnimeRepositoryImpl(
     }
 
     /** Re-evaluates the series status after a watched-flag change (§4.5a). */
-    private fun reevaluateStatus(seriesId: Long, now: Instant) {
+    private suspend fun reevaluateStatus(seriesId: Long, now: Instant) {
         val series = database.anime_seriesQueries.getById(seriesId, AnimeMapper::mapSeries).executeAsOne()
         val watched = database.anime_episodeQueries.countRegularWatched(seriesId).executeAsOne()
         val effective = CompletionRule.reevaluate(series.status, series.remoteEpisodeCount, watched)

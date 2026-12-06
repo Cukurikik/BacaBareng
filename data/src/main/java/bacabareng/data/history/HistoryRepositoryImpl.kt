@@ -61,9 +61,9 @@ class HistoryRepositoryImpl(
     override suspend fun resetHistory(historyId: Long) {
         try {
             database.historyQueries.resetHistoryById(
-                historyId,
                 updatedAt = Clock.System.now(),
                 updatedBy = null,
+                id = historyId,
             )
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)
@@ -73,9 +73,9 @@ class HistoryRepositoryImpl(
     override suspend fun resetHistoryByMangaId(mangaId: Long) {
         try {
             database.historyQueries.resetHistoryByMangaId(
-                mangaId,
                 updatedAt = Clock.System.now(),
                 updatedBy = null,
+                mangaId = mangaId,
             )
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, throwable = e)

@@ -1,3 +1,5 @@
+import kotlin.time.Instant;
+
 -- Cross-provider identity (ADR-02): one row per (local entity, provider,
 -- external id). external_id is TEXT because some providers use non-numeric
 -- ids; comparisons are always as text. Title alone is never identity.
@@ -10,7 +12,7 @@ CREATE TABLE external_id_mapping(
     external_id TEXT NOT NULL,
     confidence REAL NOT NULL DEFAULT 1.0,
     provenance TEXT,
-    verified_at INTEGER,
+    verified_at INTEGER AS Instant,
     created_at INTEGER NOT NULL,
     UNIQUE(media_kind, local_id, provider, external_id)
 );

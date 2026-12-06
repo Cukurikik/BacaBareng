@@ -91,7 +91,7 @@ class MediaRepositoryImpl(
                 relationType = "same_work",
                 confidence = 1.0,
                 provider = "user",
-                verifiedAt = now.toEpochMilliseconds(),
+                verifiedAt = now,
                 createdAt = now.toEpochMilliseconds(),
             )
             relationId = database.media_relationQueries
@@ -107,15 +107,15 @@ class MediaRepositoryImpl(
                         _,
                         _,
                     ->
-                    if (toKind == second.kind.code && toLocalId == second.localId &&
-                        relationType == "same_work"
-                    ) {
-                        id
-                    } else {
-                        null
-                    }
+                    // The mapper cannot return a nullable id (T : Any), so
+                    // it returns whether the row matches and the id is
+                    // picked below instead of filtering inside the mapper.
+                    id to (
+                        toKind == second.kind.code && toLocalId == second.localId &&
+                            relationType == "same_work"
+                        )
                 }
-                .executeAsList().firstNotNullOf { it }
+                .executeAsList().firstNotNullOf { (id, matches) -> if (matches) id else null }
             // Cross-copy mappings neither side has (§3.4 step 2).
             val firstMappings = database.external_id_mappingQueries.getByEntity(first.kind.code, first.localId)
                 .executeAsList()
@@ -166,10 +166,12 @@ class MediaRepositoryImpl(
     override suspend fun findCandidatesByNormalizedTitle(normalizedTitle: String): List<MediaId> {
         return database.media_titleQueries
             .searchByNormalizedTitle(normalizedTitle) { mediaKind, localId ->
-                MediaKind.fromCode(mediaKind)?.let { MediaId(it, localId) }
+                mediaKind to localId
             }
             .awaitAsList()
-            .filterNotNull()
+            .mapNotNull { (mediaKind, localId) ->
+                MediaKind.fromCode(mediaKind)?.let { MediaId(it, localId) }
+            }
     }
 
     override suspend fun isSameWork(first: MediaId, second: MediaId): Boolean {

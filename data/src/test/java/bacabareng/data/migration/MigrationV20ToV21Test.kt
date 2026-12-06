@@ -5,6 +5,7 @@ import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryStrings
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -20,22 +21,22 @@ class MigrationV20ToV21Test {
     private val fixture = MigrationTestFixture()
 
     @Test
-    fun `migrates v20 to v21 keeping every fixture row intact`() {
+    fun `migrates v20 to v21 keeping every fixture row intact`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
 
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
 
-        driver.queryLong("PRAGMA user_version") shouldBe 21L
+        driver.queryLong("PRAGMA user_version") shouldBe 22L
         built.verify()
     }
 
     @Test
-    fun `new sync columns backfill as unknown, never as migration time`() {
+    fun `new sync columns backfill as unknown, never as migration time`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
 
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
 
         // §4.7.1: row_version = 0, updated_at/updated_by = NULL for old rows.
         // NULL means "unknown", not "changed at migration time".
@@ -51,11 +52,11 @@ class MigrationV20ToV21Test {
     }
 
     @Test
-    fun `sync plumbing tables exist and start empty`() {
+    fun `sync plumbing tables exist and start empty`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
 
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
 
         driver.queryLong("SELECT count(*) FROM sync_outbox") shouldBe 0L
         driver.queryLong("SELECT count(*) FROM sync_applied_op") shouldBe 0L
@@ -71,12 +72,12 @@ class MigrationV20ToV21Test {
     }
 
     @Test
-    fun `all three views exist and return the same rows as before migration`() {
+    fun `all three views exist and return the same rows as before migration`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
         val before = built.viewSnapshot
 
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
 
         val tables = driver.queryStrings(
             "SELECT name FROM sqlite_master WHERE type = 'view' ORDER BY name",

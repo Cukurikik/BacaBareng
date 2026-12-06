@@ -1,3 +1,5 @@
+import kotlin.time.Instant;
+
 -- Relations between entities (ADR-02): same_work is the merge link —
 -- two rows sharing a (provider, external_id) with confidence >= 0.8, or
 -- linked by a verified same_work row, are the same work. Merge never
@@ -12,7 +14,7 @@ CREATE TABLE media_relation(
     relation_type TEXT NOT NULL,
     confidence REAL NOT NULL DEFAULT 1.0,
     provider TEXT,
-    verified_at INTEGER,
+    verified_at INTEGER AS Instant,
     created_at INTEGER NOT NULL,
     UNIQUE(from_kind, from_local_id, to_kind, to_local_id, relation_type)
 );

@@ -1,9 +1,11 @@
 package bacabareng.data.migration
 
 import bacabareng.data.Database
+import bacabareng.data.migration.MigrationTestFixture.Companion.queryDouble
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryStrings
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -19,10 +21,10 @@ class MigrationV21ToV22Test {
     private val fixture = MigrationTestFixture()
 
     @Test
-    fun `v21 to v22 keeps fixture data and adds identity tables`() {
+    fun `v21 to v22 keeps fixture data and adds identity tables`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
 
         // §8.4: one manga carries sync state into the migration — three
         // user-state writes, so row_version 3 with updated_at set. The
@@ -45,8 +47,8 @@ class MigrationV21ToV22Test {
         }
         driver.queryLong("SELECT row_version FROM manga WHERE id = ${built.nullsMangaId}") shouldBe 3L
 
-        Database.Schema.migrate(driver, 21, 22)
-        driver.queryLong("PRAGMA user_version") shouldBe 22L
+        fixture.migrate(driver, 22, 23)
+        driver.queryLong("PRAGMA user_version") shouldBe 23L
         built.verify()
 
         // The sync columns survived the migration untouched.
@@ -116,10 +118,10 @@ class MigrationV21ToV22Test {
             externalId = "21",
             confidence = 0.9,
             provenance = "user",
-            verifiedAt = fixture.base.toEpochMilliseconds(),
+            verifiedAt = fixture.base,
             createdAt = fixture.base.toEpochMilliseconds(),
         )
         driver.queryLong("SELECT count(*) FROM external_id_mapping") shouldBe 1L
-        driver.queryLong("SELECT confidence FROM external_id_mapping") shouldBe 0.9
+        driver.queryDouble("SELECT confidence FROM external_id_mapping") shouldBe 0.9
     }
 }

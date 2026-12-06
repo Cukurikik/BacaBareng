@@ -1,10 +1,12 @@
 package bacabareng.data.migration
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.parallel.Execution
@@ -23,10 +25,10 @@ class SyncVersioningTest {
     private val now = Instant.parse("2024-06-02T00:00:00Z")
 
     @Test
-    fun `manga user-state update bumps version, metadata-only update does not`() {
+    fun `manga user-state update bumps version, metadata-only update does not`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
         val database = built.database
 
         built.rowVersion(driver, "manga", built.favoriteMangaId).first shouldBe 0L
@@ -72,10 +74,10 @@ class SyncVersioningTest {
     }
 
     @Test
-    fun `chapter user-state update bumps version, date-fetch-only update does not`() {
+    fun `chapter user-state update bumps version, date-fetch-only update does not`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
         val database = built.database
 
         database.chapterQueries.update(
@@ -102,10 +104,10 @@ class SyncVersioningTest {
     }
 
     @Test
-    fun `history upsert starts at version 1 and accumulates duration on conflict`() {
+    fun `history upsert starts at version 1 and accumulates duration on conflict`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
         val database = built.database
 
         // A fresh history row is a user event: version 1.
@@ -139,10 +141,10 @@ class SyncVersioningTest {
     }
 
     @Test
-    fun `tracker upsert starts at version 1 and bumps on conflict`() {
+    fun `tracker upsert starts at version 1 and bumps on conflict`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
         val database = built.database
 
         database.manga_trackQueries.upsert(
@@ -188,10 +190,10 @@ class SyncVersioningTest {
     }
 
     @Test
-    fun `duplicate op_id is rejected by the unique constraint`() {
+    fun `duplicate op_id is rejected by the unique constraint`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
 
         driver.execute(
             null,
@@ -213,16 +215,16 @@ class SyncVersioningTest {
     }
 
     @Test
-    fun `resetting history bumps version and clears read_at`() {
+    fun `resetting history bumps version and clears read_at`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 21)
+        fixture.migrate(driver, 21, 22)
         val database = built.database
 
         val historyId = driver.queryLong(
             "SELECT id FROM history WHERE chapter_id = ${built.firstChapterId}",
         )
-        database.historyQueries.resetHistoryById(historyId, updatedAt = now, updatedBy = "device-a")
+        database.historyQueries.resetHistoryById(updatedAt = now, updatedBy = "device-a", id = historyId)
         built.rowVersion(driver, "history", historyId).let { (version, updatedAt, updatedBy) ->
             version shouldBe 1L
             updatedAt shouldBe now.toEpochMilliseconds()
@@ -245,10 +247,10 @@ class SyncVersioningTest {
             null,
             "SELECT row_version, updated_at, updated_by FROM $table WHERE $idColumn = ?",
             { cursor ->
-                check(cursor.next()) { "No row in $table for id $id" }
-                Triple(cursor.getLong(0) ?: 0L, cursor.getLong(1), cursor.getString(2))
+                check(cursor.next().value) { "No row in $table for id $id" }
+                QueryResult.Value(Triple(cursor.getLong(0) ?: 0L, cursor.getLong(1), cursor.getString(2)))
             },
             1,
-        ) { it.bindLong(0, id) }.value
+        ) { bindLong(0, id) }.value
     }
 }

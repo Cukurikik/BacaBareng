@@ -3,6 +3,7 @@ package bacabareng.data.migration
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -24,31 +25,31 @@ class MigrationFailureTest {
     private val fixture = MigrationTestFixture()
 
     @Test
-    fun `a transaction that throws rolls back completely`() {
+    fun `a transaction that throws rolls back completely`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
         val database = built.database
 
         runCatching {
             database.transaction {
-                categoryQueries.insert(name = "Temp Category", flags = 0)
+                database.categoryQueries.insert(name = "Temp Category", flags = 0)
                 error("simulated failure mid-transaction")
             }
         }.isFailure shouldBe true
 
         driver.queryLong("SELECT count(*) FROM category WHERE name = 'Temp Category'") shouldBe 0L
-        driver.queryLong("PRAGMA user_version") shouldBe 20L
+        driver.queryLong("PRAGMA user_version") shouldBe 21L
         built.verify()
     }
 
     @Test
-    fun `migrating to the current version is a no-op`() {
+    fun `migrating to the current version is a no-op`() = runTest {
         val built = fixture.buildV20()
         val driver = built.driver
-        Database.Schema.migrate(driver, 20, 24)
-        driver.queryLong("PRAGMA user_version") shouldBe 24L
-        Database.Schema.migrate(driver, 24, 24)
-        driver.queryLong("PRAGMA user_version") shouldBe 24L
+        fixture.migrate(driver, 21, 25)
+        driver.queryLong("PRAGMA user_version") shouldBe 25L
+        fixture.migrate(driver, 25, 25)
+        driver.queryLong("PRAGMA user_version") shouldBe 25L
         built.verify()
     }
 }

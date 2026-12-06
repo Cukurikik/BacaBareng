@@ -152,6 +152,9 @@ object DatabaseBindings {
                 finish_dateAdapter = InstantColumnAdapter,
                 updated_atAdapter = InstantColumnAdapter,
             ),
+            external_id_mappingAdapter = External_id_mapping.Adapter(
+                verified_atAdapter = InstantColumnAdapter,
+            ),
             collection_ruleAdapter = Collection_rule.Adapter(
                 created_atAdapter = InstantColumnAdapter,
                 updated_atAdapter = InstantColumnAdapter,
@@ -162,6 +165,9 @@ object DatabaseBindings {
             media_availabilityAdapter = Media_availability.Adapter(
                 fetched_atAdapter = InstantColumnAdapter,
                 expires_atAdapter = InstantColumnAdapter,
+            ),
+            media_relationAdapter = Media_relation.Adapter(
+                verified_atAdapter = InstantColumnAdapter,
             ),
             activity_eventAdapter = Activity_event.Adapter(
                 occurred_atAdapter = InstantColumnAdapter,

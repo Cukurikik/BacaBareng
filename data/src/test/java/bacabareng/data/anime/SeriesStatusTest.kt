@@ -22,9 +22,9 @@ class SeriesStatusTest {
 
     private val fixture = MigrationTestFixture()
 
-    private fun v24Database(): Database {
+    private suspend fun v24Database(): Database {
         val built = fixture.buildV20()
-        Database.Schema.migrate(built.driver, 20, 24)
+        fixture.migrate(built.driver, 21, 25)
         return fixture.createDatabase(built.driver)
     }
 

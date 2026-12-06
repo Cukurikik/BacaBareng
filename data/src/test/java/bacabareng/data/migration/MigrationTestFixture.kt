@@ -1,15 +1,31 @@
 package bacabareng.data.migration
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import bacabareng.data.Activity_event
+import bacabareng.data.Anime_episode
+import bacabareng.data.Anime_season
+import bacabareng.data.Anime_series
+import bacabareng.data.Anime_track
 import bacabareng.data.Chapter
+import bacabareng.data.Collection_rule
 import bacabareng.data.Database
+import bacabareng.data.Drama_episode
+import bacabareng.data.Drama_season
+import bacabareng.data.Drama_show
+import bacabareng.data.Drama_track
+import bacabareng.data.External_id_mapping
 import bacabareng.data.History
 import bacabareng.data.InstantColumnAdapter
 import bacabareng.data.IntColumnAdapter
 import bacabareng.data.Manga
 import bacabareng.data.Manga_track
+import bacabareng.data.Media_availability
+import bacabareng.data.Media_enrichment
+import bacabareng.data.Media_relation
 import bacabareng.data.MemoColumnAdapter
+import bacabareng.data.Reading_profile
 import bacabareng.data.StringListColumnAdapter
 import bacabareng.data.UpdateStrategyColumnAdapter
 import bacabareng.data.manga.MangaMapper
@@ -127,6 +143,9 @@ class MigrationTestFixture {
                 finish_dateAdapter = InstantColumnAdapter,
                 updated_atAdapter = InstantColumnAdapter,
             ),
+            external_id_mappingAdapter = External_id_mapping.Adapter(
+                verified_atAdapter = InstantColumnAdapter,
+            ),
             collection_ruleAdapter = Collection_rule.Adapter(
                 created_atAdapter = InstantColumnAdapter,
                 updated_atAdapter = InstantColumnAdapter,
@@ -138,6 +157,9 @@ class MigrationTestFixture {
                 fetched_atAdapter = InstantColumnAdapter,
                 expires_atAdapter = InstantColumnAdapter,
             ),
+            media_relationAdapter = Media_relation.Adapter(
+                verified_atAdapter = InstantColumnAdapter,
+            ),
             activity_eventAdapter = Activity_event.Adapter(
                 occurred_atAdapter = InstantColumnAdapter,
             ),
@@ -148,8 +170,22 @@ class MigrationTestFixture {
         )
     }
 
+    /**
+     * Runs a migration and records the new version, the way the production
+     * driver does when it opens the database. Two things Schema.migrate does
+     * NOT do on its own: it returns a lazy AsyncValue (a bare call migrates
+     * nothing — it must be awaited), and it never writes PRAGMA user_version.
+     * Versions are SQLDelight numbers: file N.sqm migrates N -> N+1, so the
+     * v21 feature migration (21.sqm) runs as migrate(driver, 21, 22) and the
+     * latest schema (24.sqm applied) is version 25 == Database.Schema.version.
+     */
+    suspend fun migrate(driver: SqlDriver, oldVersion: Long, newVersion: Long) {
+        Database.Schema.migrate(driver, oldVersion, newVersion).await()
+        driver.execute(null, "PRAGMA user_version = $newVersion", 0)
+    }
+
     /** Builds a v20 database from the frozen snapshot and fills it with the §8.3 fixture. */
-    fun buildV20(): V20Fixture {
+    suspend fun buildV20(): V20Fixture {
         val driver = createDriver()
         // Migrations 1-20 assume the legacy Mihon schema (mangas, manga_sync)
         // and fail on an empty database, so v20 is built from the frozen
@@ -158,9 +194,11 @@ class MigrationTestFixture {
             ?.getResourceAsStream("bacabareng/data/migration/v20-schema.sql")
             ?.bufferedReader()?.readText()
             ?: error("v20-schema.sql test resource not found")
-        driver.execute(null, schema, 0)
-        driver.execute(null, "PRAGMA user_version = 20", 0)
-        driver.queryLong("PRAGMA user_version") shouldBe 20L
+        executeSchema(driver, schema)
+        // The snapshot is the schema after 20.sqm, so in SQLDelight numbering
+        // (file N.sqm migrates N -> N+1) this database is version 21, not 20.
+        driver.execute(null, "PRAGMA user_version = 21", 0)
+        driver.queryLong("PRAGMA user_version") shouldBe 21L
         val database = createDatabase(driver)
 
         with(database) {
@@ -349,11 +387,16 @@ class MigrationTestFixture {
             ).executeAsOne()
 
             // F-05: one reset history row (read_at NULL, duration kept) and one normal row.
-            historyQueries.upsert(chapterId = firstChapterId, readAt = base, readDuration = 42_000)
-            historyQueries.upsert(chapterId = inProgressChapterId, readAt = null, readDuration = 5_000)
+            // Raw SQL, not the generated upsert: the v21 upsert writes
+            // row_version/updated_at/updated_by, columns the v20 schema does not have.
+            insertHistoryV20(driver, firstChapterId, base, 42_000)
+            insertHistoryV20(driver, inProgressChapterId, null, 5_000)
 
             // F-06: tracker rows with NULL library_id, score 0, private 1.
-            manga_trackQueries.upsert(
+            // Raw SQL, not the generated upsert: the v21 upsert writes
+            // row_version/updated_at/updated_by, columns the v20 schema does not have.
+            insertTrackV20(
+                driver,
                 mangaId = favoriteMangaId,
                 trackerId = 1,
                 remoteId = 21,
@@ -366,9 +409,10 @@ class MigrationTestFixture {
                 score = 0.0,
                 startDate = null,
                 finishDate = null,
-                private = true,
+                isPrivate = true,
             )
-            manga_trackQueries.upsert(
+            insertTrackV20(
+                driver,
                 mangaId = favoriteMangaId,
                 trackerId = 2,
                 remoteId = 101,
@@ -381,9 +425,10 @@ class MigrationTestFixture {
                 score = 8.5,
                 startDate = base,
                 finishDate = null,
-                private = false,
+                isPrivate = false,
             )
-            manga_trackQueries.upsert(
+            insertTrackV20(
+                driver,
                 mangaId = favoriteMangaId,
                 trackerId = 3,
                 remoteId = 7,
@@ -396,7 +441,7 @@ class MigrationTestFixture {
                 score = 0.0,
                 startDate = null,
                 finishDate = null,
-                private = false,
+                isPrivate = false,
             )
 
             // F-07: system category (id 0) + two user categories, both linked.
@@ -469,7 +514,10 @@ class MigrationTestFixture {
                         remoteDateUpload = base,
                         remoteOrder = (chapterIndex + 1).toLong(),
                         remoteMemo = JsonObject(emptyMap()),
-                        userRead = chapterIndex == 0,
+                        // Volume manga stay unread: a read first chapter would
+                        // make all 50 match getReadMangaNotInLibrary, which
+                        // verify() expects to return only nonLibraryReadId.
+                        userRead = false,
                         userBookmark = false,
                         userLastPageRead = 0,
                         stateDateFetch = base,
@@ -478,7 +526,7 @@ class MigrationTestFixture {
                 }
             }
             volumeChapterIds.forEach { chapterId ->
-                historyQueries.upsert(chapterId = chapterId, readAt = base, readDuration = 1_000)
+                insertHistoryV20(driver, chapterId, base, 1_000)
             }
 
             return V20Fixture(
@@ -651,21 +699,127 @@ class MigrationTestFixture {
     companion object {
         fun SqlDriver.queryLong(sql: String): Long {
             return executeQuery(null, sql, { cursor ->
-                check(cursor.next()) { "Expected one row for: $sql" }
-                cursor.getLong(0) ?: 0L
+                check(cursor.next().value) { "Expected one row for: $sql" }
+                QueryResult.Value(cursor.getLong(0) ?: 0L)
+            }, 0).value
+        }
+
+        fun SqlDriver.queryDouble(sql: String): Double {
+            return executeQuery(null, sql, { cursor ->
+                check(cursor.next().value) { "Expected one row for: $sql" }
+                QueryResult.Value(cursor.getDouble(0) ?: 0.0)
             }, 0).value
         }
 
         fun SqlDriver.queryStrings(sql: String): List<String> {
             return executeQuery(null, sql, { cursor ->
-                buildList {
-                    while (cursor.next()) {
-                        add(cursor.getString(0).orEmpty())
-                    }
-                }
+                QueryResult.Value(
+                    buildList {
+                        while (cursor.next().value) {
+                            add(cursor.getString(0).orEmpty())
+                        }
+                    },
+                )
             }, 0).value
         }
     }
+}
+
+/**
+ * Inserts a history row with v20 columns only. The generated history upsert
+ * writes row_version/updated_at/updated_by, which the v20 schema does not
+ * have, so buildV20 cannot use it.
+ */
+private fun insertHistoryV20(driver: SqlDriver, chapterId: Long, readAt: Instant?, readDuration: Long) {
+    driver.execute(
+        null,
+        "INSERT INTO history(manga_id, chapter_id, read_at, read_duration) " +
+            "SELECT manga_id, id, ?, ? FROM chapter WHERE id = ?",
+        3,
+    ) {
+        bindLong(0, readAt?.let { InstantColumnAdapter.encode(it) })
+        bindLong(1, readDuration)
+        bindLong(2, chapterId)
+    }
+}
+
+/**
+ * Inserts a manga_track row with v20 columns only. The generated track upsert
+ * writes row_version/updated_at/updated_by, which the v20 schema does not
+ * have, so buildV20 cannot use it.
+ */
+private fun insertTrackV20(
+    driver: SqlDriver,
+    mangaId: Long,
+    trackerId: Long,
+    remoteId: Long,
+    remoteUrl: String,
+    libraryId: Long?,
+    title: String,
+    lastChapterRead: Double,
+    totalChapters: Long,
+    status: Long,
+    score: Double,
+    startDate: Instant?,
+    finishDate: Instant?,
+    isPrivate: Boolean,
+) {
+    driver.execute(
+        null,
+        "INSERT INTO manga_track(manga_id, tracker_id, remote_id, remote_url, library_id, title, " +
+            "last_chapter_read, total_chapters, status, score, start_date, finish_date, private) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        13,
+    ) {
+        bindLong(0, mangaId)
+        bindLong(1, trackerId)
+        bindLong(2, remoteId)
+        bindString(3, remoteUrl)
+        bindLong(4, libraryId)
+        bindString(5, title)
+        bindDouble(6, lastChapterRead)
+        bindLong(7, totalChapters)
+        bindLong(8, status)
+        bindDouble(9, score)
+        bindLong(10, startDate?.let { InstantColumnAdapter.encode(it) })
+        bindLong(11, finishDate?.let { InstantColumnAdapter.encode(it) })
+        bindLong(12, if (isPrivate) 1L else 0L)
+    }
+}
+
+/**
+ * Runs a multi-statement SQL script one statement at a time. JdbcSqliteDriver
+ * prepares a single statement per execute(), so passing the whole script runs
+ * only its first statement and leaves the other tables missing. Statements
+ * are split on ";"; a CREATE TRIGGER body contains its own semicolons, so its
+ * fragments are kept together until BEGIN/CASE/END balance out to zero.
+ */
+private fun executeSchema(driver: SqlDriver, schema: String) {
+    val word = Regex("(?i)\\b(BEGIN|CASE|END)\\b")
+    var current = StringBuilder()
+    for (part in schema.split(";")) {
+        current.append(part)
+        val text = current.toString()
+        if (text.isBlank()) {
+            current = StringBuilder()
+            continue
+        }
+        var depth = 0
+        word.findAll(text).forEach { match ->
+            when (match.value.uppercase()) {
+                "BEGIN", "CASE" -> depth++
+                "END" -> depth--
+            }
+        }
+        if (depth == 0) {
+            driver.execute(null, text.trim(), 0)
+            current = StringBuilder()
+        } else {
+            current.append(";")
+        }
+    }
+    val leftover = current.toString().trim()
+    if (leftover.isNotEmpty()) driver.execute(null, leftover, 0)
 }
 
 private fun mapChapterForTest(

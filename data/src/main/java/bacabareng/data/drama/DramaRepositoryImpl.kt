@@ -298,7 +298,7 @@ class DramaRepositoryImpl(
     }
 
     /** Re-evaluates the show status after a watched-flag change (§4.5a). */
-    private fun reevaluateStatus(showId: Long, now: Instant) {
+    private suspend fun reevaluateStatus(showId: Long, now: Instant) {
         val show = database.drama_showQueries.getById(showId, DramaMapper::mapShow).executeAsOne()
         val watched = database.drama_episodeQueries.countRegularWatched(showId).executeAsOne()
         val effective = CompletionRule.reevaluate(show.status, show.remoteEpisodeCount, watched)

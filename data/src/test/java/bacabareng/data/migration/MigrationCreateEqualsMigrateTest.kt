@@ -6,6 +6,7 @@ import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryStrings
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -23,11 +24,11 @@ class MigrationCreateEqualsMigrateTest {
     private val fixture = MigrationTestFixture()
 
     @Test
-    fun `create v24 equals migrate 20 to 24`() {
+    fun `create v24 equals migrate 20 to 24`() = runTest {
         val created = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
-        Database.Schema.create(created)
+        Database.Schema.create(created).await()
         val migrated = fixture.buildV20().driver
-        Database.Schema.migrate(migrated, 20, 24)
+        fixture.migrate(migrated, 21, 25)
 
         snapshot(created) shouldBe snapshot(migrated)
     }
