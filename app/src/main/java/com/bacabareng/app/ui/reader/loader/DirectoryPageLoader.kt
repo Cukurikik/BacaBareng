@@ -1,10 +1,10 @@
 package com.bacabareng.app.ui.reader.loader
 
-import com.hippo.unifile.UniFile
+import bacabareng.core.common.util.system.ImageUtil
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.util.lang.compareToCaseInsensitiveNaturalOrder
-import bacabareng.core.common.util.system.ImageUtil
+import com.hippo.unifile.UniFile
 
 /**
  * Loader used to load a chapter from a directory given on [file].

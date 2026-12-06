@@ -2,17 +2,17 @@ package com.bacabareng.app.extension.api
 
 import android.content.Context
 import androidx.core.app.NotificationCompat
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.core.common.i18n.pluralStringResource
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.data.notification.NotificationReceiver
 import com.bacabareng.app.data.notification.Notifications
 import com.bacabareng.app.util.system.cancelNotification
 import com.bacabareng.app.util.system.notify
-import bacabareng.core.common.i18n.pluralStringResource
-import bacabareng.i18n.MR
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(AppScope::class)

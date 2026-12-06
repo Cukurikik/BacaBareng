@@ -1,14 +1,14 @@
 package com.bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.source.service.SourcePreferences
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import bacabareng.core.common.util.lang.compareToWithCollator
 import bacabareng.domain.source.model.Source
 import bacabareng.domain.source.repository.SourceRepository
 import bacabareng.source.local.isLocal
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.Inject
 import java.util.Collections
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 @Inject
 class GetSourcesWithFavoriteCount(

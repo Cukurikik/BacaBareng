@@ -1,19 +1,5 @@
 package com.bacabareng.domain.chapter.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.chapter.model.copyFromSChapter
-import com.bacabareng.domain.chapter.model.toSChapter
-import com.bacabareng.domain.manga.interactor.GetExcludedScanlators
-import com.bacabareng.domain.manga.interactor.UpdateManga
-import com.bacabareng.domain.manga.model.toSManga
-import com.bacabareng.app.data.download.DownloadManager
-import com.bacabareng.app.data.download.DownloadProvider
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.model.SChapter
-import com.bacabareng.app.source.online.HttpSource
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import bacabareng.data.chapter.ChapterSanitizer
 import bacabareng.domain.chapter.interactor.ShouldUpdateDbChapter
 import bacabareng.domain.chapter.model.Chapter
@@ -24,11 +10,25 @@ import bacabareng.domain.chapter.service.ChapterRecognition
 import bacabareng.domain.library.service.LibraryPreferences
 import bacabareng.domain.manga.model.Manga
 import bacabareng.source.local.isLocal
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.data.download.DownloadProvider
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.model.SChapter
+import com.bacabareng.app.source.online.HttpSource
+import com.bacabareng.domain.chapter.model.copyFromSChapter
+import com.bacabareng.domain.chapter.model.toSChapter
+import com.bacabareng.domain.manga.interactor.GetExcludedScanlators
+import com.bacabareng.domain.manga.interactor.UpdateManga
+import com.bacabareng.domain.manga.model.toSManga
+import dev.zacsweers.metro.Inject
 import java.lang.Long.max
 import java.util.TreeSet
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 
 @Inject
 class SyncChaptersWithSource(

@@ -4,6 +4,14 @@ import android.content.Context
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.source.service.SourceManager
+import com.bacabareng.app.network.NetworkHelper
+import com.bacabareng.app.source.online.HttpSource
+import com.bacabareng.app.util.system.openInBrowser
+import com.bacabareng.app.util.system.startActivityOrToast
+import com.bacabareng.app.util.system.toShareIntent
+import com.bacabareng.app.util.system.toWebViewHeaders
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -11,20 +19,12 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import com.bacabareng.app.network.NetworkHelper
-import com.bacabareng.app.source.online.HttpSource
-import com.bacabareng.app.util.system.openInBrowser
-import com.bacabareng.app.util.system.startActivityOrToast
-import com.bacabareng.app.util.system.toShareIntent
-import com.bacabareng.app.util.system.toWebViewHeaders
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.source.service.SourceManager
 
 @AssistedInject
 class WebViewViewModel(

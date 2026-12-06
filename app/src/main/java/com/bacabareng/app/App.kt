@@ -14,6 +14,21 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.preference.PreferenceManager
+import bacabareng.app.di.AppGraph
+import bacabareng.app.di.injekt.MetroInjektRegistrar
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.preference.Preference
+import bacabareng.core.common.preference.PreferenceStore
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.core.metro.GraphProvider
+import bacabareng.core.migration.Migration
+import bacabareng.core.migration.Migrator
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
+import bacabareng.presentation.widget.WidgetManager
+import bacabareng.telemetry.TelemetryConfig
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
@@ -21,11 +36,6 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.allowRgb565
 import coil3.request.crossfade
 import coil3.util.DebugLogger
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.createGraphFactory
-import com.bacabareng.domain.base.BasePreferences
-import com.bacabareng.domain.ui.UiPreferences
-import com.bacabareng.domain.ui.model.setAppCompatDelegateThemeMode
 import com.bacabareng.app.core.security.PrivacyPreferences
 import com.bacabareng.app.crash.CrashActivity
 import com.bacabareng.app.crash.GlobalExceptionHandler
@@ -50,6 +60,13 @@ import com.bacabareng.app.util.system.animatorDurationScale
 import com.bacabareng.app.util.system.cancelNotification
 import com.bacabareng.app.util.system.isDebugBuildType
 import com.bacabareng.app.util.system.notify
+import com.bacabareng.domain.base.BasePreferences
+import com.bacabareng.domain.ui.UiPreferences
+import com.bacabareng.domain.ui.model.setAppCompatDelegateThemeMode
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.createGraphFactory
+import java.security.Security
+import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
@@ -57,26 +74,9 @@ import kotlinx.coroutines.flow.onEach
 import logcat.AndroidLogcatLogger
 import logcat.LogPriority
 import logcat.LogcatLogger
-import bacabareng.app.di.AppGraph
-import bacabareng.app.di.injekt.MetroInjektRegistrar
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.core.metro.GraphProvider
-import bacabareng.core.migration.Migration
-import bacabareng.core.migration.Migrator
-import bacabareng.telemetry.TelemetryConfig
 import org.conscrypt.Conscrypt
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.preference.Preference
-import bacabareng.core.common.preference.PreferenceStore
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.i18n.MR
-import bacabareng.presentation.widget.WidgetManager
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.InjektScope
-import java.security.Security
-import kotlin.concurrent.thread
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factory, GraphProvider<AppGraph> {
 

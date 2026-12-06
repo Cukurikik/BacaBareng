@@ -8,15 +8,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import com.bacabareng.presentation.browse.ExtensionDetailsScreen
-import com.bacabareng.presentation.browse.PrivateExtensionUninstallDialog
-import com.bacabareng.app.util.system.isPackageInstalled
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.SourcePreferencesRoute
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.screens.EmptyScreen
 import bacabareng.presentation.core.screens.LoadingScreen
+import com.bacabareng.app.util.system.isPackageInstalled
+import com.bacabareng.presentation.browse.ExtensionDetailsScreen
+import com.bacabareng.presentation.browse.PrivateExtensionUninstallDialog
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
 fun ExtensionDetailsScreen(pkgName: String) {

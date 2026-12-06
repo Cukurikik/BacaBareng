@@ -1,11 +1,11 @@
 package com.bacabareng.app.network
 
+import bacabareng.core.common.util.system.logcat
 import com.apollographql.apollo.api.ApolloResponse
 import com.apollographql.apollo.api.Operation
 import com.apollographql.apollo.exception.ApolloHttpException
 import com.apollographql.apollo.exception.ApolloNetworkException
 import logcat.LogPriority
-import bacabareng.core.common.util.system.logcat
 
 /**
  * Returns the result of calling [transform] with [data] if the GraphQL response had data present without errors,

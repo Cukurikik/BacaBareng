@@ -18,18 +18,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.bacabareng.presentation.manga.components.MarkdownRender
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
-import com.bacabareng.app.ui.more.NewUpdateScreenModel
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.OpenInNew
 import bacabareng.icons.materialsymbols.rounded.UpdateDisabled
 import bacabareng.icons.materialsymbols.rounded.Verified
-import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.InfoScreen
+import com.bacabareng.app.ui.more.NewUpdateScreenModel
+import com.bacabareng.presentation.manga.components.MarkdownRender
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 
 @Composable
 fun NewUpdateScreen(

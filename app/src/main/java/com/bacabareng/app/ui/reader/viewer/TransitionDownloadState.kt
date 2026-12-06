@@ -3,11 +3,11 @@ package com.bacabareng.app.ui.reader.viewer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import bacabareng.domain.manga.model.Manga
+import bacabareng.source.local.isLocal
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.ui.reader.model.ChapterTransition
-import bacabareng.domain.manga.model.Manga
-import bacabareng.source.local.isLocal
 
 class TransitionDownloadState(
     val currChapterDownloaded: Boolean,

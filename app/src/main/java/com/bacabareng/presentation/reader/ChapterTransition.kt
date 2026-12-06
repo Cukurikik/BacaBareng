@@ -29,19 +29,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
-import com.bacabareng.app.ui.reader.model.ChapterTransition
-import com.bacabareng.app.ui.reader.model.ReaderChapter
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.chapter.service.calculateChapterGap
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Info
 import bacabareng.icons.materialsymbols.roundedfilled.CheckCircle
 import bacabareng.icons.materialsymbols.roundedfilled.Warning
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.chapter.service.calculateChapterGap
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.app.ui.reader.model.ChapterTransition
+import com.bacabareng.app.ui.reader.model.ReaderChapter
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 @Composable
 fun ChapterTransition(

@@ -1,13 +1,13 @@
 package com.bacabareng.domain.base
 
 import android.content.Context
+import bacabareng.core.common.preference.Preference
+import bacabareng.core.common.preference.PreferenceStore
+import bacabareng.i18n.MR
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import bacabareng.core.common.preference.Preference
-import bacabareng.core.common.preference.PreferenceStore
-import bacabareng.i18n.MR
 
 @Inject
 @SingleIn(AppScope::class)

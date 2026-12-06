@@ -1,8 +1,8 @@
 package bacabareng.source.local.metadata
 
+import bacabareng.core.archive.EpubReader
 import com.bacabareng.app.source.model.SChapter
 import com.bacabareng.app.source.model.SManga
-import bacabareng.core.archive.EpubReader
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale

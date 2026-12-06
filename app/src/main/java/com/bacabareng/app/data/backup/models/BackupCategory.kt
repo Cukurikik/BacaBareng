@@ -1,8 +1,8 @@
 package com.bacabareng.app.data.backup.models
 
+import bacabareng.domain.category.model.Category
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
-import bacabareng.domain.category.model.Category
 
 @Serializable
 class BackupCategory(

@@ -1,10 +1,10 @@
 package bacabareng.domain.track.interactor
 
+import bacabareng.domain.track.model.Track
+import bacabareng.domain.track.repository.TrackRepository
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import bacabareng.domain.track.model.Track
-import bacabareng.domain.track.repository.TrackRepository
 
 @Inject
 class GetTracksPerManga(

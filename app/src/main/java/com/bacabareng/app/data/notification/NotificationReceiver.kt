@@ -6,7 +6,18 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
-import dev.zacsweers.metro.Inject
+import bacabareng.app.di.appGraph
+import bacabareng.core.common.Constants
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.domain.chapter.interactor.GetChapter
+import bacabareng.domain.chapter.interactor.UpdateChapter
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.chapter.model.ChapterUpdate
+import bacabareng.domain.download.service.DownloadPreferences
+import bacabareng.domain.manga.interactor.GetManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.source.service.SourceManager
+import com.bacabareng.app.BuildConfig.APPLICATION_ID as ID
 import com.bacabareng.app.data.backup.restore.BackupRestoreWorker
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.data.library.LibraryUpdateWorker
@@ -18,20 +29,9 @@ import com.bacabareng.app.util.system.notificationManager
 import com.bacabareng.app.util.system.startActivityOrToast
 import com.bacabareng.app.util.system.toShareIntent
 import com.bacabareng.app.util.system.workManager
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import bacabareng.app.di.appGraph
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.core.common.Constants
-import bacabareng.domain.chapter.interactor.GetChapter
-import bacabareng.domain.chapter.interactor.UpdateChapter
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.chapter.model.ChapterUpdate
-import bacabareng.domain.download.service.DownloadPreferences
-import bacabareng.domain.manga.interactor.GetManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
-import com.bacabareng.app.BuildConfig.APPLICATION_ID as ID
 
 /**
  * Global [BroadcastReceiver] that runs on UI thread

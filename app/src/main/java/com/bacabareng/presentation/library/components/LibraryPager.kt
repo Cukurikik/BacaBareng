@@ -18,14 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
-import com.bacabareng.core.preference.PreferenceMutableState
-import com.bacabareng.app.ui.library.LibraryItem
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.library.model.LibraryDisplayMode
 import bacabareng.domain.library.model.LibraryManga
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.screens.EmptyScreen
 import bacabareng.presentation.core.util.plus
+import com.bacabareng.app.ui.library.LibraryItem
+import com.bacabareng.core.preference.PreferenceMutableState
 
 @Composable
 fun LibraryPager(

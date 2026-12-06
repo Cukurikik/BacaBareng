@@ -1,9 +1,9 @@
 package com.bacabareng.app.ui.base.delegate
 
 import android.app.Activity
-import com.bacabareng.domain.ui.model.AppTheme
-import com.bacabareng.app.R
 import bacabareng.app.di.appGraph
+import com.bacabareng.app.R
+import com.bacabareng.domain.ui.model.AppTheme
 
 interface ThemingDelegate {
     fun applyAppTheme(activity: Activity)

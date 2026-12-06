@@ -1,16 +1,16 @@
 package com.bacabareng.domain.track.service
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.domain.track.model.AutoTrackState
+import bacabareng.core.common.preference.Preference
+import bacabareng.core.common.preference.PreferenceStore
+import bacabareng.core.common.preference.getEnum
 import com.bacabareng.app.data.track.Tracker
 import com.bacabareng.app.data.track.anilist.Anilist
 import com.bacabareng.app.data.track.kitsu.Kitsu
 import com.bacabareng.app.data.track.mangabaka.MangaBaka
-import bacabareng.core.common.preference.Preference
-import bacabareng.core.common.preference.PreferenceStore
-import bacabareng.core.common.preference.getEnum
+import com.bacabareng.domain.track.model.AutoTrackState
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(AppScope::class)

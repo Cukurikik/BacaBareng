@@ -32,8 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bacabareng.presentation.more.settings.LocalPreferenceHighlighted
 import com.bacabareng.presentation.more.settings.LocalPreferenceMinHeight
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun BasePreferenceWidget(

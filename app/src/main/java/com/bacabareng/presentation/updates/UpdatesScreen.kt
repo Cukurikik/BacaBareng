@@ -19,23 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.AppBarActions
-import com.bacabareng.presentation.manga.components.ChapterDownloadAction
-import com.bacabareng.presentation.manga.components.MangaBottomActionMenu
-import com.bacabareng.app.data.download.model.Download
-import com.bacabareng.app.ui.updates.UpdatesItem
-import com.bacabareng.app.ui.updates.UpdatesViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.CalendarMonth
 import bacabareng.icons.materialsymbols.rounded.FilterList
 import bacabareng.icons.materialsymbols.rounded.FlipToBack
 import bacabareng.icons.materialsymbols.rounded.Refresh
 import bacabareng.icons.materialsymbols.rounded.SelectAll
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.FastScrollLazyColumn
 import bacabareng.presentation.core.components.material.PullRefresh
 import bacabareng.presentation.core.components.material.Scaffold
@@ -43,7 +33,17 @@ import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.EmptyScreen
 import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.theme.active
+import com.bacabareng.app.data.download.model.Download
+import com.bacabareng.app.ui.updates.UpdatesItem
+import com.bacabareng.app.ui.updates.UpdatesViewModel
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.AppBarActions
+import com.bacabareng.presentation.manga.components.ChapterDownloadAction
+import com.bacabareng.presentation.manga.components.MangaBottomActionMenu
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 @Composable
 fun UpdateScreen(

@@ -45,6 +45,19 @@ import androidx.preference.PreferenceScreen
 import androidx.preference.TwoStatePreference
 import androidx.preference.getOnBindEditTextListener
 import androidx.preference.setOnStateChangeListener
+import bacabareng.app.di.appGraph
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.i18n.MR
+import bacabareng.presentation.core.components.ScrollbarLazyColumn
+import bacabareng.presentation.core.components.material.Scaffold
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.screens.LoadingScreen
+import com.bacabareng.app.data.preference.SharedPreferencesDataStore
+import com.bacabareng.app.source.ConfigurableSource
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.displayName
+import com.bacabareng.app.source.sourcePreferences
+import com.bacabareng.app.util.view.setIncognito
 import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.more.settings.widget.CheckboxPreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.ListPreferenceDialog
@@ -53,21 +66,8 @@ import com.bacabareng.presentation.more.settings.widget.PreferenceDialogMessage
 import com.bacabareng.presentation.more.settings.widget.PreferenceGroupHeader
 import com.bacabareng.presentation.more.settings.widget.SwitchPreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
-import com.bacabareng.app.data.preference.SharedPreferencesDataStore
-import com.bacabareng.app.source.ConfigurableSource
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.displayName
-import com.bacabareng.app.source.sourcePreferences
-import com.bacabareng.app.util.view.setIncognito
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import bacabareng.app.di.appGraph
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.ScrollbarLazyColumn
-import bacabareng.presentation.core.components.material.Scaffold
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.presentation.core.screens.LoadingScreen
 
 @Composable
 fun SourcePreferencesScreen(sourceId: Long) {

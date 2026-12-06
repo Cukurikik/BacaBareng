@@ -2,18 +2,8 @@ package com.bacabareng.app.data.track.anilist
 
 import android.net.Uri
 import androidx.core.net.toUri
-import com.apollographql.apollo.ApolloClient
-import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.network.okHttpClient
-import com.bacabareng.app.data.database.models.Track
-import com.bacabareng.app.data.track.anilist.dto.ALUser
-import com.bacabareng.app.data.track.model.TrackSearch
-import com.bacabareng.app.network.dataOrElse
-import com.bacabareng.app.network.interceptor.rateLimit
-import kotlinx.coroutines.Dispatchers
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.track.model.Track as DomainTrack
 import bacabareng.graphql.anilist.AniListAddMangaMutation
 import bacabareng.graphql.anilist.AniListDeleteMangaMutation
 import bacabareng.graphql.anilist.AniListGetCurrentUserQuery
@@ -22,11 +12,21 @@ import bacabareng.graphql.anilist.AniListGetMangaDetailsQuery
 import bacabareng.graphql.anilist.AniListSearchMangaQuery
 import bacabareng.graphql.anilist.AniListUpdateMangaMutation
 import bacabareng.graphql.anilist.type.FuzzyDateInput
-import okhttp3.OkHttpClient
-import bacabareng.core.common.util.system.logcat
+import com.apollographql.apollo.ApolloClient
+import com.apollographql.apollo.api.Optional
+import com.apollographql.apollo.network.okHttpClient
+import com.bacabareng.app.data.database.models.Track
+import com.bacabareng.app.data.track.anilist.dto.ALUser
+import com.bacabareng.app.data.track.model.TrackSearch
+import com.bacabareng.app.network.dataOrElse
+import com.bacabareng.app.network.interceptor.rateLimit
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import bacabareng.domain.track.model.Track as DomainTrack
+import kotlinx.coroutines.Dispatchers
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
+import okhttp3.OkHttpClient
 
 class AnilistApi(
     val trackerId: Long,

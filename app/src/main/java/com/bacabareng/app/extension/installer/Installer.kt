@@ -3,15 +3,15 @@ package com.bacabareng.app.extension.installer
 import android.app.Service
 import android.net.Uri
 import androidx.annotation.CallSuper
-import com.bacabareng.app.extension.ExtensionManager
-import com.bacabareng.app.extension.model.InstallStep
-import logcat.LogPriority
 import bacabareng.app.di.appGraph
 import bacabareng.core.common.util.system.logcat
+import com.bacabareng.app.extension.ExtensionManager
+import com.bacabareng.app.extension.model.InstallStep
 import java.util.Collections
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import logcat.LogPriority
 
 /**
  * Base implementation class for extension installer. To be used inside a foreground [Service].

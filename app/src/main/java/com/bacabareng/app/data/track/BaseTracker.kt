@@ -2,12 +2,15 @@ package com.bacabareng.app.data.track
 
 import android.content.Context
 import androidx.annotation.CallSuper
-import com.bacabareng.domain.track.interactor.AddTracks
-import com.bacabareng.domain.track.model.toDomainTrack
-import com.bacabareng.domain.track.service.TrackPreferences
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.track.interactor.UpsertTrack
+import bacabareng.domain.track.model.Track as DomainTrack
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.network.NetworkHelper
 import com.bacabareng.app.util.system.toast
+import com.bacabareng.domain.track.interactor.AddTracks
+import com.bacabareng.domain.track.model.toDomainTrack
+import com.bacabareng.domain.track.service.TrackPreferences
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -19,9 +22,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okhttp3.OkHttpClient
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.track.interactor.UpsertTrack
-import bacabareng.domain.track.model.Track as DomainTrack
 
 abstract class BaseTracker(
     override val id: Long,

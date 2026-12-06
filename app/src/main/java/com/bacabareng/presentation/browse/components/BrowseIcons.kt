@@ -13,17 +13,17 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import bacabareng.domain.source.model.Source
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.roundedfilled.Dangerous
+import bacabareng.icons.materialsymbols.roundedfilled.Warning
+import bacabareng.source.local.isLocal
 import coil3.compose.AsyncImage
-import com.bacabareng.presentation.util.rememberResourceBitmapPainter
 import com.bacabareng.app.R
 import com.bacabareng.app.data.coil.InstalledExtensionIcon
 import com.bacabareng.app.data.coil.InstalledSourceIcon
 import com.bacabareng.app.extension.model.Extension
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.roundedfilled.Dangerous
-import bacabareng.icons.materialsymbols.roundedfilled.Warning
-import bacabareng.domain.source.model.Source
-import bacabareng.source.local.isLocal
+import com.bacabareng.presentation.util.rememberResourceBitmapPainter
 
 private val defaultModifier = Modifier
     .height(40.dp)

@@ -11,10 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bacabareng.app.util.system.LocaleHelper
 import bacabareng.domain.source.model.Source
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.app.util.system.LocaleHelper
 
 @Composable
 fun BaseSourceItem(

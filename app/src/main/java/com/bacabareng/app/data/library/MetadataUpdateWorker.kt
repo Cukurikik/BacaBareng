@@ -9,10 +9,22 @@ import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import dev.zacsweers.metro.Inject
+import bacabareng.app.di.AppGraph
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.metroGraph
+import bacabareng.domain.library.model.LibraryManga
+import bacabareng.domain.manga.interactor.GetLibraryManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.source.interactor.UpdateMangaFromRemote
+import bacabareng.domain.source.service.SourceManager
 import com.bacabareng.app.data.notification.Notifications
 import com.bacabareng.app.util.system.isRunning
 import com.bacabareng.app.util.system.setForegroundSafely
+import dev.zacsweers.metro.Inject
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -23,18 +35,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.app.di.AppGraph
-import bacabareng.core.metro.metroGraph
-import bacabareng.domain.source.interactor.UpdateMangaFromRemote
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.library.model.LibraryManga
-import bacabareng.domain.manga.interactor.GetLibraryManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
-import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
-import kotlin.concurrent.atomics.plusAssign
 
 @OptIn(ExperimentalAtomicApi::class)
 class MetadataUpdateWorker(context: Context, workerParams: WorkerParameters) :

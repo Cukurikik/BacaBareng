@@ -16,12 +16,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.bacabareng.presentation.reader.ChapterTransition
-import com.bacabareng.presentation.reader.reportPress
-import com.bacabareng.app.ui.reader.model.ChapterTransition
-import com.bacabareng.app.ui.reader.model.ReaderChapter
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.ui.reader.model.ChapterTransition
+import com.bacabareng.app.ui.reader.model.ReaderChapter
+import com.bacabareng.presentation.reader.ChapterTransition
+import com.bacabareng.presentation.reader.reportPress
 
 @Composable
 fun ReaderTransitionPage(

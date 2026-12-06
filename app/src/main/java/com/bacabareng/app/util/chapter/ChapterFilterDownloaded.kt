@@ -1,9 +1,9 @@
 package com.bacabareng.app.util.chapter
 
-import com.bacabareng.app.data.download.DownloadCache
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.manga.model.Manga
 import bacabareng.source.local.isLocal
+import com.bacabareng.app.data.download.DownloadCache
 
 /**
  * Returns a copy of the list with not downloaded chapters removed.

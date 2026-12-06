@@ -1,10 +1,10 @@
 package com.bacabareng.app.ui.reader.loader
 
+import bacabareng.core.archive.ArchiveReader
+import bacabareng.core.common.util.system.ImageUtil
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.util.lang.compareToCaseInsensitiveNaturalOrder
-import bacabareng.core.archive.ArchiveReader
-import bacabareng.core.common.util.system.ImageUtil
 
 /**
  * Loader used to load a chapter from an archive file.

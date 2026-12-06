@@ -1,5 +1,6 @@
 package com.bacabareng.app.data.track.kavita
 
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.model.TrackSearch
 import com.bacabareng.app.network.GET
@@ -7,6 +8,8 @@ import com.bacabareng.app.network.POST
 import com.bacabareng.app.network.awaitSuccess
 import com.bacabareng.app.network.jsonMime
 import com.bacabareng.app.network.parseAs
+import java.io.IOException
+import java.net.SocketTimeoutException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -14,9 +17,6 @@ import logcat.LogPriority
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
-import bacabareng.core.common.util.system.logcat
-import java.io.IOException
-import java.net.SocketTimeoutException
 
 class KavitaApi(
     private val trackerId: Long,

@@ -20,17 +20,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.more.settings.LocalPreferenceHighlighted
-import com.bacabareng.presentation.track.components.TrackLogoIcon
-import com.bacabareng.app.data.track.EnhancedTracker
-import com.bacabareng.app.data.track.Tracker
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Check
 import bacabareng.icons.materialsymbols.rounded.Refresh
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.data.track.EnhancedTracker
+import com.bacabareng.app.data.track.Tracker
+import com.bacabareng.presentation.more.settings.LocalPreferenceHighlighted
+import com.bacabareng.presentation.track.components.TrackLogoIcon
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @Composable
 fun TrackingPreferenceWidget(

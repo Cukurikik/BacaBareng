@@ -4,10 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Folder
 import bacabareng.presentation.core.components.Badge
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 @Composable
 internal fun DownloadsBadge(count: Int) {

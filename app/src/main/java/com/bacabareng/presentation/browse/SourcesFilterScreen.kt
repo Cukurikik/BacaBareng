@@ -7,17 +7,17 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.bacabareng.presentation.browse.components.BaseSourceItem
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.more.settings.widget.SwitchPreferenceWidget
-import com.bacabareng.app.ui.browse.source.SourcesFilterViewModel
-import com.bacabareng.app.util.system.LocaleHelper
 import bacabareng.domain.source.model.Source
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.FastScrollLazyColumn
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.EmptyScreen
+import com.bacabareng.app.ui.browse.source.SourcesFilterViewModel
+import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.presentation.browse.components.BaseSourceItem
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.more.settings.widget.SwitchPreferenceWidget
 
 @Composable
 fun SourcesFilterScreen(

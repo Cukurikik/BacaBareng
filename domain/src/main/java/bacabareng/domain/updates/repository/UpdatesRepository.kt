@@ -1,8 +1,8 @@
 package bacabareng.domain.updates.repository
 
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.updates.model.UpdatesWithRelations
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
 
 interface UpdatesRepository {
 

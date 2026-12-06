@@ -2,8 +2,6 @@ package com.bacabareng.app.util
 
 import android.content.Context
 import android.os.Build
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.base.BasePreferences
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.extension.ExtensionManager
 import com.bacabareng.app.extension.model.Extension
@@ -14,12 +12,14 @@ import com.bacabareng.app.util.system.createFileInCacheDir
 import com.bacabareng.app.util.system.startActivityOrToast
 import com.bacabareng.app.util.system.toShareIntent
 import com.bacabareng.app.util.system.toast
+import com.bacabareng.domain.base.BasePreferences
+import dev.zacsweers.metro.Inject
+import kotlin.time.Clock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 
 @Inject
 class CrashLogUtil(

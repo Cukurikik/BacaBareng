@@ -1,8 +1,8 @@
 package com.bacabareng.domain.manga.interactor
 
+import bacabareng.domain.manga.repository.MangaRepository
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
-import bacabareng.domain.manga.repository.MangaRepository
 
 @Inject
 class GetExcludedScanlators(

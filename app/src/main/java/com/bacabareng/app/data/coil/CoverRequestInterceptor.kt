@@ -1,10 +1,10 @@
 package com.bacabareng.app.data.coil
 
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.MangaCover
 import coil3.intercept.Interceptor
 import coil3.request.ImageResult
 import coil3.request.SuccessResult
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.manga.model.MangaCover
 
 /**
  * De-duplicates concurrent requests for the same cover at the same size. Lists like updates show an entry's cover on

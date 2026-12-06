@@ -14,14 +14,14 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.library.components.CommonMangaItemDefaults
-import com.bacabareng.presentation.library.components.MangaComfortableGridItem
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaCover
 import bacabareng.domain.manga.model.asMangaCover
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.library.components.CommonMangaItemDefaults
+import com.bacabareng.presentation.library.components.MangaComfortableGridItem
 
 @Composable
 fun GlobalSearchCardRow(

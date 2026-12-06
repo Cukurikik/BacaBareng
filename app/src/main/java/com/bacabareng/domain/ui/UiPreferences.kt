@@ -1,24 +1,24 @@
 package com.bacabareng.domain.ui
 
 import android.text.format.DateFormat
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.domain.ui.model.AppTheme
-import com.bacabareng.domain.ui.model.TabletUiMode
-import com.bacabareng.domain.ui.model.ThemeMode
-import com.bacabareng.domain.ui.model.TimeFormat
-import com.bacabareng.app.util.system.DeviceUtil
-import com.bacabareng.app.util.system.isDynamicColorAvailable
-import logcat.LogPriority
 import bacabareng.core.common.preference.Preference
 import bacabareng.core.common.preference.PreferenceStore
 import bacabareng.core.common.preference.getEnum
 import bacabareng.core.common.util.system.logcat
+import com.bacabareng.app.util.system.DeviceUtil
+import com.bacabareng.app.util.system.isDynamicColorAvailable
+import com.bacabareng.domain.ui.model.AppTheme
+import com.bacabareng.domain.ui.model.TabletUiMode
+import com.bacabareng.domain.ui.model.ThemeMode
+import com.bacabareng.domain.ui.model.TimeFormat
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
 import java.util.Locale
+import logcat.LogPriority
 
 @Inject
 @SingleIn(AppScope::class)

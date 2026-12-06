@@ -1,10 +1,13 @@
 package com.bacabareng.app.ui.reader.loader
 
-import com.bacabareng.domain.chapter.model.toSChapter
+import bacabareng.data.cache.ChapterCache
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.source.online.HttpSource
 import com.bacabareng.app.ui.reader.model.ReaderChapter
 import com.bacabareng.app.ui.reader.model.ReaderPage
+import com.bacabareng.domain.chapter.model.toSChapter
+import java.io.FileNotFoundException
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -18,9 +21,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import bacabareng.data.cache.ChapterCache
-import java.io.FileNotFoundException
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Loader used to load chapters from an online source.

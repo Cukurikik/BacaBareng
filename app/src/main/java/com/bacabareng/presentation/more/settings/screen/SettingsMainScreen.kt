@@ -23,16 +23,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.navigation3.runtime.NavKey
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.AppBarActions
-import com.bacabareng.presentation.more.settings.screen.about.getVersionName
-import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
-import kotlinx.serialization.Serializable
 import bacabareng.core.navigation.AboutRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.Navigator
 import bacabareng.core.navigation.SettingsSearchRoute
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.ChromeReaderMode
 import bacabareng.icons.materialsymbols.rounded.Code
@@ -45,10 +40,15 @@ import bacabareng.icons.materialsymbols.rounded.Search
 import bacabareng.icons.materialsymbols.rounded.Security
 import bacabareng.icons.materialsymbols.rounded.Storage
 import bacabareng.icons.materialsymbols.rounded.Sync
-import bacabareng.presentation.core.util.isTabletUi
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.isTabletUi
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.AppBarActions
+import com.bacabareng.presentation.more.settings.screen.about.getVersionName
+import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
+import dev.icerock.moko.resources.StringResource
+import kotlinx.serialization.Serializable
 
 @Serializable
 data object SettingsMainScreen : NavKey {

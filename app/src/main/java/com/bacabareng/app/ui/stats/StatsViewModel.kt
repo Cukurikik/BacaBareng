@@ -4,22 +4,6 @@ import androidx.compose.ui.util.fastDistinctBy
 import androidx.compose.ui.util.fastFilter
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import com.bacabareng.core.util.fastCountNot
-import com.bacabareng.presentation.more.stats.StatsScreenState
-import com.bacabareng.presentation.more.stats.data.StatsData
-import com.bacabareng.app.data.download.DownloadManager
-import com.bacabareng.app.data.track.TrackerManager
-import com.bacabareng.app.source.model.SManga
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import bacabareng.domain.history.interactor.GetTotalReadDuration
 import bacabareng.domain.library.model.LibraryManga
 import bacabareng.domain.library.service.LibraryPreferences
@@ -30,6 +14,22 @@ import bacabareng.domain.manga.interactor.GetLibraryManga
 import bacabareng.domain.track.interactor.GetTracksPerManga
 import bacabareng.domain.track.model.Track
 import bacabareng.source.local.isLocal
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.data.track.TrackerManager
+import com.bacabareng.app.source.model.SManga
+import com.bacabareng.core.util.fastCountNot
+import com.bacabareng.presentation.more.stats.StatsScreenState
+import com.bacabareng.presentation.more.stats.data.StatsData
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.binding
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 @Inject
 @ViewModelKey

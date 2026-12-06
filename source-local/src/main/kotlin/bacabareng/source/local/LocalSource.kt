@@ -1,10 +1,28 @@
 package bacabareng.source.local
 
 import android.content.Context
-import com.hippo.unifile.UniFile
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.core.archive.archiveReader
+import bacabareng.core.archive.epubReader
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.storage.extension
+import bacabareng.core.common.storage.nameWithoutExtension
+import bacabareng.core.common.util.system.ImageUtil
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metadata.bacabareng.MangaDetails
+import bacabareng.core.metadata.comicinfo.COMIC_INFO_FILE
+import bacabareng.core.metadata.comicinfo.ComicInfo
+import bacabareng.core.metadata.comicinfo.copyFromComicInfo
+import bacabareng.core.metadata.comicinfo.getComicInfo
+import bacabareng.domain.chapter.service.ChapterRecognition
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.source.model.Source as DomainSource
+import bacabareng.i18n.MR
+import bacabareng.source.local.filter.OrderBy
+import bacabareng.source.local.image.LocalCoverManager
+import bacabareng.source.local.io.Archive
+import bacabareng.source.local.io.Format
+import bacabareng.source.local.io.LocalSourceFileSystem
+import bacabareng.source.local.metadata.fillMetadata
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.UnmeteredSource
 import com.bacabareng.app.source.model.FilterList
@@ -14,6 +32,13 @@ import com.bacabareng.app.source.model.SChapter
 import com.bacabareng.app.source.model.SManga
 import com.bacabareng.app.source.model.SMangaUpdate
 import com.bacabareng.app.util.lang.compareToCaseInsensitiveNaturalOrder
+import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import java.io.InputStream
+import java.nio.charset.StandardCharsets
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -26,33 +51,8 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import logcat.LogPriority
-import bacabareng.core.archive.archiveReader
-import bacabareng.core.archive.epubReader
 import nl.adaptivity.xmlutil.core.AndroidXmlReader
 import nl.adaptivity.xmlutil.serialization.XML
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.storage.extension
-import bacabareng.core.common.storage.nameWithoutExtension
-import bacabareng.core.common.util.system.ImageUtil
-import bacabareng.core.common.util.system.logcat
-import bacabareng.core.metadata.comicinfo.COMIC_INFO_FILE
-import bacabareng.core.metadata.comicinfo.ComicInfo
-import bacabareng.core.metadata.comicinfo.copyFromComicInfo
-import bacabareng.core.metadata.comicinfo.getComicInfo
-import bacabareng.core.metadata.bacabareng.MangaDetails
-import bacabareng.domain.chapter.service.ChapterRecognition
-import bacabareng.domain.manga.model.Manga
-import bacabareng.i18n.MR
-import bacabareng.source.local.filter.OrderBy
-import bacabareng.source.local.image.LocalCoverManager
-import bacabareng.source.local.io.Archive
-import bacabareng.source.local.io.Format
-import bacabareng.source.local.io.LocalSourceFileSystem
-import bacabareng.source.local.metadata.fillMetadata
-import java.io.InputStream
-import java.nio.charset.StandardCharsets
-import kotlin.time.Duration.Companion.days
-import bacabareng.domain.source.model.Source as DomainSource
 
 @Inject
 @SingleIn(AppScope::class)

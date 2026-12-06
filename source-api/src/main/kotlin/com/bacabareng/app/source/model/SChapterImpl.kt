@@ -2,8 +2,8 @@
 
 package com.bacabareng.app.source.model
 
-import kotlinx.serialization.json.JsonObject
 import bacabareng.core.common.extensions.EMPTY
+import kotlinx.serialization.json.JsonObject
 
 class SChapterImpl : SChapter {
 

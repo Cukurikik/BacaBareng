@@ -1,5 +1,7 @@
 package com.bacabareng.app.data.download
 
+import bacabareng.core.common.preference.InMemoryPreferenceStore
+import bacabareng.domain.library.service.LibraryPreferences
 import com.bacabareng.app.util.lang.Hash.md5
 import com.bacabareng.app.util.storage.DiskUtil
 import io.kotest.matchers.collections.shouldContain
@@ -8,8 +10,6 @@ import io.mockk.mockk
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
-import bacabareng.core.common.preference.InMemoryPreferenceStore
-import bacabareng.domain.library.service.LibraryPreferences
 
 class DownloadProviderTest {
 

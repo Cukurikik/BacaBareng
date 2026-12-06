@@ -1,9 +1,9 @@
 package com.bacabareng.app.data.backup.models
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.protobuf.ProtoNumber
 import bacabareng.core.common.extensions.toInstantOrNull
 import bacabareng.domain.history.model.History
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.protobuf.ProtoNumber
 
 @Serializable
 data class BackupHistory(

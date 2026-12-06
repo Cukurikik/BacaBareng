@@ -3,6 +3,7 @@ package com.bacabareng.app.data.coil
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import androidx.core.graphics.createBitmap
+import bacabareng.core.common.util.system.ImageUtil
 import ca.mpreg.imagedecoder.ImageDecoder
 import coil3.Canvas
 import coil3.Image
@@ -14,12 +15,11 @@ import coil3.decode.Decoder
 import coil3.decode.ImageSource
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
+import kotlin.math.min
+import kotlin.math.sqrt
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okio.BufferedSource
-import bacabareng.core.common.util.system.ImageUtil
-import kotlin.math.min
-import kotlin.math.sqrt
 
 /**
  * A [Decoder] that uses [ImageDecoder] to decode image formats not supported

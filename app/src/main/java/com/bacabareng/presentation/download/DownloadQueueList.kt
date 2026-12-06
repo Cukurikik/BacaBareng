@@ -43,24 +43,24 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.DropdownMenu
-import com.bacabareng.app.data.download.model.Download
-import com.bacabareng.app.source.model.Page
-import com.bacabareng.app.ui.download.DownloadQueueSection
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.DragHandle
 import bacabareng.icons.materialsymbols.rounded.MoreVert
+import bacabareng.presentation.core.components.ListGroupHeader
+import bacabareng.presentation.core.components.material.padding
+import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.data.download.model.Download
+import com.bacabareng.app.source.model.Page
+import com.bacabareng.app.ui.download.DownloadQueueSection
+import com.bacabareng.presentation.components.DropdownMenu
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.ListGroupHeader
-import bacabareng.presentation.core.components.material.padding
-import bacabareng.presentation.core.i18n.stringResource
 
 @Composable
 fun DownloadQueueList(

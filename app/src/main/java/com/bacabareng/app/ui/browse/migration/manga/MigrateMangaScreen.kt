@@ -17,18 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.manga.components.BaseMangaListItem
-import com.bacabareng.app.util.system.toast
-import kotlinx.coroutines.flow.collectLatest
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.MangaRoute
 import bacabareng.core.navigation.MigrationConfigRoute
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.automirroredrounded.ArrowForward
 import bacabareng.domain.manga.model.Manga
 import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.automirroredrounded.ArrowForward
 import bacabareng.presentation.core.components.FastScrollLazyColumn
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
@@ -36,6 +31,11 @@ import bacabareng.presentation.core.screens.EmptyScreen
 import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.util.selectedBackground
 import bacabareng.presentation.core.util.shouldExpandFAB
+import com.bacabareng.app.util.system.toast
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.manga.components.BaseMangaListItem
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun MigrateMangaScreen(sourceId: Long) {

@@ -1,14 +1,14 @@
 package bacabareng.data.extension.model
 
 import android.annotation.SuppressLint
+import bacabareng.data.extension.model.NetworkExtensionStore.ContentWarning
+import bacabareng.data.extension.model.NetworkExtensionStore.ExtensionList
+import bacabareng.domain.extension.model.ContentWarning as DomainContentWarning
+import bacabareng.domain.extension.model.ExtensionStore
+import com.bacabareng.app.extension.model.Extension as BacabarengExtension
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonNames
 import kotlinx.serialization.protobuf.ProtoNumber
-import bacabareng.data.extension.model.NetworkExtensionStore.ContentWarning
-import bacabareng.data.extension.model.NetworkExtensionStore.ExtensionList
-import bacabareng.domain.extension.model.ExtensionStore
-import com.bacabareng.app.extension.model.Extension as BacabarengExtension
-import bacabareng.domain.extension.model.ContentWarning as DomainContentWarning
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

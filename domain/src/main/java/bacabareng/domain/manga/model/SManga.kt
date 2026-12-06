@@ -1,7 +1,7 @@
 package bacabareng.domain.manga.model
 
-import com.bacabareng.app.source.model.SManga
 import bacabareng.domain.manga.model.Manga
+import com.bacabareng.app.source.model.SManga
 
 fun SManga.toDomainManga(sourceId: Long): Manga {
     return Manga.create().copy(

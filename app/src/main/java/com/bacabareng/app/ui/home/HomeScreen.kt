@@ -34,7 +34,17 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
-import com.bacabareng.presentation.util.rememberAnimatedVectorPainter
+import bacabareng.app.di.appGraph
+import bacabareng.core.navigation.DownloadQueueRoute
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.core.navigation.MangaRoute
+import bacabareng.core.navigation.Navigator
+import bacabareng.core.navigation.NavigatorDisplay
+import bacabareng.core.navigation.rememberNavigator
+import bacabareng.i18n.MR
+import bacabareng.presentation.core.i18n.pluralStringResource
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.isTabletUi
 import com.bacabareng.app.R
 import com.bacabareng.app.ui.browse.BrowseShowExtensionsEvent
 import com.bacabareng.app.ui.browse.BrowseTab
@@ -43,22 +53,12 @@ import com.bacabareng.app.ui.library.LibrarySearchEvent
 import com.bacabareng.app.ui.library.LibraryTab
 import com.bacabareng.app.ui.more.MoreTab
 import com.bacabareng.app.ui.updates.UpdatesTab
+import com.bacabareng.presentation.util.rememberAnimatedVectorPainter
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.Serializable
-import bacabareng.app.di.appGraph
-import bacabareng.core.navigation.DownloadQueueRoute
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.core.navigation.MangaRoute
-import bacabareng.core.navigation.Navigator
-import bacabareng.core.navigation.NavigatorDisplay
-import bacabareng.core.navigation.rememberNavigator
-import bacabareng.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.i18n.pluralStringResource
-import bacabareng.presentation.core.i18n.stringResource
 
 @Serializable
 sealed interface TopLevelRoute : NavKey {

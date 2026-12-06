@@ -10,8 +10,6 @@ import androidx.core.graphics.alpha
 import androidx.core.graphics.blue
 import androidx.core.graphics.green
 import androidx.core.graphics.red
-import com.bacabareng.app.ui.reader.setting.ReaderPreferences.Companion.ColorFilterMode
-import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
 import bacabareng.core.common.preference.getAndSet
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.CheckboxItem
@@ -19,6 +17,8 @@ import bacabareng.presentation.core.components.SettingsChipRow
 import bacabareng.presentation.core.components.SliderItem
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.ui.reader.setting.ReaderPreferences.Companion.ColorFilterMode
+import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
 
 @Composable
 internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {

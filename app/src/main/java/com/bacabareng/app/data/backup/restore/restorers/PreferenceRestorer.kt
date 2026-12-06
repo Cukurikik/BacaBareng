@@ -2,7 +2,13 @@ package com.bacabareng.app.data.backup.restore.restorers
 
 import android.content.Context
 import android.util.Log
-import dev.zacsweers.metro.Inject
+import bacabareng.core.common.preference.AndroidPreferenceStore
+import bacabareng.core.common.preference.PreferenceStore
+import bacabareng.core.common.preference.plusAssign
+import bacabareng.domain.category.interactor.GetCategories
+import bacabareng.domain.category.model.Category
+import bacabareng.domain.download.service.DownloadPreferences
+import bacabareng.domain.library.service.LibraryPreferences
 import com.bacabareng.app.data.backup.create.BackupCreateWorker
 import com.bacabareng.app.data.backup.models.BackupCategory
 import com.bacabareng.app.data.backup.models.BackupPreference
@@ -15,13 +21,7 @@ import com.bacabareng.app.data.backup.models.StringPreferenceValue
 import com.bacabareng.app.data.backup.models.StringSetPreferenceValue
 import com.bacabareng.app.data.library.LibraryUpdateWorker
 import com.bacabareng.app.source.sourcePreferences
-import bacabareng.core.common.preference.AndroidPreferenceStore
-import bacabareng.core.common.preference.PreferenceStore
-import bacabareng.core.common.preference.plusAssign
-import bacabareng.domain.category.interactor.GetCategories
-import bacabareng.domain.category.model.Category
-import bacabareng.domain.download.service.DownloadPreferences
-import bacabareng.domain.library.service.LibraryPreferences
+import dev.zacsweers.metro.Inject
 
 @Inject
 class PreferenceRestorer(

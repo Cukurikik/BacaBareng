@@ -1,10 +1,10 @@
 package com.bacabareng.app.data.track.bangumi.dto
 
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
 
 @Serializable
 // Incomplete DTO with only our needed attributes

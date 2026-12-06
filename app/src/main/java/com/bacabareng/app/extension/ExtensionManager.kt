@@ -1,11 +1,13 @@
 package com.bacabareng.app.extension
 
 import android.content.Context
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.domain.extension.interactor.TrustExtension
-import com.bacabareng.domain.source.service.SourcePreferences
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.domain.extension.interactor.UpdateExtensionStores
+import bacabareng.domain.extension.model.ExtensionStore
+import bacabareng.domain.extension.repository.ExtensionStoreRepository
+import bacabareng.domain.source.model.StubSource
+import bacabareng.i18n.MR
 import com.bacabareng.app.extension.api.ExtensionUpdateNotifier
 import com.bacabareng.app.extension.model.Extension
 import com.bacabareng.app.extension.model.InstallStep
@@ -13,6 +15,12 @@ import com.bacabareng.app.extension.util.ExtensionInstallReceiver
 import com.bacabareng.app.extension.util.ExtensionInstaller
 import com.bacabareng.app.extension.util.ExtensionLoader
 import com.bacabareng.app.util.system.toast
+import com.bacabareng.domain.extension.interactor.TrustExtension
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,14 +42,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.domain.extension.interactor.UpdateExtensionStores
-import bacabareng.domain.extension.model.ExtensionStore
-import bacabareng.domain.extension.repository.ExtensionStoreRepository
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.source.model.StubSource
-import bacabareng.i18n.MR
-import java.util.Locale
 
 /**
  * The manager of extensions installed as another apk which extend the available sources. It handles

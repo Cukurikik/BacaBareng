@@ -11,11 +11,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 @Composable
 fun MissingChapterCountListItem(

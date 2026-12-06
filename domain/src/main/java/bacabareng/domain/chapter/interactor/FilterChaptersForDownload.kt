@@ -1,11 +1,11 @@
 package bacabareng.domain.chapter.interactor
 
-import dev.zacsweers.metro.Inject
 import bacabareng.domain.category.interactor.GetCategories
 import bacabareng.domain.chapter.interactor.GetChaptersByMangaId
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.download.service.DownloadPreferences
 import bacabareng.domain.manga.model.Manga
+import dev.zacsweers.metro.Inject
 
 /**
  * Interactor responsible for determining which chapters of a manga should be downloaded.

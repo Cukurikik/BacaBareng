@@ -1,11 +1,11 @@
 package bacabareng.domain.chapter.service
 
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.chapter.service.ChapterRecognition.ChapterNumbering
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.chapter.service.ChapterRecognition.ChapterNumbering
 
 @Execution(ExecutionMode.CONCURRENT)
 class ChapterRecognitionTest {

@@ -1,9 +1,9 @@
 package com.bacabareng.domain.chapter.interactor
 
+import bacabareng.domain.chapter.repository.ChapterRepository
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import bacabareng.domain.chapter.repository.ChapterRepository
 
 @Inject
 class GetAvailableScanlators(

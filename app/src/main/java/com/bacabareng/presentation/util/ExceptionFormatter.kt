@@ -1,12 +1,12 @@
 package com.bacabareng.presentation.util
 
 import android.content.Context
-import com.bacabareng.app.network.HttpException
-import com.bacabareng.app.util.system.isOnline
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.data.source.NoResultsException
 import bacabareng.domain.source.model.SourceNotInstalledException
 import bacabareng.i18n.MR
+import com.bacabareng.app.network.HttpException
+import com.bacabareng.app.util.system.isOnline
 import java.net.UnknownHostException
 
 context(context: Context)

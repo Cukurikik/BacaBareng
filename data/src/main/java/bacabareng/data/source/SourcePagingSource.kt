@@ -1,16 +1,16 @@
 package bacabareng.data.source
 
 import androidx.paging.PagingState
+import bacabareng.domain.manga.interactor.NetworkToLocalManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.toDomainManga
+import bacabareng.domain.source.repository.SourcePagingSource
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.model.FilterList
 import com.bacabareng.app.source.model.MangasPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import bacabareng.domain.manga.model.toDomainManga
-import bacabareng.domain.manga.interactor.NetworkToLocalManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.repository.SourcePagingSource
 
 class SourceSearchPagingSource(
     source: suspend () -> Source,

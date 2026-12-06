@@ -1,16 +1,8 @@
 package com.bacabareng.app.ui.reader.setting
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.app.ui.reader.ReaderActivity
-import com.bacabareng.app.ui.reader.viewer.Viewer
-import com.bacabareng.app.ui.reader.viewer.pager.L2RPagerViewer
-import com.bacabareng.app.ui.reader.viewer.pager.R2LPagerViewer
-import com.bacabareng.app.ui.reader.viewer.pager.VerticalPagerViewer
-import com.bacabareng.app.ui.reader.viewer.webgpu.WebGpuViewer
-import com.bacabareng.app.ui.reader.viewer.webgpu.WebGpuViewerContinuous
-import com.bacabareng.app.ui.reader.viewer.webtoon.WebtoonViewer
 import bacabareng.app.di.appGraph
+import bacabareng.i18n.MR
 import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
 import bacabareng.icons.custommaterialsymbols.rounded.ReaderLeftToRight
 import bacabareng.icons.custommaterialsymbols.rounded.ReaderLongStrip
@@ -19,7 +11,15 @@ import bacabareng.icons.custommaterialsymbols.rounded.ReaderRightToLeft
 import bacabareng.icons.custommaterialsymbols.rounded.ReaderVertical
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.MobileGear
-import bacabareng.i18n.MR
+import com.bacabareng.app.ui.reader.ReaderActivity
+import com.bacabareng.app.ui.reader.viewer.Viewer
+import com.bacabareng.app.ui.reader.viewer.pager.L2RPagerViewer
+import com.bacabareng.app.ui.reader.viewer.pager.R2LPagerViewer
+import com.bacabareng.app.ui.reader.viewer.pager.VerticalPagerViewer
+import com.bacabareng.app.ui.reader.viewer.webgpu.WebGpuViewer
+import com.bacabareng.app.ui.reader.viewer.webgpu.WebGpuViewerContinuous
+import com.bacabareng.app.ui.reader.viewer.webtoon.WebtoonViewer
+import dev.icerock.moko.resources.StringResource
 
 enum class ReadingMode(
     val stringRes: StringResource,

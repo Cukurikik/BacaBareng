@@ -1,8 +1,8 @@
 package bacabareng.domain.manga.model
 
 import com.bacabareng.app.source.model.UpdateStrategy
-import kotlinx.serialization.json.JsonObject
 import kotlin.time.Instant
+import kotlinx.serialization.json.JsonObject
 
 data class MangaRemoteUpdate(
     val id: Long,

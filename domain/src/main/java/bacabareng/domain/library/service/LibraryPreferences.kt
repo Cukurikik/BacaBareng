@@ -1,8 +1,5 @@
 package bacabareng.domain.library.service
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import bacabareng.core.common.preference.Preference
 import bacabareng.core.common.preference.PreferenceStore
 import bacabareng.core.common.preference.TriState
@@ -10,6 +7,9 @@ import bacabareng.core.common.preference.getEnum
 import bacabareng.domain.library.model.LibraryDisplayMode
 import bacabareng.domain.library.model.LibrarySort
 import bacabareng.domain.manga.model.Manga
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(AppScope::class)

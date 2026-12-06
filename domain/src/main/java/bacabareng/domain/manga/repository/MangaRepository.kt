@@ -1,11 +1,11 @@
 package bacabareng.domain.manga.repository
 
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.library.model.LibraryManga
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaRemoteUpdate
 import bacabareng.domain.manga.model.MangaUpdate
 import bacabareng.domain.manga.model.MangaWithChapterCount
+import kotlinx.coroutines.flow.Flow
 
 interface MangaRepository {
 

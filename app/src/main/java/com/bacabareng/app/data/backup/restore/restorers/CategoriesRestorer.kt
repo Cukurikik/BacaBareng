@@ -1,11 +1,11 @@
 package com.bacabareng.app.data.backup.restore.restorers
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.app.data.backup.models.BackupCategory
 import bacabareng.domain.category.interactor.GetCategories
 import bacabareng.domain.category.model.NewCategory
 import bacabareng.domain.category.repository.CategoryRepository
 import bacabareng.domain.library.service.LibraryPreferences
+import com.bacabareng.app.data.backup.models.BackupCategory
+import dev.zacsweers.metro.Inject
 
 @Inject
 class CategoriesRestorer(

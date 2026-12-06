@@ -45,18 +45,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
-import com.bacabareng.presentation.components.UpIcon
-import com.bacabareng.presentation.more.settings.Preference
-import kotlinx.coroutines.flow.collectLatest
 import bacabareng.core.navigation.LocalBackButtonVisibility
 import bacabareng.core.navigation.LocalNavigator
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Close
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.EmptyScreen
 import bacabareng.presentation.core.util.runOnEnterKeyPressed
+import com.bacabareng.presentation.components.UpIcon
+import com.bacabareng.presentation.more.settings.Preference
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun SettingsSearchScreen() {

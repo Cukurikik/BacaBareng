@@ -5,9 +5,16 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.produceState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bacabareng.domain.source.service.SourcePreferences
+import bacabareng.core.common.preference.toggle
+import bacabareng.domain.manga.interactor.GetManga
+import bacabareng.domain.manga.interactor.NetworkToLocalManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.toDomainManga
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.source.local.isLocal
 import com.bacabareng.app.extension.ExtensionManager
 import com.bacabareng.app.source.Source
+import com.bacabareng.domain.source.service.SourcePreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -20,13 +27,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import bacabareng.domain.manga.model.toDomainManga
-import bacabareng.core.common.preference.toggle
-import bacabareng.domain.manga.interactor.GetManga
-import bacabareng.domain.manga.interactor.NetworkToLocalManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.source.local.isLocal
 
 abstract class SearchViewModel(
     initialState: State = State(),

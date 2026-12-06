@@ -3,15 +3,15 @@ package com.bacabareng.app.extension.util
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import dev.zacsweers.metro.Inject
+import bacabareng.app.di.appGraph
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.extension.ExtensionManager
 import com.bacabareng.app.extension.model.InstallStep
 import com.bacabareng.app.util.system.hasMiuiPackageInstaller
 import com.bacabareng.app.util.system.toast
-import logcat.LogPriority
-import bacabareng.app.di.appGraph
-import bacabareng.core.common.util.system.logcat
+import dev.zacsweers.metro.Inject
 import kotlin.time.Duration.Companion.seconds
+import logcat.LogPriority
 
 /**
  * Activity used to install extensions, because we can only receive the result of the installation

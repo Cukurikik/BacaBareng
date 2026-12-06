@@ -1,25 +1,25 @@
 package com.bacabareng.app.ui.reader.loader
 
 import android.content.Context
-import com.bacabareng.domain.chapter.model.toSChapter
-import com.bacabareng.app.data.download.DownloadManager
-import com.bacabareng.app.data.download.DownloadProvider
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.online.HttpSource
-import com.bacabareng.app.ui.reader.model.ReaderChapter
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import bacabareng.core.archive.archiveReader
 import bacabareng.core.archive.epubReader
-import bacabareng.data.cache.ChapterCache
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.core.common.util.system.logcat
+import bacabareng.data.cache.ChapterCache
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.source.model.StubSource
 import bacabareng.i18n.MR
 import bacabareng.source.local.LocalSource
 import bacabareng.source.local.io.Format
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.data.download.DownloadProvider
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.online.HttpSource
+import com.bacabareng.app.ui.reader.model.ReaderChapter
+import com.bacabareng.domain.chapter.model.toSChapter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Loader used to retrieve the [PageLoader] for a given chapter.

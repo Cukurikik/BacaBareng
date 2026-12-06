@@ -2,11 +2,21 @@ package bacabareng.data.extension.repository
 
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.data.Database
+import bacabareng.data.extension.service.ExtensionStoreService
+import bacabareng.data.subscribeToList
+import bacabareng.data.subscribeToOne
+import bacabareng.domain.extension.model.ExtensionStore
+import bacabareng.domain.extension.repository.ExtensionStoreRepository
+import com.bacabareng.app.extension.model.Extension
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import com.bacabareng.app.extension.model.Extension
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -18,16 +28,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.supervisorScope
 import logcat.LogPriority
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.data.extension.service.ExtensionStoreService
-import bacabareng.domain.extension.model.ExtensionStore
-import bacabareng.domain.extension.repository.ExtensionStoreRepository
-import bacabareng.core.common.util.system.logcat
-import bacabareng.data.Database
-import bacabareng.data.subscribeToList
-import bacabareng.data.subscribeToOne
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 @Inject
 @SingleIn(AppScope::class)

@@ -6,8 +6,8 @@ import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.source.model.SChapter
 import com.bacabareng.app.source.model.SManga
 import com.bacabareng.app.source.model.SMangaUpdate
-import org.jsoup.nodes.Document
 import java.net.URLEncoder
+import org.jsoup.nodes.Document
 
 /**
  * Komiku — BUKAN tema WordPress klasik: frontend Next.js di atas konten

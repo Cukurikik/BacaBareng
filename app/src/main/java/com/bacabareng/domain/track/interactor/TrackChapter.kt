@@ -1,19 +1,19 @@
 package com.bacabareng.domain.track.interactor
 
 import android.content.Context
-import dev.zacsweers.metro.Inject
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.track.interactor.GetTracks
+import bacabareng.domain.track.interactor.UpsertTrack
+import com.bacabareng.app.data.track.TrackerManager
 import com.bacabareng.domain.track.model.toDbTrack
 import com.bacabareng.domain.track.model.toDomainTrack
 import com.bacabareng.domain.track.service.DelayedTrackingUpdateWorker
 import com.bacabareng.domain.track.store.DelayedTrackingStore
-import com.bacabareng.app.data.track.TrackerManager
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import logcat.LogPriority
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.track.interactor.GetTracks
-import bacabareng.domain.track.interactor.UpsertTrack
 
 @Inject
 class TrackChapter(

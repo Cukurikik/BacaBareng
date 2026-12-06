@@ -18,13 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.bacabareng.presentation.category.visualName
-import com.bacabareng.presentation.components.TabbedDialog
-import com.bacabareng.presentation.components.TabbedDialogPaddings
+import bacabareng.core.common.preference.TriState
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.MangaRoute
-import bacabareng.core.common.preference.TriState
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.SettingsItemsPaddings
 import bacabareng.presentation.core.components.TriStateItem
@@ -32,6 +28,10 @@ import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.presentation.category.visualName
+import com.bacabareng.presentation.components.TabbedDialog
+import com.bacabareng.presentation.components.TabbedDialogPaddings
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 fun UpcomingScreen() {

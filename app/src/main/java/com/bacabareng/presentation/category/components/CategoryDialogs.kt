@@ -25,13 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import com.bacabareng.core.preference.asToggleableState
-import com.bacabareng.presentation.category.visualName
 import bacabareng.core.common.preference.CheckboxState
 import bacabareng.domain.category.model.Category
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.core.preference.asToggleableState
+import com.bacabareng.presentation.category.visualName
 
 @Composable
 fun CategoryCreateDialog(

@@ -7,17 +7,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.ResultEffect
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.bacabareng.presentation.components.TabbedScreen
+import bacabareng.core.navigation.GlobalSearchRoute
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.i18n.MR
 import com.bacabareng.app.ui.browse.extension.ExtensionsViewModel
 import com.bacabareng.app.ui.browse.extension.extensionsTab
 import com.bacabareng.app.ui.browse.migration.sources.migrateSourceTab
 import com.bacabareng.app.ui.browse.source.sourcesTab
 import com.bacabareng.app.ui.home.TopLevelRoute
 import com.bacabareng.app.ui.main.MainActivity
-import bacabareng.core.navigation.GlobalSearchRoute
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.i18n.MR
+import com.bacabareng.presentation.components.TabbedScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 fun BrowseTab() {

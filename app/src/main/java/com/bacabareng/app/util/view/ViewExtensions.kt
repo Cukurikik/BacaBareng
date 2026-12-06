@@ -21,14 +21,14 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.inputmethod.EditorInfoCompat
-import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import bacabareng.app.di.appGraph
+import com.bacabareng.app.util.system.openInBrowser
 import com.bacabareng.domain.base.BasePreferences
 import com.bacabareng.presentation.theme.BacaBarengTheme
-import com.bacabareng.app.util.system.openInBrowser
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import bacabareng.app.di.appGraph
 
 inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,

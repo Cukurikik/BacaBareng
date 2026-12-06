@@ -12,25 +12,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.profileinstaller.ProfileVerifier
-import com.bacabareng.presentation.more.settings.Preference
-import com.bacabareng.presentation.more.settings.PreferenceScaffold
-import com.bacabareng.presentation.more.settings.screen.about.getFormattedBuildTime
-import com.bacabareng.presentation.more.settings.screen.about.getVersionName
-import com.bacabareng.presentation.util.rememberIs24HourSystem
-import com.bacabareng.app.util.system.DeviceUtil
-import com.bacabareng.app.util.system.WebViewUtil
-import com.bacabareng.app.util.system.copyToClipboard
-import kotlinx.coroutines.guava.await
-import kotlinx.coroutines.launch
 import bacabareng.app.di.appGraph
 import bacabareng.core.common.FeatureFlags
 import bacabareng.core.navigation.BackupSchemaRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.WorkerInfoRoute
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Autorenew
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.util.system.DeviceUtil
+import com.bacabareng.app.util.system.WebViewUtil
+import com.bacabareng.app.util.system.copyToClipboard
+import com.bacabareng.presentation.more.settings.Preference
+import com.bacabareng.presentation.more.settings.PreferenceScaffold
+import com.bacabareng.presentation.more.settings.screen.about.getFormattedBuildTime
+import com.bacabareng.presentation.more.settings.screen.about.getVersionName
+import com.bacabareng.presentation.util.rememberIs24HourSystem
+import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.launch
 
 @Composable
 fun DebugInfoScreen() {

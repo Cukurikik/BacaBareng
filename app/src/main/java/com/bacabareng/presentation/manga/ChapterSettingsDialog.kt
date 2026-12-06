@@ -24,20 +24,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.bacabareng.domain.manga.model.downloadedFilter
-import com.bacabareng.presentation.components.TabbedDialog
-import com.bacabareng.presentation.components.TabbedDialogPaddings
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.rounded.Group
 import bacabareng.core.common.preference.TriState
 import bacabareng.domain.manga.model.Manga
 import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.Group
 import bacabareng.presentation.core.components.LabeledCheckbox
 import bacabareng.presentation.core.components.RadioItem
 import bacabareng.presentation.core.components.SortItem
 import bacabareng.presentation.core.components.TriStateItem
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.theme.active
+import com.bacabareng.domain.manga.model.downloadedFilter
+import com.bacabareng.presentation.components.TabbedDialog
+import com.bacabareng.presentation.components.TabbedDialogPaddings
 
 @Composable
 fun ChapterSettingsDialog(

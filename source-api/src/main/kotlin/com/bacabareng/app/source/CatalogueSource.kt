@@ -1,5 +1,6 @@
 package com.bacabareng.app.source
 
+import bacabareng.core.common.util.lang.awaitSingle
 import com.bacabareng.app.source.model.FilterList
 import com.bacabareng.app.source.model.MangasPage
 import com.bacabareng.app.source.model.Page
@@ -9,7 +10,6 @@ import com.bacabareng.app.source.model.SMangaUpdate
 import kotlinx.coroutines.async
 import kotlinx.coroutines.supervisorScope
 import rx.Observable
-import bacabareng.core.common.util.lang.awaitSingle
 
 interface CatalogueSource : Source {
 

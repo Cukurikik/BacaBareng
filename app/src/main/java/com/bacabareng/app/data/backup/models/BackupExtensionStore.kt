@@ -1,8 +1,8 @@
 package com.bacabareng.app.data.backup.models
 
+import bacabareng.domain.extension.model.ExtensionStore
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
-import bacabareng.domain.extension.model.ExtensionStore
 
 @Serializable
 class BackupExtensionStore(

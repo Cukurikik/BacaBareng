@@ -2,6 +2,7 @@ package com.bacabareng.app.data.track.hikka
 
 import android.net.Uri
 import androidx.core.net.toUri
+import bacabareng.domain.track.model.Track as DomainTrack
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.hikka.dto.HKManga
 import com.bacabareng.app.data.track.hikka.dto.HKMangaPagination
@@ -29,7 +30,6 @@ import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import bacabareng.domain.track.model.Track as DomainTrack
 
 class HikkaApi(
     private val trackerId: Long,

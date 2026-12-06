@@ -12,12 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.util.fastMap
 import androidx.core.content.ContextCompat
-import com.bacabareng.presentation.category.visualName
-import com.bacabareng.presentation.more.settings.Preference
-import com.bacabareng.presentation.more.settings.widget.TriStateListDialog
-import com.bacabareng.app.data.library.LibraryUpdateWorker
-import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
 import bacabareng.app.di.appGraph
 import bacabareng.core.navigation.CategoryRoute
 import bacabareng.core.navigation.LocalNavigator
@@ -36,6 +30,12 @@ import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.data.library.LibraryUpdateWorker
+import com.bacabareng.presentation.category.visualName
+import com.bacabareng.presentation.more.settings.Preference
+import com.bacabareng.presentation.more.settings.widget.TriStateListDialog
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
 @Serializable
 data object SettingsLibraryScreen : SearchableSettings {

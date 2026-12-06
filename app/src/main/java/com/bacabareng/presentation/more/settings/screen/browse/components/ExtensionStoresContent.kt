@@ -22,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import bacabareng.domain.extension.model.ExtensionStore
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.Label
 import bacabareng.icons.materialsymbols.rounded.ContentCopy
@@ -31,9 +31,9 @@ import bacabareng.icons.materialsymbols.rounded.Delete
 import bacabareng.icons.materialsymbols.rounded.Public
 import bacabareng.icons.simpleicons.Discord
 import bacabareng.icons.simpleicons.SimpleIcons
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import coil3.compose.AsyncImage
 
 @Composable
 fun ExtensionStoresContent(

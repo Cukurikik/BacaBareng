@@ -1,12 +1,12 @@
 package com.bacabareng.app.data.updater
 
-import dev.zacsweers.metro.Inject
+import bacabareng.domain.release.interactor.GetApplicationRelease
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.util.system.isFossBuildType
 import com.bacabareng.app.util.system.isNightlyBuildType
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import bacabareng.domain.release.interactor.GetApplicationRelease
 
 @Inject
 class AppUpdateChecker(

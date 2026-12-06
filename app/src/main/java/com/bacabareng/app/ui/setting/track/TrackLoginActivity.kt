@@ -3,13 +3,13 @@ package com.bacabareng.app.ui.setting.track
 import android.net.Uri
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.data.track.comick.ComickMissingScopesException
 import com.bacabareng.app.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.core.common.util.system.logcat
 
 class TrackLoginActivity : BaseOAuthLoginActivity() {
 

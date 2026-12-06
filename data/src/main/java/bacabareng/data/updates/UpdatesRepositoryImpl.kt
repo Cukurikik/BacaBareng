@@ -2,18 +2,18 @@ package bacabareng.data.updates
 
 import app.cash.sqldelight.Query
 import app.cash.sqldelight.async.coroutines.awaitAsList
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.flow.Flow
 import bacabareng.core.common.util.lang.toLong
 import bacabareng.data.Database
 import bacabareng.data.subscribeToList
 import bacabareng.domain.manga.model.MangaCover
 import bacabareng.domain.updates.model.UpdatesWithRelations
 import bacabareng.domain.updates.repository.UpdatesRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
 
 @Inject
 @SingleIn(AppScope::class)

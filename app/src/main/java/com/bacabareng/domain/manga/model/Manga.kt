@@ -1,5 +1,10 @@
 package com.bacabareng.domain.manga.model
 
+import bacabareng.core.common.preference.TriState
+import bacabareng.core.metadata.comicinfo.ComicInfo
+import bacabareng.core.metadata.comicinfo.ComicInfoPublishingStatus
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.manga.model.Manga
 import com.bacabareng.app.data.cache.CoverCache
 import com.bacabareng.app.source.model.SManga
 import com.bacabareng.app.ui.reader.setting.ReaderOrientation
@@ -7,11 +12,6 @@ import com.bacabareng.app.ui.reader.setting.ReadingMode
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
-import bacabareng.core.common.preference.TriState
-import bacabareng.core.metadata.comicinfo.ComicInfo
-import bacabareng.core.metadata.comicinfo.ComicInfoPublishingStatus
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.manga.model.Manga
 
 // TODO: move these into the domain model
 val Manga.readingMode: Long

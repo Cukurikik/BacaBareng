@@ -3,12 +3,6 @@ package bacabareng.data.chapter
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.flow.Flow
-import kotlinx.serialization.json.JsonObject
 import bacabareng.core.common.util.lang.toLong
 import bacabareng.data.Database
 import bacabareng.data.subscribeToList
@@ -17,7 +11,13 @@ import bacabareng.domain.chapter.model.ChapterRemoteUpdate
 import bacabareng.domain.chapter.model.ChapterSummary
 import bacabareng.domain.chapter.model.ChapterUpdate
 import bacabareng.domain.chapter.repository.ChapterRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.json.JsonObject
 
 @Inject
 @SingleIn(AppScope::class)

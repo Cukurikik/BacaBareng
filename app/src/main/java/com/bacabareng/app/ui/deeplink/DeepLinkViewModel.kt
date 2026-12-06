@@ -3,6 +3,17 @@ package com.bacabareng.app.ui.deeplink
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bacabareng.domain.chapter.interactor.GetChapterByUrlAndMangaId
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.manga.interactor.NetworkToLocalManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.toDomainManga
+import bacabareng.domain.source.interactor.UpdateMangaFromRemote
+import bacabareng.domain.source.service.SourceManager
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.model.SChapter
+import com.bacabareng.app.source.online.ResolvableSource
+import com.bacabareng.app.source.online.UriType
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -10,22 +21,11 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.model.SChapter
-import com.bacabareng.app.source.online.ResolvableSource
-import com.bacabareng.app.source.online.UriType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import bacabareng.domain.manga.model.toDomainManga
-import bacabareng.domain.source.interactor.UpdateMangaFromRemote
-import bacabareng.domain.chapter.interactor.GetChapterByUrlAndMangaId
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.manga.interactor.NetworkToLocalManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
 
 @AssistedInject
 class DeepLinkViewModel(

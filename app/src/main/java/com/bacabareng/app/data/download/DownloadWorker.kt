@@ -11,21 +11,21 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import dev.zacsweers.metro.Inject
+import bacabareng.app.di.AppGraph
+import bacabareng.core.metro.metroGraph
+import bacabareng.domain.download.service.DownloadPreferences
+import bacabareng.i18n.R
 import com.bacabareng.app.data.notification.Notifications
 import com.bacabareng.app.util.system.activeNetworkState
 import com.bacabareng.app.util.system.notificationBuilder
 import com.bacabareng.app.util.system.setForegroundSafely
+import dev.zacsweers.metro.Inject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import bacabareng.app.di.AppGraph
-import bacabareng.core.metro.metroGraph
-import bacabareng.domain.download.service.DownloadPreferences
-import bacabareng.i18n.R
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * This worker owns the lifecycle of the downloader: it starts the downloader and stops it when the

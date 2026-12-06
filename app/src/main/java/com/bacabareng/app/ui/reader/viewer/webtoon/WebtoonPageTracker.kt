@@ -1,9 +1,9 @@
 package com.bacabareng.app.ui.reader.viewer.webtoon
 
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.ui.reader.ReaderActivity
 import com.bacabareng.app.ui.reader.model.ChapterTransition
 import com.bacabareng.app.ui.reader.model.ReaderPage
-import bacabareng.core.common.util.system.logcat
 import kotlin.math.abs
 
 /**

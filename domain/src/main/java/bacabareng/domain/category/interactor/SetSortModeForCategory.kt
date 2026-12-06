@@ -1,11 +1,11 @@
 package bacabareng.domain.category.interactor
 
-import dev.zacsweers.metro.Inject
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.category.repository.CategoryRepository
 import bacabareng.domain.library.model.LibrarySort
 import bacabareng.domain.library.model.plus
 import bacabareng.domain.library.service.LibraryPreferences
+import dev.zacsweers.metro.Inject
 import kotlin.random.Random
 
 @Inject

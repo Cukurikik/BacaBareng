@@ -67,19 +67,15 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.base.BasePreferences
-import com.bacabareng.presentation.reader.DisplayRefreshHost
-import com.bacabareng.presentation.reader.OrientationSelectDialog
-import com.bacabareng.presentation.reader.ReaderContentOverlay
-import com.bacabareng.presentation.reader.ReaderNavigationOverlay
-import com.bacabareng.presentation.reader.ReaderNavigationOverlayState
-import com.bacabareng.presentation.reader.ReaderPageActionsDialog
-import com.bacabareng.presentation.reader.ReaderPageIndicator
-import com.bacabareng.presentation.reader.ReadingModeSelectDialog
-import com.bacabareng.presentation.reader.appbars.ReaderAppBars
-import com.bacabareng.presentation.reader.components.ChapterNavigatorType
-import com.bacabareng.presentation.reader.settings.ReaderSettingsDialog
+import bacabareng.app.di.AppGraph
+import bacabareng.core.common.Constants
+import bacabareng.core.common.i18n.pluralStringResource
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.metroGraph
+import bacabareng.i18n.MR
+import bacabareng.presentation.core.screens.LoadingScreen
+import bacabareng.presentation.core.util.collectAsState
 import com.bacabareng.app.R
 import com.bacabareng.app.data.notification.NotificationReceiver
 import com.bacabareng.app.data.notification.Notifications
@@ -108,6 +104,20 @@ import com.bacabareng.app.util.system.startActivityOrToast
 import com.bacabareng.app.util.system.toShareIntent
 import com.bacabareng.app.util.system.toast
 import com.bacabareng.app.util.view.setComposeContent
+import com.bacabareng.domain.base.BasePreferences
+import com.bacabareng.presentation.reader.DisplayRefreshHost
+import com.bacabareng.presentation.reader.OrientationSelectDialog
+import com.bacabareng.presentation.reader.ReaderContentOverlay
+import com.bacabareng.presentation.reader.ReaderNavigationOverlay
+import com.bacabareng.presentation.reader.ReaderNavigationOverlayState
+import com.bacabareng.presentation.reader.ReaderPageActionsDialog
+import com.bacabareng.presentation.reader.ReaderPageIndicator
+import com.bacabareng.presentation.reader.ReadingModeSelectDialog
+import com.bacabareng.presentation.reader.appbars.ReaderAppBars
+import com.bacabareng.presentation.reader.components.ChapterNavigatorType
+import com.bacabareng.presentation.reader.settings.ReaderSettingsDialog
+import dev.zacsweers.metro.Inject
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -120,16 +130,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import bacabareng.app.di.AppGraph
-import bacabareng.core.metro.metroGraph
-import bacabareng.core.common.Constants
-import bacabareng.core.common.i18n.pluralStringResource
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.logcat
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.screens.LoadingScreen
-import bacabareng.presentation.core.util.collectAsState
-import kotlin.time.Duration.Companion.seconds
 
 class ReaderActivity : BaseActivity() {
 

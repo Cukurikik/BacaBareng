@@ -6,25 +6,25 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.pm.PackageInfoCompat
-import com.bacabareng.domain.extension.interactor.TrustExtension
+import bacabareng.app.di.appGraph
+import bacabareng.core.common.util.system.logcat
+import bacabareng.data.dalvik.DelegateLastClassLoaderCompat
+import bacabareng.domain.extension.model.ContentWarning
+import bacabareng.domain.extension.model.ExtensionStore
 import com.bacabareng.app.extension.model.Extension
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.SourceFactory
 import com.bacabareng.app.util.lang.Hash
 import com.bacabareng.app.util.storage.copyAndSetReadOnlyTo
+import com.bacabareng.domain.extension.interactor.TrustExtension
+import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.app.di.appGraph
-import bacabareng.data.dalvik.DelegateLastClassLoaderCompat
-import bacabareng.domain.extension.model.ContentWarning
-import bacabareng.domain.extension.model.ExtensionStore
-import bacabareng.core.common.util.system.logcat
-import java.io.File
-import java.io.IOException
 
 /**
  * Class that handles the loading of the extensions. Supports two kinds of extensions:

@@ -10,18 +10,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.AppBarActions
-import com.bacabareng.app.data.backup.models.Backup
-import com.bacabareng.app.util.system.copyToClipboard
-import kotlinx.serialization.protobuf.schema.ProtoBufSchemaGenerator
 import bacabareng.core.navigation.BackupSchemaRoute
 import bacabareng.core.navigation.LocalNavigator
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.ContentCopy
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.data.backup.models.Backup
+import com.bacabareng.app.util.system.copyToClipboard
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.AppBarActions
+import kotlinx.serialization.protobuf.schema.ProtoBufSchemaGenerator
 
 @Composable
 fun BackupSchemaScreen() {

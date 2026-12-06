@@ -12,21 +12,21 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import dev.zacsweers.metro.Inject
+import bacabareng.app.di.AppGraph
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.metroGraph
+import bacabareng.i18n.MR
 import com.bacabareng.app.data.backup.BackupNotifier
 import com.bacabareng.app.data.notification.Notifications
 import com.bacabareng.app.util.system.cancelNotification
 import com.bacabareng.app.util.system.isRunning
 import com.bacabareng.app.util.system.setForegroundSafely
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.app.di.AppGraph
-import bacabareng.core.metro.metroGraph
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.logcat
-import bacabareng.i18n.MR
 
 class BackupRestoreWorker(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {

@@ -3,9 +3,9 @@ package com.bacabareng.app.ui.reader.viewer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.app.ui.reader.setting.ReaderPreferences
 import bacabareng.i18n.MR
+import com.bacabareng.app.ui.reader.setting.ReaderPreferences
+import dev.icerock.moko.resources.StringResource
 
 /**
  * Tap zones of a viewer. [isReversed] is set for right to left books, where the right side of the

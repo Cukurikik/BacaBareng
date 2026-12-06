@@ -2,9 +2,11 @@ package com.bacabareng.app.data.backup.restore
 
 import android.content.Context
 import android.net.Uri
-import dev.zacsweers.metro.Assisted
-import dev.zacsweers.metro.AssistedFactory
-import dev.zacsweers.metro.AssistedInject
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.source.repository.StubSourceRepository
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.i18n.MR
 import com.bacabareng.app.data.backup.BackupDecoder
 import com.bacabareng.app.data.backup.BackupNotifier
 import com.bacabareng.app.data.backup.models.BackupCategory
@@ -18,18 +20,9 @@ import com.bacabareng.app.data.backup.restore.restorers.MangaRestorer
 import com.bacabareng.app.data.backup.restore.restorers.PreferenceRestorer
 import com.bacabareng.app.data.download.DownloadCache
 import com.bacabareng.app.util.system.createFileInCacheDir
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.chunked
-import kotlinx.coroutines.launch
-import logcat.LogPriority
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.source.repository.StubSourceRepository
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.i18n.MR
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -39,6 +32,13 @@ import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.concurrent.atomics.plusAssign
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.chunked
+import kotlinx.coroutines.launch
+import logcat.LogPriority
 
 @OptIn(ExperimentalAtomicApi::class)
 @AssistedInject

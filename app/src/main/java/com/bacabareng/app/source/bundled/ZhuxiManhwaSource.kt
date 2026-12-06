@@ -9,8 +9,8 @@ import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.source.model.SChapter
 import com.bacabareng.app.source.model.SManga
 import com.bacabareng.app.source.model.SMangaUpdate
-import org.jsoup.nodes.Document
 import java.net.URLEncoder
+import org.jsoup.nodes.Document
 
 /**
  * Zhuxi Manhwa — Blogger blog, Bahasa Indonesia.

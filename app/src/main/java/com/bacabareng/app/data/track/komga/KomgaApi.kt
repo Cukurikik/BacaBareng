@@ -1,5 +1,6 @@
 package com.bacabareng.app.data.track.komga
 
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.model.TrackSearch
@@ -15,7 +16,6 @@ import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import bacabareng.core.common.util.system.logcat
 
 private const val READLIST_API = "/api/v1/readlists"
 

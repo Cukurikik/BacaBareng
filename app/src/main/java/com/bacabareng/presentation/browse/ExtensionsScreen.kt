@@ -39,23 +39,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.presentation.browse.components.BaseBrowseItem
-import com.bacabareng.presentation.browse.components.ExtensionIcon
-import com.bacabareng.presentation.browse.components.ExtensionPill
-import com.bacabareng.presentation.browse.components.label
-import com.bacabareng.presentation.components.WarningBanner
-import com.bacabareng.presentation.util.rememberRequestPackageInstallsPermissionState
-import com.bacabareng.app.extension.model.Extension
-import com.bacabareng.app.extension.model.InstallStep
-import com.bacabareng.app.ui.browse.extension.ExtensionUiModel
-import com.bacabareng.app.ui.browse.extension.ExtensionsViewModel
-import com.bacabareng.app.util.system.LocaleHelper
-import com.bacabareng.app.util.system.copyToClipboard
-import com.bacabareng.app.util.system.launchRequestPackageInstallsPermission
+import bacabareng.core.common.i18n.stringResource
 import bacabareng.core.navigation.ExtensionStoresRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.domain.extension.model.ExtensionStore
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Close
 import bacabareng.icons.materialsymbols.rounded.Download
@@ -64,8 +52,6 @@ import bacabareng.icons.materialsymbols.rounded.Public
 import bacabareng.icons.materialsymbols.rounded.Refresh
 import bacabareng.icons.materialsymbols.rounded.Settings
 import bacabareng.icons.materialsymbols.rounded.VerifiedUser
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.FastScrollLazyColumn
 import bacabareng.presentation.core.components.material.PullRefresh
 import bacabareng.presentation.core.components.material.padding
@@ -76,6 +62,20 @@ import bacabareng.presentation.core.screens.EmptyScreenAction
 import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.theme.header
 import bacabareng.presentation.core.util.plus
+import com.bacabareng.app.extension.model.Extension
+import com.bacabareng.app.extension.model.InstallStep
+import com.bacabareng.app.ui.browse.extension.ExtensionUiModel
+import com.bacabareng.app.ui.browse.extension.ExtensionsViewModel
+import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.app.util.system.copyToClipboard
+import com.bacabareng.app.util.system.launchRequestPackageInstallsPermission
+import com.bacabareng.presentation.browse.components.BaseBrowseItem
+import com.bacabareng.presentation.browse.components.ExtensionIcon
+import com.bacabareng.presentation.browse.components.ExtensionPill
+import com.bacabareng.presentation.browse.components.label
+import com.bacabareng.presentation.components.WarningBanner
+import com.bacabareng.presentation.util.rememberRequestPackageInstallsPermissionState
+import dev.icerock.moko.resources.StringResource
 
 @Composable
 fun ExtensionScreen(

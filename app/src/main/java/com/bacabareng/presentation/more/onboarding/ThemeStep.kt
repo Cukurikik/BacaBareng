@@ -5,11 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import bacabareng.app.di.appGraph
+import bacabareng.presentation.core.util.collectAsState
 import com.bacabareng.domain.ui.model.setAppCompatDelegateThemeMode
 import com.bacabareng.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.AppThemePreferenceWidget
-import bacabareng.app.di.appGraph
-import bacabareng.presentation.core.util.collectAsState
 
 internal class ThemeStep : OnboardingStep {
 

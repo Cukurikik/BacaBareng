@@ -1,8 +1,5 @@
 package com.bacabareng.domain.chapter.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.download.interactor.DeleteDownload
-import logcat.LogPriority
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.chapter.model.ChapterUpdate
@@ -10,6 +7,9 @@ import bacabareng.domain.chapter.repository.ChapterRepository
 import bacabareng.domain.download.service.DownloadPreferences
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.repository.MangaRepository
+import com.bacabareng.domain.download.interactor.DeleteDownload
+import dev.zacsweers.metro.Inject
+import logcat.LogPriority
 
 @Inject
 class SetReadStatus(

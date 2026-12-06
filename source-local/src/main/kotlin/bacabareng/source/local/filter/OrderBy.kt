@@ -1,9 +1,9 @@
 package bacabareng.source.local.filter
 
 import android.content.Context
-import com.bacabareng.app.source.model.Filter
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.i18n.MR
+import com.bacabareng.app.source.model.Filter
 
 sealed class OrderBy(context: Context, selection: Selection) : Filter.Sort(
     context.stringResource(MR.strings.local_filter_order_by),

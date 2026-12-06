@@ -7,24 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.result.ResultEffect
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.bacabareng.core.preference.asState
-import com.bacabareng.domain.base.BasePreferences
-import com.bacabareng.presentation.more.MoreScreen
-import com.bacabareng.presentation.more.settings.screen.SettingsDataScreen
-import com.bacabareng.presentation.more.settings.screen.openSettings
-import com.bacabareng.app.data.download.DownloadManager
-import com.bacabareng.app.ui.home.TopLevelRoute
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 import bacabareng.core.navigation.AboutRoute
 import bacabareng.core.navigation.CategoryRoute
 import bacabareng.core.navigation.DownloadQueueRoute
@@ -32,6 +14,24 @@ import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.StatsRoute
 import bacabareng.core.navigation.SupportUsRoute
 import bacabareng.presentation.core.util.isTabletUi
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.ui.home.TopLevelRoute
+import com.bacabareng.core.preference.asState
+import com.bacabareng.domain.base.BasePreferences
+import com.bacabareng.presentation.more.MoreScreen
+import com.bacabareng.presentation.more.settings.screen.SettingsDataScreen
+import com.bacabareng.presentation.more.settings.screen.openSettings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 
 @Composable
 fun MoreTab() {

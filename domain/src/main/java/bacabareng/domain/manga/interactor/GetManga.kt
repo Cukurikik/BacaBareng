@@ -1,11 +1,11 @@
 package bacabareng.domain.manga.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.Flow
-import logcat.LogPriority
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.repository.MangaRepository
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
+import logcat.LogPriority
 
 @Inject
 class GetManga(

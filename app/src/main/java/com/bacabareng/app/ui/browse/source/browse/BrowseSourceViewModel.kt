@@ -13,6 +13,31 @@ import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
+import bacabareng.core.common.preference.CheckboxState
+import bacabareng.core.common.preference.mapAsCheckboxState
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.domain.category.interactor.GetCategories
+import bacabareng.domain.category.interactor.SetMangaCategories
+import bacabareng.domain.category.model.Category
+import bacabareng.domain.chapter.interactor.SetMangaDefaultChapterFlags
+import bacabareng.domain.library.service.LibraryPreferences
+import bacabareng.domain.manga.interactor.GetDuplicateLibraryManga
+import bacabareng.domain.manga.interactor.GetManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.MangaUpdate
+import bacabareng.domain.manga.model.MangaWithChapterCount
+import bacabareng.domain.source.interactor.GetRemoteManga
+import bacabareng.domain.source.service.SourceManager
+import com.bacabareng.app.data.cache.CoverCache
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.model.Filter as SourceModelFilter
+import com.bacabareng.app.source.model.FilterList
+import com.bacabareng.app.util.removeCovers
+import com.bacabareng.core.preference.asState
+import com.bacabareng.domain.manga.interactor.UpdateManga
+import com.bacabareng.domain.source.interactor.GetIncognitoState
+import com.bacabareng.domain.source.service.SourcePreferences
+import com.bacabareng.domain.track.interactor.AddTracks
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -20,15 +45,8 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import com.bacabareng.core.preference.asState
-import com.bacabareng.domain.manga.interactor.UpdateManga
-import com.bacabareng.domain.source.interactor.GetIncognitoState
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.domain.track.interactor.AddTracks
-import com.bacabareng.app.data.cache.CoverCache
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.model.FilterList
-import com.bacabareng.app.util.removeCovers
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,24 +61,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.core.common.preference.CheckboxState
-import bacabareng.core.common.preference.mapAsCheckboxState
-import bacabareng.domain.category.interactor.GetCategories
-import bacabareng.domain.category.interactor.SetMangaCategories
-import bacabareng.domain.category.model.Category
-import bacabareng.domain.chapter.interactor.SetMangaDefaultChapterFlags
-import bacabareng.domain.library.service.LibraryPreferences
-import bacabareng.domain.manga.interactor.GetDuplicateLibraryManga
-import bacabareng.domain.manga.interactor.GetManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.manga.model.MangaUpdate
-import bacabareng.domain.manga.model.MangaWithChapterCount
-import bacabareng.domain.source.interactor.GetRemoteManga
-import bacabareng.domain.source.service.SourceManager
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.seconds
-import com.bacabareng.app.source.model.Filter as SourceModelFilter
 
 @AssistedInject
 class BrowseSourceViewModel(

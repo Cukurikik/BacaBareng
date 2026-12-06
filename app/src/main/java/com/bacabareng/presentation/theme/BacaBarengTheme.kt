@@ -7,7 +7,9 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import bacabareng.app.di.appGraph
 import com.bacabareng.domain.ui.model.AppTheme
+import com.bacabareng.presentation.theme.colorscheme.BacaBarengColorScheme
 import com.bacabareng.presentation.theme.colorscheme.BaseColorScheme
 import com.bacabareng.presentation.theme.colorscheme.CatppuccinColorScheme
 import com.bacabareng.presentation.theme.colorscheme.GreenAppleColorScheme
@@ -17,14 +19,12 @@ import com.bacabareng.presentation.theme.colorscheme.MonetColorScheme
 import com.bacabareng.presentation.theme.colorscheme.MonochromeColorScheme
 import com.bacabareng.presentation.theme.colorscheme.NordColorScheme
 import com.bacabareng.presentation.theme.colorscheme.StrawberryColorScheme
-import com.bacabareng.presentation.theme.colorscheme.BacaBarengColorScheme
 import com.bacabareng.presentation.theme.colorscheme.TakoColorScheme
 import com.bacabareng.presentation.theme.colorscheme.TealTurqoiseColorScheme
 import com.bacabareng.presentation.theme.colorscheme.TidalWaveColorScheme
 import com.bacabareng.presentation.theme.colorscheme.TokyoNightColorScheme
 import com.bacabareng.presentation.theme.colorscheme.YinYangColorScheme
 import com.bacabareng.presentation.theme.colorscheme.YotsubaColorScheme
-import bacabareng.app.di.appGraph
 
 @Composable
 fun BacaBarengTheme(

@@ -8,15 +8,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import com.bacabareng.app.ui.reader.setting.ReaderOrientation
-import com.bacabareng.app.ui.reader.setting.ReadingMode
+import bacabareng.i18n.MR
 import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
 import bacabareng.icons.custommaterialsymbols.rounded.CropOff
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Crop
 import bacabareng.icons.materialsymbols.rounded.Settings
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.ui.reader.setting.ReaderOrientation
+import com.bacabareng.app.ui.reader.setting.ReadingMode
 
 @Composable
 fun ReaderBottomBar(

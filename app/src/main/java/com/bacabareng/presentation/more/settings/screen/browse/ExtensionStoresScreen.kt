@@ -5,15 +5,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.ResultEffect
-import dev.zacsweers.metrox.viewmodel.metroViewModel
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.presentation.core.screens.LoadingScreen
+import com.bacabareng.app.util.system.copyToClipboard
+import com.bacabareng.app.util.system.openInBrowser
 import com.bacabareng.presentation.more.settings.screen.browse.components.ExtensionStoreConfirmDialog
 import com.bacabareng.presentation.more.settings.screen.browse.components.ExtensionStoreCreateDialog
 import com.bacabareng.presentation.more.settings.screen.browse.components.ExtensionStoreDeleteDialog
 import com.bacabareng.presentation.more.settings.screen.browse.components.ExtensionStoresScreen
-import com.bacabareng.app.util.system.copyToClipboard
-import com.bacabareng.app.util.system.openInBrowser
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.presentation.core.screens.LoadingScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 fun ExtensionStoresScreen() {

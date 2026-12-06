@@ -2,15 +2,15 @@ package com.bacabareng.app.ui.reader.loader
 
 import android.content.Context
 import android.net.Uri
-import com.hippo.unifile.UniFile
+import bacabareng.core.archive.archiveReader
+import bacabareng.domain.manga.model.Manga
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.data.download.DownloadProvider
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.ui.reader.model.ReaderChapter
 import com.bacabareng.app.ui.reader.model.ReaderPage
-import bacabareng.core.archive.archiveReader
-import bacabareng.domain.manga.model.Manga
+import com.hippo.unifile.UniFile
 
 /**
  * Loader used to load a chapter from the downloaded chapters.

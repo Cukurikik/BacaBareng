@@ -5,13 +5,13 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.AppBarTitle
-import com.bacabareng.presentation.manga.components.MangaNotesTextArea
-import com.bacabareng.app.ui.manga.notes.MangaNotesViewModel
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.ui.manga.notes.MangaNotesViewModel
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.AppBarTitle
+import com.bacabareng.presentation.manga.components.MangaNotesTextArea
 
 @Composable
 fun MangaNotesScreen(

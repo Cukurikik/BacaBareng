@@ -1,8 +1,5 @@
 package com.bacabareng.app.data.track
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import com.bacabareng.app.data.track.anilist.Anilist
 import com.bacabareng.app.data.track.bangumi.Bangumi
 import com.bacabareng.app.data.track.comick.Comick
@@ -15,6 +12,9 @@ import com.bacabareng.app.data.track.mangaupdates.MangaUpdates
 import com.bacabareng.app.data.track.myanimelist.MyAnimeList
 import com.bacabareng.app.data.track.shikimori.Shikimori
 import com.bacabareng.app.data.track.suwayomi.Suwayomi
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.combine
 
 @Inject

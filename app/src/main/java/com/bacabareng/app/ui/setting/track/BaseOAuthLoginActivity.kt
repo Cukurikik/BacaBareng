@@ -3,14 +3,14 @@ package com.bacabareng.app.ui.setting.track
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import dev.zacsweers.metro.HasMemberInjections
-import dev.zacsweers.metro.Inject
+import bacabareng.app.di.appGraph
+import bacabareng.presentation.core.screens.LoadingScreen
 import com.bacabareng.app.data.track.TrackerManager
 import com.bacabareng.app.ui.base.activity.BaseActivity
 import com.bacabareng.app.ui.main.MainActivity
 import com.bacabareng.app.util.view.setComposeContent
-import bacabareng.app.di.appGraph
-import bacabareng.presentation.core.screens.LoadingScreen
+import dev.zacsweers.metro.HasMemberInjections
+import dev.zacsweers.metro.Inject
 
 @HasMemberInjections
 abstract class BaseOAuthLoginActivity : BaseActivity() {

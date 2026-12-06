@@ -3,10 +3,10 @@ package com.bacabareng.presentation.more.settings.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalContext
-import com.bacabareng.presentation.category.visualName
 import bacabareng.domain.category.model.Category
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.category.visualName
 
 /**
  * Returns a string of categories name for settings subtitle

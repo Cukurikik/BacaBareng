@@ -10,13 +10,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Info
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 @Composable
 internal fun InfoWidget(text: String) {

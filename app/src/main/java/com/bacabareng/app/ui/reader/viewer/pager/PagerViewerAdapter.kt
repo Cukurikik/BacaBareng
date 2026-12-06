@@ -2,13 +2,13 @@ package com.bacabareng.app.ui.reader.viewer.pager
 
 import android.view.View
 import android.view.ViewGroup
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.ui.reader.model.ChapterTransition
 import com.bacabareng.app.ui.reader.model.InsertPage
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.ui.reader.model.ViewerChapters
 import com.bacabareng.app.util.system.createReaderThemeContext
 import com.bacabareng.app.widget.ViewPagerAdapter
-import bacabareng.core.common.util.system.logcat
 
 /**
  * Pager adapter used by this [viewer] to where [ViewerChapters] updates are posted.

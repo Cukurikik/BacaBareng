@@ -2,9 +2,9 @@ package com.bacabareng.app.util.system
 
 import android.content.Context
 import androidx.core.os.LocaleListCompat
-import com.bacabareng.app.ui.browse.source.SourcesViewModel
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.i18n.MR
+import com.bacabareng.app.ui.browse.source.SourcesViewModel
 import java.util.Locale
 
 /**

@@ -1,9 +1,9 @@
 package com.bacabareng.app.source
 
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.app.source.online.HttpSource
 import bacabareng.domain.source.model.StubSource
 import bacabareng.source.local.isLocal
+import com.bacabareng.app.source.online.HttpSource
+import com.bacabareng.domain.source.service.SourcePreferences
 
 fun Source.getNameForMangaInfo(preferences: SourcePreferences): String {
     val enabledLanguages = preferences.enabledLanguages.get()

@@ -8,17 +8,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.base.BasePreferences
+import bacabareng.app.di.appGraph
 import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.ui.security.UnlockActivity
 import com.bacabareng.app.util.system.AuthenticatorUtil
 import com.bacabareng.app.util.system.AuthenticatorUtil.isAuthenticationSupported
 import com.bacabareng.app.util.view.setSecureScreen
+import com.bacabareng.domain.base.BasePreferences
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import bacabareng.app.di.appGraph
 
 interface SecureActivityDelegate {
     fun registerSecureActivity(activity: AppCompatActivity)

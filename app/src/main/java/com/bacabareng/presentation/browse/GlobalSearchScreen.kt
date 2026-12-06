@@ -5,18 +5,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import com.bacabareng.presentation.browse.components.GlobalSearchCardRow
-import com.bacabareng.presentation.browse.components.GlobalSearchErrorResultItem
-import com.bacabareng.presentation.browse.components.GlobalSearchLoadingResultItem
-import com.bacabareng.presentation.browse.components.GlobalSearchResultItem
-import com.bacabareng.presentation.browse.components.GlobalSearchToolbar
+import bacabareng.domain.manga.model.Manga
+import bacabareng.presentation.core.components.material.Scaffold
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.ui.browse.source.globalsearch.SearchItemResult
 import com.bacabareng.app.ui.browse.source.globalsearch.SearchViewModel
 import com.bacabareng.app.ui.browse.source.globalsearch.SourceFilter
 import com.bacabareng.app.util.system.LocaleHelper
-import bacabareng.domain.manga.model.Manga
-import bacabareng.presentation.core.components.material.Scaffold
+import com.bacabareng.presentation.browse.components.GlobalSearchCardRow
+import com.bacabareng.presentation.browse.components.GlobalSearchErrorResultItem
+import com.bacabareng.presentation.browse.components.GlobalSearchLoadingResultItem
+import com.bacabareng.presentation.browse.components.GlobalSearchResultItem
+import com.bacabareng.presentation.browse.components.GlobalSearchToolbar
 
 @Composable
 fun GlobalSearchScreen(

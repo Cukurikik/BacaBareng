@@ -1,15 +1,15 @@
 package bacabareng.core.migration.migrations
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import bacabareng.core.migration.Migration
 import bacabareng.core.migration.MigrationContext
 import bacabareng.domain.category.interactor.GetCategories
 import bacabareng.domain.download.service.DownloadPreferences
 import bacabareng.domain.library.service.LibraryPreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Inject
 @ContributesIntoSet(AppScope::class)

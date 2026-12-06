@@ -1,8 +1,8 @@
 package bacabareng.domain.category.repository
 
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.category.model.NewCategory
+import kotlinx.coroutines.flow.Flow
 
 interface CategoryRepository {
 

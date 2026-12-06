@@ -1,9 +1,9 @@
 package bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.app.source.model.FilterList
 import bacabareng.domain.source.repository.SourcePagingSource
 import bacabareng.domain.source.repository.SourceRepository
+import com.bacabareng.app.source.model.FilterList
+import dev.zacsweers.metro.Inject
 
 @Inject
 class GetRemoteManga(

@@ -3,13 +3,6 @@ package bacabareng.data.backup
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.serialization.json.JsonObject
 import bacabareng.data.Database
 import bacabareng.domain.backup.model.RestoredHistory
 import bacabareng.domain.backup.model.RestoredManga
@@ -21,8 +14,15 @@ import bacabareng.domain.manga.model.MangaUpdate
 import bacabareng.domain.manga.repository.MangaRepository
 import bacabareng.domain.track.model.Track
 import bacabareng.domain.track.repository.TrackRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.math.max
 import kotlin.time.Instant
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.serialization.json.JsonObject
 
 @Inject
 @SingleIn(AppScope::class)

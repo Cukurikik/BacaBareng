@@ -1,9 +1,9 @@
 package com.bacabareng.app.data.track.suwayomi
 
-import dev.icerock.moko.resources.StringResource
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.domain.manga.model.Manga as DomainManga
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.domain.track.model.Track as DomainTrack
+import bacabareng.i18n.MR
 import com.bacabareng.app.R
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.BaseTracker
@@ -11,10 +11,10 @@ import com.bacabareng.app.data.track.EnhancedTracker
 import com.bacabareng.app.data.track.TrackerDependencies
 import com.bacabareng.app.data.track.model.TrackSearch
 import com.bacabareng.app.source.Source
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.i18n.MR
-import bacabareng.domain.manga.model.Manga as DomainManga
-import bacabareng.domain.track.model.Track as DomainTrack
+import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(AppScope::class)

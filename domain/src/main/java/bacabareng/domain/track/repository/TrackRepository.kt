@@ -1,7 +1,7 @@
 package bacabareng.domain.track.repository
 
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.track.model.Track
+import kotlinx.coroutines.flow.Flow
 
 interface TrackRepository {
 

@@ -1,10 +1,10 @@
 package com.bacabareng.domain.download.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.app.data.download.DownloadManager
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.source.service.SourceManager
+import com.bacabareng.app.data.download.DownloadManager
+import dev.zacsweers.metro.Inject
 
 @Inject
 class DeleteDownload(

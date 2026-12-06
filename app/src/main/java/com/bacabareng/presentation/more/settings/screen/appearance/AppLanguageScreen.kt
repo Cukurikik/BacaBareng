@@ -19,17 +19,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.os.LocaleListCompat
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.app.util.system.LocaleHelper
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.rounded.Check
-import org.xmlpull.v1.XmlPullParser
 import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.navigation.LocalNavigator
 import bacabareng.i18n.MR
 import bacabareng.i18n.R
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.Check
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.presentation.components.AppBar
+import org.xmlpull.v1.XmlPullParser
 
 @Composable
 fun AppLanguageScreen() {

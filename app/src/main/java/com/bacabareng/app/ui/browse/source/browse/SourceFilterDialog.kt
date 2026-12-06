@@ -15,9 +15,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.AdaptiveSheet
-import com.bacabareng.app.source.model.Filter
-import com.bacabareng.app.source.model.FilterList
 import bacabareng.core.common.preference.TriState
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.CheckboxItem
@@ -29,6 +26,9 @@ import bacabareng.presentation.core.components.TextItem
 import bacabareng.presentation.core.components.TriStateItem
 import bacabareng.presentation.core.components.material.Button
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.source.model.Filter
+import com.bacabareng.app.source.model.FilterList
+import com.bacabareng.presentation.components.AdaptiveSheet
 
 @Composable
 fun SourceFilterDialog(

@@ -1,7 +1,7 @@
 package bacabareng.domain.track.model
 
-import kotlinx.serialization.Serializable
 import kotlin.time.Instant
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class Track(

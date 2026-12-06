@@ -5,13 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.bacabareng.presentation.browse.ExtensionFilterScreen
-import com.bacabareng.app.util.system.toast
-import kotlinx.coroutines.flow.collectLatest
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.screens.LoadingScreen
+import com.bacabareng.app.util.system.toast
+import com.bacabareng.presentation.browse.ExtensionFilterScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun ExtensionFilterScreen() {

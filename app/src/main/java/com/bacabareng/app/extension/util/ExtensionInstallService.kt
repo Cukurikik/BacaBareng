@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.IBinder
-import com.bacabareng.domain.base.BasePreferences
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.logcat
+import bacabareng.i18n.MR
 import com.bacabareng.app.R
 import com.bacabareng.app.data.notification.Notifications
 import com.bacabareng.app.extension.installer.Installer
@@ -14,10 +16,8 @@ import com.bacabareng.app.extension.installer.ShizukuInstaller
 import com.bacabareng.app.extension.util.ExtensionInstaller.Companion.EXTRA_DOWNLOAD_ID
 import com.bacabareng.app.util.system.getSerializableExtraCompat
 import com.bacabareng.app.util.system.notificationBuilder
+import com.bacabareng.domain.base.BasePreferences
 import logcat.LogPriority
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.logcat
-import bacabareng.i18n.MR
 
 class ExtensionInstallService : Service() {
 

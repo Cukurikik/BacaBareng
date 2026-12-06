@@ -8,9 +8,9 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.bacabareng.domain.ui.model.ThemeMode
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.domain.ui.model.ThemeMode
 
 private val options = mapOf(
     ThemeMode.SYSTEM to MR.strings.theme_system,

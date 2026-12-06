@@ -3,14 +3,14 @@ package com.bacabareng.app.ui.security
 import android.os.Bundle
 import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.logcat
+import bacabareng.i18n.MR
 import com.bacabareng.app.ui.base.activity.BaseActivity
 import com.bacabareng.app.ui.base.delegate.SecureActivityDelegate
 import com.bacabareng.app.util.system.AuthenticatorUtil
 import com.bacabareng.app.util.system.AuthenticatorUtil.startAuthentication
 import logcat.LogPriority
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.logcat
-import bacabareng.i18n.MR
 
 /**
  * Blank activity with a BiometricPrompt.

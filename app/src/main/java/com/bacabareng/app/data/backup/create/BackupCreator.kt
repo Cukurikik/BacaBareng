@@ -2,10 +2,13 @@ package com.bacabareng.app.data.backup.create
 
 import android.content.Context
 import android.net.Uri
-import com.hippo.unifile.UniFile
-import dev.zacsweers.metro.Assisted
-import dev.zacsweers.metro.AssistedFactory
-import dev.zacsweers.metro.AssistedInject
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.backup.service.BackupPreferences
+import bacabareng.domain.manga.interactor.GetFavorites
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.repository.MangaRepository
+import bacabareng.i18n.MR
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.data.backup.BackupFileValidator
 import com.bacabareng.app.data.backup.BackupWriter
@@ -21,6 +24,15 @@ import com.bacabareng.app.data.backup.models.BackupManga
 import com.bacabareng.app.data.backup.models.BackupPreference
 import com.bacabareng.app.data.backup.models.BackupSource
 import com.bacabareng.app.data.backup.models.BackupSourcePreferences
+import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -28,18 +40,6 @@ import logcat.LogPriority
 import okio.buffer
 import okio.gzip
 import okio.sink
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.backup.service.BackupPreferences
-import bacabareng.domain.manga.interactor.GetFavorites
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.manga.repository.MangaRepository
-import bacabareng.i18n.MR
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import kotlin.time.Clock
 
 @AssistedInject
 class BackupCreator(

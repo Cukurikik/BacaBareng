@@ -21,11 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import dev.icerock.moko.resources.StringResource
 import bacabareng.presentation.core.components.ActionButton
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import dev.icerock.moko.resources.StringResource
 import kotlin.random.Random
 
 data class EmptyScreenAction(

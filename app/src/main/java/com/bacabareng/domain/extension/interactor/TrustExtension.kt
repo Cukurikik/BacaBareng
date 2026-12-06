@@ -2,16 +2,16 @@ package com.bacabareng.domain.extension.interactor
 
 import android.content.pm.PackageInfo
 import androidx.core.content.pm.PackageInfoCompat
-import dev.zacsweers.metro.Inject
+import bacabareng.core.common.preference.getAndSet
+import bacabareng.domain.extension.model.ExtensionStore
+import bacabareng.domain.extension.repository.ExtensionStoreRepository
 import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import bacabareng.domain.extension.model.ExtensionStore
-import bacabareng.domain.extension.repository.ExtensionStoreRepository
-import bacabareng.core.common.preference.getAndSet
 
 @Inject
 class TrustExtension(

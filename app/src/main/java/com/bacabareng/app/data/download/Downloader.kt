@@ -1,12 +1,21 @@
 package com.bacabareng.app.data.download
 
 import android.content.Context
-import com.hippo.unifile.UniFile
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.domain.chapter.model.toSChapter
-import com.bacabareng.domain.manga.model.getComicInfo
+import bacabareng.core.archive.ZipWriter
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.ImageUtil
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metadata.comicinfo.COMIC_INFO_FILE
+import bacabareng.core.metadata.comicinfo.ComicInfo
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.data.cache.ChapterCache
+import bacabareng.domain.category.interactor.GetCategories
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.download.service.DownloadPreferences
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.domain.track.interactor.GetTracks
+import bacabareng.i18n.MR
 import com.bacabareng.app.data.download.model.Download
 import com.bacabareng.app.data.library.LibraryUpdateNotifier
 import com.bacabareng.app.data.notification.NotificationHandler
@@ -17,6 +26,15 @@ import com.bacabareng.app.source.online.HttpSource
 import com.bacabareng.app.util.storage.DiskUtil
 import com.bacabareng.app.util.storage.DiskUtil.NOMEDIA_FILE
 import com.bacabareng.app.util.storage.saveTo
+import com.bacabareng.domain.chapter.model.toSChapter
+import com.bacabareng.domain.manga.model.getComicInfo
+import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -49,26 +67,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.core.archive.ZipWriter
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.data.cache.ChapterCache
 import nl.adaptivity.xmlutil.serialization.XML
 import okhttp3.Response
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.ImageUtil
-import bacabareng.core.common.util.system.logcat
-import bacabareng.core.metadata.comicinfo.COMIC_INFO_FILE
-import bacabareng.core.metadata.comicinfo.ComicInfo
-import bacabareng.domain.category.interactor.GetCategories
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.download.service.DownloadPreferences
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.domain.track.interactor.GetTracks
-import bacabareng.i18n.MR
-import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * This class is the one in charge of downloading chapters.

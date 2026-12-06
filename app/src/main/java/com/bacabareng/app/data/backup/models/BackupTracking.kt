@@ -1,10 +1,10 @@
 package com.bacabareng.app.data.backup.models
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.protobuf.ProtoNumber
 import bacabareng.core.common.extensions.toEpochMillisOrZero
 import bacabareng.core.common.extensions.toInstantOrNull
 import bacabareng.domain.track.model.Track
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.protobuf.ProtoNumber
 
 @Serializable
 data class BackupTracking(

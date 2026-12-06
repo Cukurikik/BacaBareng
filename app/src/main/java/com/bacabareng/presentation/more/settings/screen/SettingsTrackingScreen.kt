@@ -39,9 +39,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.domain.track.model.AutoTrackState
-import com.bacabareng.presentation.more.settings.Preference
+import bacabareng.app.di.appGraph
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.automirroredrounded.Help
+import bacabareng.icons.materialsymbols.rounded.Close
+import bacabareng.icons.materialsymbols.roundedfilled.Visibility
+import bacabareng.icons.materialsymbols.roundedfilled.VisibilityOff
+import bacabareng.presentation.core.components.material.padding
+import bacabareng.presentation.core.i18n.stringResource
 import com.bacabareng.app.data.track.EnhancedTracker
 import com.bacabareng.app.data.track.Tracker
 import com.bacabareng.app.data.track.anilist.AnilistApi
@@ -53,19 +59,13 @@ import com.bacabareng.app.data.track.myanimelist.MyAnimeListApi
 import com.bacabareng.app.data.track.shikimori.ShikimoriApi
 import com.bacabareng.app.util.system.openInBrowser
 import com.bacabareng.app.util.system.toast
+import com.bacabareng.domain.track.model.AutoTrackState
+import com.bacabareng.presentation.more.settings.Preference
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import bacabareng.app.di.appGraph
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.automirroredrounded.Help
-import bacabareng.icons.materialsymbols.rounded.Close
-import bacabareng.icons.materialsymbols.roundedfilled.Visibility
-import bacabareng.icons.materialsymbols.roundedfilled.VisibilityOff
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.material.padding
-import bacabareng.presentation.core.i18n.stringResource
 
 @Serializable
 data object SettingsTrackingScreen : SearchableSettings {

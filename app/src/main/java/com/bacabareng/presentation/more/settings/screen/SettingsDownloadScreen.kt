@@ -10,10 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.util.fastMap
-import com.bacabareng.presentation.category.visualName
-import com.bacabareng.presentation.more.settings.Preference
-import com.bacabareng.presentation.more.settings.widget.TriStateListDialog
-import kotlinx.serialization.Serializable
 import bacabareng.app.di.appGraph
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.download.service.DownloadPreferences
@@ -21,6 +17,10 @@ import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.presentation.category.visualName
+import com.bacabareng.presentation.more.settings.Preference
+import com.bacabareng.presentation.more.settings.widget.TriStateListDialog
+import kotlinx.serialization.Serializable
 
 @Serializable
 data object SettingsDownloadScreen : SearchableSettings {

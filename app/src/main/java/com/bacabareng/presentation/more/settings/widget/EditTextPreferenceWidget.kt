@@ -18,12 +18,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.window.DialogProperties
-import kotlinx.coroutines.launch
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.roundedfilled.Cancel
 import bacabareng.icons.materialsymbols.roundedfilled.Error
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import kotlinx.coroutines.launch
 
 @Composable
 fun EditTextPreferenceWidget(

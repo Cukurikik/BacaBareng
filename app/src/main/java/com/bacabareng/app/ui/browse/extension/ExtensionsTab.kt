@@ -8,12 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.bacabareng.presentation.browse.ExtensionScreen
-import com.bacabareng.presentation.browse.PrivateExtensionUninstallDialog
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.TabContent
-import com.bacabareng.app.extension.model.Extension
-import com.bacabareng.app.util.system.isPackageInstalled
 import bacabareng.core.navigation.ExtensionDetailsRoute
 import bacabareng.core.navigation.ExtensionFilterRoute
 import bacabareng.core.navigation.ExtensionStoresRoute
@@ -21,6 +15,12 @@ import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.WebViewRoute
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.extension.model.Extension
+import com.bacabareng.app.util.system.isPackageInstalled
+import com.bacabareng.presentation.browse.ExtensionScreen
+import com.bacabareng.presentation.browse.PrivateExtensionUninstallDialog
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.TabContent
 
 @Composable
 fun extensionsTab(

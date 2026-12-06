@@ -22,10 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
-import com.bacabareng.presentation.category.visualName
-import com.bacabareng.presentation.components.TabbedDialog
-import com.bacabareng.presentation.components.TabbedDialogPaddings
-import com.bacabareng.app.ui.updates.UpdatesSettingsViewModel
 import bacabareng.core.common.preference.TriState
 import bacabareng.core.common.preference.getAndSet
 import bacabareng.domain.updates.service.UpdatesPreferences
@@ -36,6 +32,10 @@ import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.ui.updates.UpdatesSettingsViewModel
+import com.bacabareng.presentation.category.visualName
+import com.bacabareng.presentation.components.TabbedDialog
+import com.bacabareng.presentation.components.TabbedDialogPaddings
 
 @Composable
 fun UpdatesFilterDialog(

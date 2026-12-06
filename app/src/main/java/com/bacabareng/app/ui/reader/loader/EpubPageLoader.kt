@@ -1,8 +1,8 @@
 package com.bacabareng.app.ui.reader.loader
 
+import bacabareng.core.archive.EpubReader
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.ui.reader.model.ReaderPage
-import bacabareng.core.archive.EpubReader
 
 /**
  * Loader used to load a chapter from a .epub file.

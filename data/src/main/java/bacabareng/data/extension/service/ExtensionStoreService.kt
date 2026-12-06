@@ -1,12 +1,19 @@
 package bacabareng.data.extension.service
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.core.common.util.system.logcat
+import bacabareng.data.extension.model.NetworkExtensionStore
+import bacabareng.data.extension.model.NetworkLegacyExtension
+import bacabareng.data.extension.model.NetworkLegacyExtensionRepo
+import bacabareng.data.extension.model.toAvailableExtensions
+import bacabareng.domain.extension.model.ExtensionStore
 import com.bacabareng.app.extension.model.Extension
 import com.bacabareng.app.network.GET
 import com.bacabareng.app.network.NetworkHelper
 import com.bacabareng.app.network.awaitSuccess
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromByteArray
@@ -14,16 +21,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.okio.decodeFromBufferedSource
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
-import bacabareng.data.extension.model.NetworkExtensionStore
-import bacabareng.data.extension.model.NetworkLegacyExtension
-import bacabareng.data.extension.model.NetworkLegacyExtensionRepo
-import bacabareng.data.extension.model.toAvailableExtensions
-import bacabareng.domain.extension.model.ExtensionStore
 import okio.BufferedSource
 import okio.buffer
 import okio.gzip
-import bacabareng.core.common.util.system.logcat
-import kotlin.coroutines.cancellation.CancellationException
 
 @Inject
 @SingleIn(AppScope::class)

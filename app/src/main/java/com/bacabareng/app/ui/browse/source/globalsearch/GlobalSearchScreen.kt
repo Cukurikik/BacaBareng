@@ -7,12 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import com.bacabareng.presentation.browse.GlobalSearchScreen
 import bacabareng.core.navigation.BrowseSourceRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.MangaRoute
 import bacabareng.presentation.core.screens.LoadingScreen
+import com.bacabareng.presentation.browse.GlobalSearchScreen
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
 fun GlobalSearchScreen(

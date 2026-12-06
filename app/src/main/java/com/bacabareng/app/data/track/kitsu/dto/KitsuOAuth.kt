@@ -1,9 +1,9 @@
 package com.bacabareng.app.data.track.kitsu.dto
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class KitsuOAuth(

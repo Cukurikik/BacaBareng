@@ -17,13 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Check
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.SettingsItemsPaddings
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 @Composable
 fun ModeSelectionDialog(

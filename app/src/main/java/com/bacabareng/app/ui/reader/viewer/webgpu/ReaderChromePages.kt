@@ -22,19 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
+import bacabareng.presentation.core.components.CombinedCircularProgressIndicator
+import bacabareng.source.local.isLocal
 import ca.mpreg.webgpuviewer.viewer.ComposePageSize
 import ca.mpreg.webgpuviewer.viewer.ImagePage
-import com.bacabareng.presentation.reader.ChapterTransition
-import com.bacabareng.presentation.reader.ReaderError
-import com.bacabareng.presentation.util.formattedMessage
 import com.bacabareng.app.ui.reader.model.ChapterTransition
 import com.bacabareng.app.ui.reader.model.ReaderChapter
 import com.bacabareng.app.ui.reader.viewer.ReaderThemedContent
 import com.bacabareng.app.ui.webview.WebViewActivity
+import com.bacabareng.presentation.reader.ChapterTransition
+import com.bacabareng.presentation.reader.ReaderError
+import com.bacabareng.presentation.util.formattedMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import bacabareng.presentation.core.components.CombinedCircularProgressIndicator
-import bacabareng.source.local.isLocal
 
 /** The side padding `PagerTransitionHolder` gave the same transition view. */
 private const val TRANSITION_SIDE_PADDING = 64

@@ -9,11 +9,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import dev.icerock.moko.resources.StringResource
 import bacabareng.core.common.preference.CheckboxState
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.LabeledCheckbox
 import bacabareng.presentation.core.i18n.stringResource
+import dev.icerock.moko.resources.StringResource
 
 @Composable
 fun DeleteLibraryMangaDialog(

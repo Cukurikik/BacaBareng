@@ -47,22 +47,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.presentation.components.DropdownMenu
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
-import com.bacabareng.presentation.track.components.TrackLogoIcon
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.MoreVert
+import bacabareng.icons.materialsymbols.roundedfilled.VisibilityOff
+import bacabareng.presentation.core.i18n.stringResource
 import com.bacabareng.app.data.track.Tracker
 import com.bacabareng.app.ui.manga.track.TrackItem
 import com.bacabareng.app.util.lang.toJavaLocalDate
 import com.bacabareng.app.util.lang.toLocalDate
 import com.bacabareng.app.util.system.copyToClipboard
-import kotlinx.datetime.toJavaLocalDate
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.rounded.MoreVert
-import bacabareng.icons.materialsymbols.roundedfilled.VisibilityOff
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.components.DropdownMenu
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import com.bacabareng.presentation.track.components.TrackLogoIcon
+import dev.icerock.moko.resources.StringResource
 import java.time.format.DateTimeFormatter
+import kotlinx.datetime.toJavaLocalDate
 
 @Composable
 fun TrackInfoDialogHome(

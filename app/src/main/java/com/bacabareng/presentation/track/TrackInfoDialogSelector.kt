@@ -31,8 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.ScrollbarLazyColumn
 import bacabareng.presentation.core.components.WheelNumberPicker
@@ -40,6 +38,8 @@ import bacabareng.presentation.core.components.WheelTextPicker
 import bacabareng.presentation.core.components.material.AlertDialogContent
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import dev.icerock.moko.resources.StringResource
 
 @Composable
 fun TrackStatusSelector(

@@ -1,9 +1,9 @@
 package com.bacabareng.app.extension.model
 
-import com.bacabareng.app.source.Source
 import bacabareng.domain.extension.model.ContentWarning
 import bacabareng.domain.extension.model.ExtensionStore
 import bacabareng.domain.source.model.StubSource
+import com.bacabareng.app.source.Source
 
 sealed interface Extension {
 

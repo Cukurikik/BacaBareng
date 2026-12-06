@@ -1,5 +1,6 @@
 package com.bacabareng.app.data.track.mangaupdates
 
+import bacabareng.domain.track.model.Track as DomainTrack
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.mangaupdates.MangaUpdates.Companion.READING_LIST
 import com.bacabareng.app.data.track.mangaupdates.MangaUpdates.Companion.WISH_LIST
@@ -29,7 +30,6 @@ import kotlinx.serialization.json.putJsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
-import bacabareng.domain.track.model.Track as DomainTrack
 
 class MangaUpdatesApi(
     private val client: OkHttpClient,

@@ -1,7 +1,5 @@
 package com.bacabareng.app.data.backup.models
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.protobuf.ProtoNumber
 import bacabareng.core.common.extensions.JsonObjectEmptyBytes
 import bacabareng.core.common.extensions.toByteArray
 import bacabareng.core.common.extensions.toEpochMillisOrZero
@@ -9,6 +7,8 @@ import bacabareng.core.common.extensions.toInstantOrNull
 import bacabareng.core.common.extensions.toJsonObject
 import bacabareng.domain.chapter.model.Chapter
 import kotlin.time.Instant
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.protobuf.ProtoNumber
 
 @Serializable
 class BackupChapter(

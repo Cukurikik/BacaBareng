@@ -1,5 +1,16 @@
 package com.bacabareng.app.data.track.kitsu
 
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.track.model.Track as DomainTrack
+import bacabareng.graphql.kitsu.KitsuAddLibMangaMutation
+import bacabareng.graphql.kitsu.KitsuDeleteLibEntryMutation
+import bacabareng.graphql.kitsu.KitsuFindLibMangaQuery
+import bacabareng.graphql.kitsu.KitsuGetCurrentAccountQuery
+import bacabareng.graphql.kitsu.KitsuGetMangaDetailsByIdQuery
+import bacabareng.graphql.kitsu.KitsuGetMangaDetailsBySlugQuery
+import bacabareng.graphql.kitsu.KitsuSearchMangaByTitleQuery
+import bacabareng.graphql.kitsu.KitsuUpdateLibMangaMutation
+import bacabareng.graphql.kitsu.type.MangaSubtypeEnum
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.network.okHttpClient
@@ -13,25 +24,14 @@ import com.bacabareng.app.network.awaitSuccess
 import com.bacabareng.app.network.dataOrElse
 import com.bacabareng.app.network.interceptor.rateLimit
 import com.bacabareng.app.network.parseAs
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import bacabareng.graphql.kitsu.KitsuAddLibMangaMutation
-import bacabareng.graphql.kitsu.KitsuDeleteLibEntryMutation
-import bacabareng.graphql.kitsu.KitsuFindLibMangaQuery
-import bacabareng.graphql.kitsu.KitsuGetCurrentAccountQuery
-import bacabareng.graphql.kitsu.KitsuGetMangaDetailsByIdQuery
-import bacabareng.graphql.kitsu.KitsuGetMangaDetailsBySlugQuery
-import bacabareng.graphql.kitsu.KitsuSearchMangaByTitleQuery
-import bacabareng.graphql.kitsu.KitsuUpdateLibMangaMutation
-import bacabareng.graphql.kitsu.type.MangaSubtypeEnum
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
-import bacabareng.core.common.util.system.logcat
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
-import bacabareng.domain.track.model.Track as DomainTrack
 
 class KitsuApi(
     private val trackerId: Long,

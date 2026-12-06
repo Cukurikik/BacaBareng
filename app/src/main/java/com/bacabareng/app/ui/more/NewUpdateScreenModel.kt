@@ -5,14 +5,7 @@ import android.content.Intent
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Assisted
-import dev.zacsweers.metro.AssistedFactory
-import dev.zacsweers.metro.AssistedInject
-import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
-import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import com.bacabareng.domain.base.BasePreferences
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.extension.util.ExtensionInstaller
 import com.bacabareng.app.network.GET
 import com.bacabareng.app.network.NetworkHelper
@@ -22,6 +15,15 @@ import com.bacabareng.app.network.newCachelessCallWithProgress
 import com.bacabareng.app.util.storage.getUriCompat
 import com.bacabareng.app.util.storage.saveTo
 import com.bacabareng.app.util.system.startActivityOrToast
+import com.bacabareng.domain.base.BasePreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,8 +33,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.core.common.util.system.logcat
-import java.io.File
 
 @AssistedInject
 class NewUpdateScreenModel(

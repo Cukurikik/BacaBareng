@@ -1,12 +1,12 @@
 package bacabareng.domain.category.interactor
 
-import dev.zacsweers.metro.Inject
-import logcat.LogPriority
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.category.repository.CategoryRepository
 import bacabareng.domain.download.service.DownloadPreferences
 import bacabareng.domain.library.service.LibraryPreferences
+import dev.zacsweers.metro.Inject
+import logcat.LogPriority
 
 @Inject
 class DeleteCategory(

@@ -1,10 +1,10 @@
 package bacabareng.domain.chapter.interactor
 
-import dev.zacsweers.metro.Inject
-import logcat.LogPriority
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.chapter.model.ChapterUpdate
 import bacabareng.domain.chapter.repository.ChapterRepository
+import dev.zacsweers.metro.Inject
+import logcat.LogPriority
 
 @Inject
 class UpdateChapter(

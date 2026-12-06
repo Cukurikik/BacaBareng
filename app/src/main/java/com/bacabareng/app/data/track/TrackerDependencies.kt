@@ -1,11 +1,11 @@
 package com.bacabareng.app.data.track
 
 import android.content.Context
-import dev.zacsweers.metro.Inject
+import bacabareng.domain.track.interactor.UpsertTrack
+import com.bacabareng.app.network.NetworkHelper
 import com.bacabareng.domain.track.interactor.AddTracks
 import com.bacabareng.domain.track.service.TrackPreferences
-import com.bacabareng.app.network.NetworkHelper
-import bacabareng.domain.track.interactor.UpsertTrack
+import dev.zacsweers.metro.Inject
 
 @Inject
 class TrackerDependencies(

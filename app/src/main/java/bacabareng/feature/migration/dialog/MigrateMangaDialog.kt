@@ -19,31 +19,31 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastForEach
 import androidx.lifecycle.ViewModel
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.migration.models.MigrationFlag
+import bacabareng.domain.migration.usecases.MigrateMangaUseCase
+import bacabareng.feature.common.utils.getLabel
+import bacabareng.i18n.MR
+import bacabareng.presentation.core.components.LabeledCheckbox
+import bacabareng.presentation.core.components.material.padding
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.screens.LoadingScreen
+import com.bacabareng.app.data.cache.CoverCache
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.domain.manga.model.hasCustomCover
+import com.bacabareng.domain.source.service.SourcePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.bacabareng.domain.manga.model.hasCustomCover
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.app.data.cache.CoverCache
-import com.bacabareng.app.data.download.DownloadManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import bacabareng.domain.migration.models.MigrationFlag
-import bacabareng.domain.migration.usecases.MigrateMangaUseCase
-import bacabareng.feature.common.utils.getLabel
-import bacabareng.domain.manga.model.Manga
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.LabeledCheckbox
-import bacabareng.presentation.core.components.material.padding
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.presentation.core.screens.LoadingScreen
 
 @Composable
 internal fun MigrateMangaDialog(

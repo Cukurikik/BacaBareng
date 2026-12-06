@@ -11,12 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
-import com.bacabareng.presentation.library.components.CommonMangaItemDefaults
-import com.bacabareng.presentation.library.components.MangaComfortableGridItem
-import kotlinx.coroutines.flow.StateFlow
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaCover
 import bacabareng.presentation.core.util.plus
+import com.bacabareng.presentation.library.components.CommonMangaItemDefaults
+import com.bacabareng.presentation.library.components.MangaComfortableGridItem
+import kotlinx.coroutines.flow.StateFlow
 
 @Composable
 fun BrowseSourceComfortableGrid(

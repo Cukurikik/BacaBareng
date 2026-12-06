@@ -1,12 +1,12 @@
 package com.bacabareng.app.data.backup
 
 import android.net.Uri
-import dev.zacsweers.metro.Inject
+import bacabareng.domain.source.service.SourceManager
 import com.bacabareng.app.data.backup.models.BackupTracking
 import com.bacabareng.app.data.track.TrackerManager
+import dev.zacsweers.metro.Inject
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
-import bacabareng.domain.source.service.SourceManager
 
 @Inject
 class BackupFileValidator(

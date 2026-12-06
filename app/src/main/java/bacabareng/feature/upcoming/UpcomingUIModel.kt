@@ -1,7 +1,7 @@
 package bacabareng.feature.upcoming
 
-import kotlinx.datetime.LocalDate
 import bacabareng.domain.manga.model.Manga
+import kotlinx.datetime.LocalDate
 
 sealed interface UpcomingUIModel {
     val key: String

@@ -19,8 +19,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.core.net.toUri
-import com.bacabareng.domain.base.BasePreferences
-import com.bacabareng.presentation.more.settings.Preference
+import bacabareng.app.di.appGraph
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.navigation.ClearDatabaseRoute
+import bacabareng.core.navigation.DebugInfoRoute
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.core.navigation.OnboardingRoute
+import bacabareng.domain.library.service.LibraryPreferences
+import bacabareng.i18n.MR
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.collectAsState
 import com.bacabareng.app.data.library.MetadataUpdateWorker
 import com.bacabareng.app.network.NetworkPreferences
 import com.bacabareng.app.network.PREF_DOH_360
@@ -42,23 +50,15 @@ import com.bacabareng.app.util.system.setDefaultSettings
 import com.bacabareng.app.util.system.startActivityOrToast
 import com.bacabareng.app.util.system.toast
 import com.bacabareng.app.util.system.workManager
+import com.bacabareng.domain.base.BasePreferences
+import com.bacabareng.presentation.more.settings.Preference
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import logcat.LogPriority
-import bacabareng.app.di.appGraph
-import bacabareng.core.navigation.ClearDatabaseRoute
-import bacabareng.core.navigation.DebugInfoRoute
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.core.navigation.OnboardingRoute
 import okhttp3.Headers
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.library.service.LibraryPreferences
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.presentation.core.util.collectAsState
-import java.io.File
 
 @Serializable
 data object SettingsAdvancedScreen : SearchableSettings {

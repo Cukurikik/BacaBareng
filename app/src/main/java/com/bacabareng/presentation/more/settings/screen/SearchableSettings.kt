@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.navigation3.runtime.NavKey
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.presentation.more.settings.Preference
-import com.bacabareng.presentation.more.settings.PreferenceScaffold
 import bacabareng.core.navigation.LocalBackButtonVisibility
 import bacabareng.core.navigation.LocalNavigator
+import com.bacabareng.presentation.more.settings.Preference
+import com.bacabareng.presentation.more.settings.PreferenceScaffold
+import dev.icerock.moko.resources.StringResource
 
 interface SearchableSettings : NavKey {
 

@@ -3,16 +3,6 @@ package bacabareng.data.manga
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
-import logcat.LogPriority
 import bacabareng.core.common.util.lang.toLong
 import bacabareng.core.common.util.system.logcat
 import bacabareng.data.Database
@@ -25,7 +15,17 @@ import bacabareng.domain.manga.model.MangaRemoteUpdate
 import bacabareng.domain.manga.model.MangaUpdate
 import bacabareng.domain.manga.model.MangaWithChapterCount
 import bacabareng.domain.manga.repository.MangaRepository
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import logcat.LogPriority
 
 @Inject
 @SingleIn(AppScope::class)

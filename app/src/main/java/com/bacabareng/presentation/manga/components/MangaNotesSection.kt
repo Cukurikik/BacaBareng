@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.EditNote
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Button
 import bacabareng.presentation.core.components.material.ButtonDefaults
 import bacabareng.presentation.core.components.material.padding

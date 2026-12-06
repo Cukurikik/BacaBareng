@@ -1,20 +1,20 @@
 package bacabareng.data.release
 
 import android.os.Build
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.domain.release.interactor.GetApplicationRelease
+import bacabareng.domain.release.model.Release
+import bacabareng.domain.release.service.ReleaseService
 import com.bacabareng.app.network.GET
 import com.bacabareng.app.network.NetworkHelper
 import com.bacabareng.app.network.awaitSuccess
 import com.bacabareng.app.network.parseAs
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import bacabareng.domain.release.interactor.GetApplicationRelease
-import bacabareng.domain.release.model.Release
-import bacabareng.domain.release.service.ReleaseService
 
 @Inject
 @SingleIn(AppScope::class)

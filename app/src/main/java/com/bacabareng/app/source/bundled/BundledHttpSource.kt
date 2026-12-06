@@ -1,10 +1,10 @@
 package com.bacabareng.app.source.bundled
 
+import bacabareng.domain.extension.model.ContentWarning
 import com.bacabareng.app.network.GET
 import com.bacabareng.app.network.awaitSuccess
 import com.bacabareng.app.source.online.HttpSource
 import com.bacabareng.app.util.asJsoup
-import bacabareng.domain.extension.model.ContentWarning
 import org.jsoup.nodes.Document
 
 /**

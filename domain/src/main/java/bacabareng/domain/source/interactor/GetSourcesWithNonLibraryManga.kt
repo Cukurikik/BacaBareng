@@ -1,9 +1,9 @@
 package bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.source.model.SourceWithCount
 import bacabareng.domain.source.repository.SourceRepository
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
 
 @Inject
 class GetSourcesWithNonLibraryManga(

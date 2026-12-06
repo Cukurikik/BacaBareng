@@ -21,26 +21,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Assisted
-import dev.zacsweers.metro.AssistedFactory
-import dev.zacsweers.metro.AssistedInject
-import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
-import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.WarningBanner
-import com.bacabareng.app.data.backup.BackupFileValidator
-import com.bacabareng.app.data.backup.restore.BackupRestoreWorker
-import com.bacabareng.app.data.backup.restore.RestoreOptions
-import com.bacabareng.app.util.system.DeviceUtil
-import com.bacabareng.app.util.system.workManager
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.LabeledCheckbox
@@ -49,6 +29,26 @@ import bacabareng.presentation.core.components.SectionCard
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.data.backup.BackupFileValidator
+import com.bacabareng.app.data.backup.restore.BackupRestoreWorker
+import com.bacabareng.app.data.backup.restore.RestoreOptions
+import com.bacabareng.app.util.system.DeviceUtil
+import com.bacabareng.app.util.system.workManager
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.WarningBanner
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 @Composable
 fun RestoreBackupScreen(uri: String) {

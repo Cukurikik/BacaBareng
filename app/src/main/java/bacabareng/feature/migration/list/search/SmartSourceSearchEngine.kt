@@ -1,11 +1,11 @@
 package bacabareng.feature.migration.list.search
 
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.toDomainManga
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.model.SManga
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import bacabareng.domain.manga.model.toDomainManga
-import bacabareng.domain.manga.model.Manga
 
 class SmartSourceSearchEngine(extraSearchParams: String?) : BaseSmartSearchEngine<SManga>(extraSearchParams) {
 

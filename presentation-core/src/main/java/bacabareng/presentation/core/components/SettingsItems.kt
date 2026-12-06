@@ -44,16 +44,15 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import dev.icerock.moko.resources.StringResource
+import bacabareng.core.common.preference.Preference
+import bacabareng.core.common.preference.TriState
+import bacabareng.core.common.preference.toggle
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.ArrowDownward
 import bacabareng.icons.materialsymbols.rounded.ArrowUpward
 import bacabareng.icons.materialsymbols.rounded.CheckBoxOutlineBlank
 import bacabareng.icons.materialsymbols.roundedfilled.CheckBox
 import bacabareng.icons.materialsymbols.roundedfilled.DisabledByDefault
-import bacabareng.core.common.preference.Preference
-import bacabareng.core.common.preference.TriState
-import bacabareng.core.common.preference.toggle
 import bacabareng.presentation.core.components.material.DISABLED_ALPHA
 import bacabareng.presentation.core.components.material.Slider
 import bacabareng.presentation.core.components.material.padding
@@ -61,6 +60,7 @@ import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.theme.header
 import bacabareng.presentation.core.util.collectAsState
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import dev.icerock.moko.resources.StringResource
 
 object SettingsItemsPaddings {
     val Horizontal = 24.dp

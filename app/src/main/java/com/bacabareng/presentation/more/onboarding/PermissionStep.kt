@@ -34,17 +34,17 @@ import androidx.core.net.toUri
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.bacabareng.presentation.util.rememberRequestPackageInstallsPermissionState
-import com.bacabareng.app.util.system.launchRequestPackageInstallsPermission
-import com.bacabareng.app.util.system.startActivityOrToast
-import com.bacabareng.app.util.system.telemetryIncluded
 import bacabareng.app.di.appGraph
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Check
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.app.util.system.launchRequestPackageInstallsPermission
+import com.bacabareng.app.util.system.startActivityOrToast
+import com.bacabareng.app.util.system.telemetryIncluded
+import com.bacabareng.presentation.util.rememberRequestPackageInstallsPermissionState
 
 internal class PermissionStep : OnboardingStep {
 

@@ -2,10 +2,10 @@ package com.bacabareng.app.data.track.myanimelist
 
 import com.bacabareng.app.data.track.myanimelist.dto.MALOAuth
 import com.bacabareng.app.network.parseAs
+import java.io.IOException
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.io.IOException
 
 class MyAnimeListInterceptor(
     private val myanimelist: MyAnimeList,

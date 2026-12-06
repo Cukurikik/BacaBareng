@@ -34,6 +34,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import bacabareng.core.common.util.system.logcat
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.automirroredrounded.ArrowBack
+import bacabareng.icons.materialsymbols.automirroredrounded.ArrowForward
+import bacabareng.icons.materialsymbols.rounded.Close
+import bacabareng.icons.materialsymbols.rounded.TabClose
+import bacabareng.presentation.core.components.material.Scaffold
+import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.BuildConfig
+import com.bacabareng.app.util.system.getHtml
+import com.bacabareng.app.util.system.setDefaultSettings
+import com.bacabareng.app.util.system.setUserAgent
+import com.bacabareng.app.util.system.toast
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.AppBarActions
+import com.bacabareng.presentation.components.WarningBanner
 import com.kevinnzou.web.AccompanistWebChromeClient
 import com.kevinnzou.web.AccompanistWebViewClient
 import com.kevinnzou.web.LoadingState
@@ -41,25 +58,8 @@ import com.kevinnzou.web.WebContent
 import com.kevinnzou.web.WebView
 import com.kevinnzou.web.WebViewNavigator
 import com.kevinnzou.web.WebViewState
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.AppBarActions
-import com.bacabareng.presentation.components.WarningBanner
-import com.bacabareng.app.BuildConfig
-import com.bacabareng.app.util.system.getHtml
-import com.bacabareng.app.util.system.setDefaultSettings
-import com.bacabareng.app.util.system.setUserAgent
-import com.bacabareng.app.util.system.toast
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.automirroredrounded.ArrowBack
-import bacabareng.icons.materialsymbols.automirroredrounded.ArrowForward
-import bacabareng.icons.materialsymbols.rounded.Close
-import bacabareng.icons.materialsymbols.rounded.TabClose
-import bacabareng.core.common.util.system.logcat
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.material.Scaffold
-import bacabareng.presentation.core.i18n.stringResource
 
 class WebViewWindow(webContent: WebContent, val navigator: WebViewNavigator) {
     var state by mutableStateOf(WebViewState(webContent))

@@ -1,15 +1,15 @@
 package bacabareng.data.source
 
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
+import bacabareng.data.Database
+import bacabareng.data.subscribeToList
+import bacabareng.domain.source.model.StubSource
+import bacabareng.domain.source.repository.StubSourceRepository
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
-import bacabareng.data.Database
-import bacabareng.data.subscribeToList
-import bacabareng.domain.source.model.StubSource
-import bacabareng.domain.source.repository.StubSourceRepository
 
 @Inject
 @SingleIn(AppScope::class)

@@ -39,7 +39,21 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import dev.icerock.moko.resources.StringResource
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.Eyeglasses2
+import bacabareng.icons.materialsymbols.rounded.Settings
+import bacabareng.presentation.core.components.ScrollbarLazyColumn
+import bacabareng.presentation.core.components.material.Scaffold
+import bacabareng.presentation.core.components.material.padding
+import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.extension.model.Extension
+import com.bacabareng.app.source.ConfigurableSource
+import com.bacabareng.app.source.displayName
+import com.bacabareng.app.ui.browse.extension.details.ExtensionDetailsViewModel
+import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.app.util.system.copyToClipboard
+import com.bacabareng.app.util.system.startActivityOrToast
 import com.bacabareng.domain.extension.interactor.ExtensionSourceItem
 import com.bacabareng.presentation.browse.components.ExtensionIcon
 import com.bacabareng.presentation.browse.components.ExtensionPill
@@ -49,21 +63,7 @@ import com.bacabareng.presentation.components.AppBarActions
 import com.bacabareng.presentation.components.WarningBanner
 import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.TrailingWidgetBuffer
-import com.bacabareng.app.extension.model.Extension
-import com.bacabareng.app.source.ConfigurableSource
-import com.bacabareng.app.source.displayName
-import com.bacabareng.app.ui.browse.extension.details.ExtensionDetailsViewModel
-import com.bacabareng.app.util.system.LocaleHelper
-import com.bacabareng.app.util.system.copyToClipboard
-import com.bacabareng.app.util.system.startActivityOrToast
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.rounded.Eyeglasses2
-import bacabareng.icons.materialsymbols.rounded.Settings
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.ScrollbarLazyColumn
-import bacabareng.presentation.core.components.material.Scaffold
-import bacabareng.presentation.core.components.material.padding
-import bacabareng.presentation.core.i18n.stringResource
+import dev.icerock.moko.resources.StringResource
 
 @Composable
 fun ExtensionDetailsScreen(

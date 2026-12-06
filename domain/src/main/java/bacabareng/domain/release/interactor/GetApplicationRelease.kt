@@ -1,8 +1,8 @@
 package bacabareng.domain.release.interactor
 
-import dev.zacsweers.metro.Inject
 import bacabareng.domain.release.model.Release
 import bacabareng.domain.release.service.ReleaseService
+import dev.zacsweers.metro.Inject
 
 @Inject
 class GetApplicationRelease(

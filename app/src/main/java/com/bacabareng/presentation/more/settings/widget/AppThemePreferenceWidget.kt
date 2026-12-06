@@ -40,17 +40,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
-import com.bacabareng.domain.ui.model.AppTheme
-import com.bacabareng.presentation.manga.components.MangaCover
-import com.bacabareng.presentation.theme.BacaBarengTheme
-import com.bacabareng.app.util.system.DeviceUtil
-import com.bacabareng.app.util.system.isDynamicColorAvailable
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.roundedfilled.CheckCircle
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.app.util.system.DeviceUtil
+import com.bacabareng.app.util.system.isDynamicColorAvailable
+import com.bacabareng.domain.ui.model.AppTheme
+import com.bacabareng.presentation.manga.components.MangaCover
+import com.bacabareng.presentation.theme.BacaBarengTheme
 
 @Composable
 internal fun AppThemePreferenceWidget(

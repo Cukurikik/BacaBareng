@@ -1,11 +1,11 @@
 package bacabareng.domain.source.repository
 
 import androidx.paging.PagingSource
-import com.bacabareng.app.source.model.FilterList
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.source.model.Source
 import bacabareng.domain.source.model.SourceWithCount
+import com.bacabareng.app.source.model.FilterList
+import kotlinx.coroutines.flow.Flow
 
 typealias SourcePagingSource = PagingSource<Long, Manga>
 

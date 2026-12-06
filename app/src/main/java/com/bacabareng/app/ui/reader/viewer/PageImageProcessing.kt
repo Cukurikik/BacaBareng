@@ -1,9 +1,9 @@
 package com.bacabareng.app.ui.reader.viewer
 
+import bacabareng.core.common.util.system.ImageUtil
 import com.bacabareng.app.ui.reader.model.InsertPage
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import okio.BufferedSource
-import bacabareng.core.common.util.system.ImageUtil
 
 /**
  * The image of [page] as a pager shows it: a wide page rotated to fit or split in two, the half on the reading

@@ -7,9 +7,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.app.ui.reader.ReaderActivity
 import bacabareng.core.navigation.GlobalSearchRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.MangaRoute
@@ -17,6 +14,9 @@ import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.LoadingScreen
+import com.bacabareng.app.ui.reader.ReaderActivity
+import com.bacabareng.presentation.components.AppBar
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
 fun DeepLinkScreen(query: String) {

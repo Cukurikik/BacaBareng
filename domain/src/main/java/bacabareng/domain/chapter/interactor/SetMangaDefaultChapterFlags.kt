@@ -1,10 +1,10 @@
 package bacabareng.domain.chapter.interactor
 
-import dev.zacsweers.metro.Inject
 import bacabareng.domain.library.service.LibraryPreferences
 import bacabareng.domain.manga.interactor.GetFavorites
 import bacabareng.domain.manga.interactor.SetMangaChapterFlags
 import bacabareng.domain.manga.model.Manga
+import dev.zacsweers.metro.Inject
 
 @Inject
 class SetMangaDefaultChapterFlags(

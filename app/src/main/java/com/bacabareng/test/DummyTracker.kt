@@ -1,10 +1,12 @@
 package com.bacabareng.test
 
-import dev.icerock.moko.resources.StringResource
+import bacabareng.domain.track.model.Track
+import bacabareng.i18n.MR
 import com.bacabareng.app.R
 import com.bacabareng.app.data.track.RefreshResult
 import com.bacabareng.app.data.track.Tracker
 import com.bacabareng.app.data.track.model.TrackSearch
+import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,8 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import okhttp3.OkHttpClient
-import bacabareng.domain.track.model.Track
-import bacabareng.i18n.MR
 
 data class DummyTracker(
     override val id: Long,

@@ -6,19 +6,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
-import com.bacabareng.presentation.more.settings.Preference
-import com.bacabareng.app.core.security.PrivacyPreferences
-import com.bacabareng.app.core.security.SecurityPreferences
-import com.bacabareng.app.util.system.AuthenticatorUtil.authenticate
-import com.bacabareng.app.util.system.AuthenticatorUtil.isAuthenticationSupported
-import com.bacabareng.app.util.system.telemetryIncluded
-import kotlinx.serialization.Serializable
 import bacabareng.app.di.appGraph
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.core.security.PrivacyPreferences
+import com.bacabareng.app.core.security.SecurityPreferences
+import com.bacabareng.app.util.system.AuthenticatorUtil.authenticate
+import com.bacabareng.app.util.system.AuthenticatorUtil.isAuthenticationSupported
+import com.bacabareng.app.util.system.telemetryIncluded
+import com.bacabareng.presentation.more.settings.Preference
+import kotlinx.serialization.Serializable
 
 @Serializable
 data object SettingsSecurityScreen : SearchableSettings {

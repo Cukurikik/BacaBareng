@@ -12,6 +12,7 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentSanitizer
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.extension.model.InstallStep
 import com.bacabareng.app.util.lang.use
 import com.bacabareng.app.util.system.getParcelableExtraCompat
@@ -22,7 +23,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import bacabareng.core.common.util.system.logcat
 
 class PackageInstallerInstaller(private val service: Service) : Installer(service) {
 

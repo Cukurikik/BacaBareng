@@ -1,9 +1,9 @@
 package com.bacabareng.domain.extension.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.source.service.SourcePreferences
 import com.bacabareng.app.extension.ExtensionManager
 import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 

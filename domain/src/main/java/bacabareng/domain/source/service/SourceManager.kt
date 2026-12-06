@@ -1,9 +1,9 @@
 package bacabareng.domain.source.service
 
+import bacabareng.domain.source.model.StubSource
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.online.HttpSource
 import kotlinx.coroutines.flow.Flow
-import bacabareng.domain.source.model.StubSource
 
 interface SourceManager {
 

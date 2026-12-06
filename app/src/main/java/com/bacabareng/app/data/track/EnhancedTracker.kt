@@ -1,9 +1,9 @@
 package com.bacabareng.app.data.track
 
-import com.bacabareng.app.data.track.model.TrackSearch
-import com.bacabareng.app.source.Source
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.track.model.Track
+import com.bacabareng.app.data.track.model.TrackSearch
+import com.bacabareng.app.source.Source
 
 /**
  * A tracker that will never prompt the user to manually bind an entry.

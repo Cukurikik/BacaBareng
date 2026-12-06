@@ -16,6 +16,8 @@ import androidx.core.view.children
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.viewpager.widget.ViewPager
+import bacabareng.app.di.appGraph
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.R
 import com.bacabareng.app.ui.reader.ReaderActivity
 import com.bacabareng.app.ui.reader.model.ChapterTransition
@@ -30,11 +32,9 @@ import com.bacabareng.app.ui.reader.viewer.Viewer
 import com.bacabareng.app.ui.reader.viewer.collectChanges
 import com.bacabareng.app.ui.reader.viewer.mouseWheelInput
 import com.bacabareng.app.ui.reader.viewer.position
+import kotlin.math.min
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import bacabareng.app.di.appGraph
-import bacabareng.core.common.util.system.logcat
-import kotlin.math.min
 
 /**
  * Implementation of a [Viewer] to display pages with a [ViewPager].

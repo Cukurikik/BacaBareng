@@ -1,11 +1,11 @@
 package com.bacabareng.app.util
 
-import com.bacabareng.domain.manga.interactor.UpdateManga
-import com.bacabareng.domain.manga.model.toSManga
-import com.bacabareng.app.data.cache.CoverCache
 import bacabareng.domain.manga.model.Manga
 import bacabareng.source.local.image.LocalCoverManager
 import bacabareng.source.local.isLocal
+import com.bacabareng.app.data.cache.CoverCache
+import com.bacabareng.domain.manga.interactor.UpdateManga
+import com.bacabareng.domain.manga.model.toSManga
 import java.io.InputStream
 
 fun Manga.removeCovers(coverCache: CoverCache) {

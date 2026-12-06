@@ -1,9 +1,9 @@
 package com.bacabareng.app.ui.reader.model
 
-import com.bacabareng.app.ui.reader.loader.PageLoader
-import kotlinx.coroutines.flow.MutableStateFlow
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.chapter.model.Chapter
+import com.bacabareng.app.ui.reader.loader.PageLoader
+import kotlinx.coroutines.flow.MutableStateFlow
 
 data class ReaderChapter(private val loadedChapter: Chapter) {
 

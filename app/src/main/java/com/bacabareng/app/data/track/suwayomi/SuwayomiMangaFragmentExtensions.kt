@@ -1,7 +1,7 @@
 package com.bacabareng.app.data.track.suwayomi
 
-import com.bacabareng.app.data.track.model.TrackSearch
 import bacabareng.graphql.suwayomi.fragment.MangaFragment
+import com.bacabareng.app.data.track.model.TrackSearch
 
 internal fun MangaFragment.toTrackSearch(trackId: Long, baseUrl: String): TrackSearch {
     val manga = this

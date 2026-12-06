@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.bacabareng.app.ui.library.LibraryItem
 import bacabareng.domain.library.model.LibraryManga
 import bacabareng.domain.manga.model.MangaCover
+import com.bacabareng.app.ui.library.LibraryItem
 
 @Composable
 internal fun LibraryCompactGrid(

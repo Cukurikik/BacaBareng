@@ -2,14 +2,14 @@ package com.bacabareng.app.ui.reader.setting
 
 import android.content.pm.ActivityInfo
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.icerock.moko.resources.StringResource
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Mobile
 import bacabareng.icons.materialsymbols.rounded.MobileLandscape
 import bacabareng.icons.materialsymbols.rounded.MobileLockLandscape
 import bacabareng.icons.materialsymbols.rounded.MobileLockPortrait
 import bacabareng.icons.materialsymbols.rounded.MobileRotate
-import bacabareng.i18n.MR
+import dev.icerock.moko.resources.StringResource
 
 enum class ReaderOrientation(
     val flag: Int,

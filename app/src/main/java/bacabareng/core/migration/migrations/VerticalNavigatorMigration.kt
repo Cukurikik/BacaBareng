@@ -1,15 +1,15 @@
 package bacabareng.core.migration.migrations
 
+import bacabareng.core.common.preference.PreferenceStore
+import bacabareng.core.migration.Migration
+import bacabareng.core.migration.MigrationContext
+import com.bacabareng.app.ui.reader.setting.ReaderPreferences
+import com.bacabareng.app.ui.reader.setting.ReadingMode
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoSet
 import dev.zacsweers.metro.Inject
-import com.bacabareng.app.ui.reader.setting.ReaderPreferences
-import com.bacabareng.app.ui.reader.setting.ReadingMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import bacabareng.core.migration.Migration
-import bacabareng.core.migration.MigrationContext
-import bacabareng.core.common.preference.PreferenceStore
 
 @Inject
 @ContributesIntoSet(AppScope::class)

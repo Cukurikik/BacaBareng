@@ -1,11 +1,11 @@
 package bacabareng.domain.track.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.Flow
-import logcat.LogPriority
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.track.model.Track
 import bacabareng.domain.track.repository.TrackRepository
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
+import logcat.LogPriority
 
 @Inject
 class GetTracks(

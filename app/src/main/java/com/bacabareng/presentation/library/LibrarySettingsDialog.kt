@@ -15,12 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import com.bacabareng.presentation.components.TabbedDialog
-import com.bacabareng.presentation.components.TabbedDialogPaddings
-import com.bacabareng.app.ui.library.LibrarySettingsViewModel
-import com.bacabareng.app.util.system.isReleaseBuildType
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.rounded.Refresh
 import bacabareng.core.common.preference.TriState
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.library.model.LibraryDisplayMode
@@ -28,6 +22,8 @@ import bacabareng.domain.library.model.LibrarySort
 import bacabareng.domain.library.model.sort
 import bacabareng.domain.library.service.LibraryPreferences
 import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.Refresh
 import bacabareng.presentation.core.components.BaseSortItem
 import bacabareng.presentation.core.components.CheckboxItem
 import bacabareng.presentation.core.components.HeadingItem
@@ -37,6 +33,10 @@ import bacabareng.presentation.core.components.SortItem
 import bacabareng.presentation.core.components.TriStateItem
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.ui.library.LibrarySettingsViewModel
+import com.bacabareng.app.util.system.isReleaseBuildType
+import com.bacabareng.presentation.components.TabbedDialog
+import com.bacabareng.presentation.components.TabbedDialogPaddings
 
 @Composable
 fun LibrarySettingsDialog(

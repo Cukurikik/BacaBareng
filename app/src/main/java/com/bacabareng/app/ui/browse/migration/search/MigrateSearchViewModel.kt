@@ -1,6 +1,14 @@
 package com.bacabareng.app.ui.browse.migration.search
 
 import androidx.lifecycle.viewModelScope
+import bacabareng.domain.manga.interactor.GetManga
+import bacabareng.domain.manga.interactor.NetworkToLocalManga
+import bacabareng.domain.source.service.SourceManager
+import com.bacabareng.app.extension.ExtensionManager
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.ui.browse.source.globalsearch.SearchItemResult
+import com.bacabareng.app.ui.browse.source.globalsearch.SearchViewModel
+import com.bacabareng.domain.source.service.SourcePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -8,15 +16,7 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.app.extension.ExtensionManager
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.ui.browse.source.globalsearch.SearchItemResult
-import com.bacabareng.app.ui.browse.source.globalsearch.SearchViewModel
 import kotlinx.coroutines.launch
-import bacabareng.domain.manga.interactor.GetManga
-import bacabareng.domain.manga.interactor.NetworkToLocalManga
-import bacabareng.domain.source.service.SourceManager
 
 @AssistedInject
 class MigrateSearchViewModel(

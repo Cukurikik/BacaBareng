@@ -12,11 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.LabeledCheckbox
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 @Composable
 fun HistoryDeleteDialog(

@@ -21,17 +21,17 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
+import bacabareng.core.common.Constants
 import bacabareng.core.navigation.LocalNavigator
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.OpenInNew
 import bacabareng.icons.simpleicons.Github
 import bacabareng.icons.simpleicons.SimpleIcons
-import bacabareng.core.common.Constants
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
 
 @Composable
 fun SupportUsScreen() {

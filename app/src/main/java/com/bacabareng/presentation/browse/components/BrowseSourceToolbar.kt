@@ -7,22 +7,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import bacabareng.domain.library.model.LibraryDisplayMode
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.automirroredroundedfilled.ViewList
+import bacabareng.icons.materialsymbols.roundedfilled.ViewCompact
+import bacabareng.icons.materialsymbols.roundedfilled.ViewModule
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.source.local.LocalSource
+import com.bacabareng.app.source.ConfigurableSource
+import com.bacabareng.app.source.Source
 import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.components.AppBarActions
 import com.bacabareng.presentation.components.AppBarTitle
 import com.bacabareng.presentation.components.DropdownMenu
 import com.bacabareng.presentation.components.RadioMenuItem
 import com.bacabareng.presentation.components.SearchToolbar
-import com.bacabareng.app.source.ConfigurableSource
-import com.bacabareng.app.source.Source
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.automirroredroundedfilled.ViewList
-import bacabareng.icons.materialsymbols.roundedfilled.ViewCompact
-import bacabareng.icons.materialsymbols.roundedfilled.ViewModule
-import bacabareng.domain.library.model.LibraryDisplayMode
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.source.local.LocalSource
 
 @Composable
 fun BrowseSourceToolbar(

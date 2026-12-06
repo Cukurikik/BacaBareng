@@ -12,11 +12,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
-import com.bacabareng.presentation.components.TabbedDialog
-import com.bacabareng.presentation.components.TabbedDialogPaddings
-import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
+import com.bacabareng.presentation.components.TabbedDialog
+import com.bacabareng.presentation.components.TabbedDialogPaddings
 
 @Composable
 fun ReaderSettingsDialog(

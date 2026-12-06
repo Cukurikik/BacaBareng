@@ -1,23 +1,23 @@
 package bacabareng.data.source
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.model.FilterList
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import bacabareng.data.Database
 import bacabareng.data.subscribeToList
 import bacabareng.domain.manga.interactor.NetworkToLocalManga
+import bacabareng.domain.source.model.Source as DomainSource
 import bacabareng.domain.source.model.SourceWithCount
 import bacabareng.domain.source.model.StubSource
 import bacabareng.domain.source.repository.SourcePagingSource
 import bacabareng.domain.source.repository.SourceRepository
 import bacabareng.domain.source.service.SourceManager
-import bacabareng.domain.source.model.Source as DomainSource
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.model.FilterList
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 
 @Inject
 @SingleIn(AppScope::class)

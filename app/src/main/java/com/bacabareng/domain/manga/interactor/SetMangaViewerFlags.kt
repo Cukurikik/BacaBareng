@@ -1,10 +1,10 @@
 package com.bacabareng.domain.manga.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.app.ui.reader.setting.ReaderOrientation
-import com.bacabareng.app.ui.reader.setting.ReadingMode
 import bacabareng.domain.manga.model.MangaUpdate
 import bacabareng.domain.manga.repository.MangaRepository
+import com.bacabareng.app.ui.reader.setting.ReaderOrientation
+import com.bacabareng.app.ui.reader.setting.ReadingMode
+import dev.zacsweers.metro.Inject
 
 @Inject
 class SetMangaViewerFlags(

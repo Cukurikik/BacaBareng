@@ -13,6 +13,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import bacabareng.app.di.appGraph
+import bacabareng.domain.history.model.HistoryWithRelations
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.DeleteSweep
+import bacabareng.presentation.core.components.FastScrollLazyColumn
+import bacabareng.presentation.core.components.ListGroupHeader
+import bacabareng.presentation.core.components.material.Scaffold
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.screens.EmptyScreen
+import bacabareng.presentation.core.screens.LoadingScreen
+import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.ui.history.HistoryViewModel
 import com.bacabareng.domain.ui.UiPreferences
 import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.components.AppBarActions
@@ -22,20 +35,7 @@ import com.bacabareng.presentation.components.relativeDateText
 import com.bacabareng.presentation.history.components.HistoryItem
 import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 import com.bacabareng.presentation.util.rememberIs24HourSystem
-import com.bacabareng.app.ui.history.HistoryViewModel
 import kotlinx.datetime.LocalDate
-import bacabareng.app.di.appGraph
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.rounded.DeleteSweep
-import bacabareng.domain.history.model.HistoryWithRelations
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.FastScrollLazyColumn
-import bacabareng.presentation.core.components.ListGroupHeader
-import bacabareng.presentation.core.components.material.Scaffold
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.presentation.core.screens.EmptyScreen
-import bacabareng.presentation.core.screens.LoadingScreen
-import bacabareng.presentation.core.util.collectAsState
 
 @Composable
 fun HistoryScreen(

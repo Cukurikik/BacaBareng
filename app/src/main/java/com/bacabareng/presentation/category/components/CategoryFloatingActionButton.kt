@@ -6,9 +6,9 @@ import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Add
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.shouldExpandFAB
 

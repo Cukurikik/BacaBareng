@@ -1,9 +1,9 @@
 package com.bacabareng.app.data.backup.create.creators
 
-import dev.zacsweers.metro.Inject
+import bacabareng.domain.extension.interactor.GetExtensionStores
 import com.bacabareng.app.data.backup.models.BackupExtensionStore
 import com.bacabareng.app.data.backup.models.backupExtensionStoreMapper
-import bacabareng.domain.extension.interactor.GetExtensionStores
+import dev.zacsweers.metro.Inject
 
 @Inject
 class ExtensionStoresBackupCreator(

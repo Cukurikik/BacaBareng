@@ -1,12 +1,12 @@
 package com.bacabareng.app.network
 
+import bacabareng.core.common.preference.Preference
+import bacabareng.core.common.preference.PreferenceStore
+import bacabareng.core.metro.IsDebugBuild
+import com.bacabareng.app.util.system.WebViewUtil
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import com.bacabareng.app.util.system.WebViewUtil
-import bacabareng.core.metro.IsDebugBuild
-import bacabareng.core.common.preference.Preference
-import bacabareng.core.common.preference.PreferenceStore
 
 @Inject
 @SingleIn(AppScope::class)

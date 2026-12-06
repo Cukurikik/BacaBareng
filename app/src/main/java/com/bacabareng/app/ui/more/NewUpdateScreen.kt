@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
-import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import com.bacabareng.presentation.more.NewUpdateScreen
-import com.bacabareng.app.util.system.openInBrowser
 import bacabareng.core.navigation.LocalNavigator
+import com.bacabareng.app.util.system.openInBrowser
+import com.bacabareng.presentation.more.NewUpdateScreen
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 
 @Composable
 fun NewUpdateScreen(

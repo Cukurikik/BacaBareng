@@ -4,22 +4,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.bacabareng.presentation.browse.SourceOptionsDialog
-import com.bacabareng.presentation.browse.SourcesScreen
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.TabContent
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import bacabareng.core.navigation.BrowseSourceRoute
 import bacabareng.core.navigation.GlobalSearchRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.SourcesFilterRoute
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.FilterList
 import bacabareng.icons.materialsymbols.rounded.TravelExplore
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.browse.SourceOptionsDialog
+import com.bacabareng.presentation.browse.SourcesScreen
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.TabContent
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun sourcesTab(): TabContent {

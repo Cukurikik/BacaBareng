@@ -1,9 +1,9 @@
 package com.bacabareng.app.data.track.kavita
 
-import dev.icerock.moko.resources.StringResource
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.domain.track.model.Track as DomainTrack
+import bacabareng.i18n.MR
 import com.bacabareng.app.R
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.BaseTracker
@@ -13,13 +13,13 @@ import com.bacabareng.app.data.track.model.TrackSearch
 import com.bacabareng.app.source.ConfigurableSource
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.sourcePreferences
+import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import java.security.MessageDigest
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.i18n.MR
-import java.security.MessageDigest
-import bacabareng.domain.track.model.Track as DomainTrack
 
 @Inject
 @SingleIn(AppScope::class)

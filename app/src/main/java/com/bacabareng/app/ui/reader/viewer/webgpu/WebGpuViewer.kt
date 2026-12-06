@@ -6,6 +6,8 @@ import android.os.SystemClock
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import bacabareng.app.di.appGraph
+import bacabareng.core.common.util.system.logcat
 import ca.mpreg.imagedecoder.ImageDecoder
 import ca.mpreg.webgpuviewer.closeTo
 import ca.mpreg.webgpuviewer.renderer.GainmapInput
@@ -50,6 +52,13 @@ import com.bacabareng.app.ui.reader.viewer.mouseWheelInput
 import com.bacabareng.app.ui.reader.viewer.position
 import com.bacabareng.app.util.system.createReaderThemeContext
 import com.bacabareng.app.util.system.readerBackgroundColor
+import java.io.FilterInputStream
+import java.lang.ref.WeakReference
+import java.util.TreeSet
+import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -64,15 +73,6 @@ import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.app.di.appGraph
-import bacabareng.core.common.util.system.logcat
-import java.io.FilterInputStream
-import java.lang.ref.WeakReference
-import java.util.TreeSet
-import java.util.concurrent.Executors
-import kotlin.math.abs
-import kotlin.math.min
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val STREAM_CHUNK = 1 shl 18
 

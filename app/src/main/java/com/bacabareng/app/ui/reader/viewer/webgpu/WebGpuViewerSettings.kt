@@ -41,20 +41,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import ca.mpreg.webgpuviewer.renderer.ImageFilterWgsl
-import ca.mpreg.webgpuviewer.renderer.Sampler
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.domain.manga.model.readerOrientation
-import com.bacabareng.domain.manga.model.readingMode
-import com.bacabareng.presentation.reader.settings.TapZonesItems
-import com.bacabareng.app.ui.reader.setting.ReaderOrientation
-import com.bacabareng.app.ui.reader.setting.ReaderPreferences
-import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
-import com.bacabareng.app.ui.reader.setting.ReadingMode
-import com.bacabareng.app.util.system.launchOrToast
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
-import logcat.LogPriority
+import bacabareng.core.common.preference.Preference
+import bacabareng.core.common.util.system.logcat
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Add
 import bacabareng.icons.materialsymbols.rounded.Delete
@@ -62,10 +51,6 @@ import bacabareng.icons.materialsymbols.rounded.DragHandle
 import bacabareng.icons.materialsymbols.rounded.KeyboardArrowDown
 import bacabareng.icons.materialsymbols.rounded.KeyboardArrowUp
 import bacabareng.icons.materialsymbols.rounded.Refresh
-import sh.calvin.reorderable.ReorderableColumn
-import bacabareng.core.common.preference.Preference
-import bacabareng.core.common.util.system.logcat
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.BaseSliderItem
 import bacabareng.presentation.core.components.CheckboxItem
 import bacabareng.presentation.core.components.HeadingItem
@@ -75,8 +60,23 @@ import bacabareng.presentation.core.components.SliderItem
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import ca.mpreg.webgpuviewer.renderer.ImageFilterWgsl
+import ca.mpreg.webgpuviewer.renderer.Sampler
+import com.bacabareng.app.ui.reader.setting.ReaderOrientation
+import com.bacabareng.app.ui.reader.setting.ReaderPreferences
+import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
+import com.bacabareng.app.ui.reader.setting.ReadingMode
+import com.bacabareng.app.util.system.launchOrToast
+import com.bacabareng.domain.manga.model.readerOrientation
+import com.bacabareng.domain.manga.model.readingMode
+import com.bacabareng.presentation.reader.settings.TapZonesItems
+import dev.icerock.moko.resources.StringResource
 import java.text.NumberFormat
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import logcat.LogPriority
+import sh.calvin.reorderable.ReorderableColumn
 
 @Composable
 internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {

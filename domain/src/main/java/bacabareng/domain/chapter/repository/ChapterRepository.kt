@@ -1,10 +1,10 @@
 package bacabareng.domain.chapter.repository
 
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.chapter.model.ChapterRemoteUpdate
 import bacabareng.domain.chapter.model.ChapterSummary
 import bacabareng.domain.chapter.model.ChapterUpdate
+import kotlinx.coroutines.flow.Flow
 
 interface ChapterRepository {
 

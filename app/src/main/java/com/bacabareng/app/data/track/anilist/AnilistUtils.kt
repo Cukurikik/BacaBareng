@@ -1,13 +1,6 @@
 package com.bacabareng.app.data.track.anilist
 
-import com.bacabareng.domain.track.service.TrackPreferences
-import com.bacabareng.app.data.database.models.Track
-import com.bacabareng.app.data.track.anilist.dto.ALUser
-import com.bacabareng.app.data.track.model.TrackSearch
-import com.bacabareng.app.util.lang.htmlDecode
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
+import bacabareng.domain.track.model.Track as DomainTrack
 import bacabareng.graphql.anilist.AniListGetCurrentUserQuery
 import bacabareng.graphql.anilist.AniListGetLibMangaQuery
 import bacabareng.graphql.anilist.AniListGetMangaDetailsQuery
@@ -15,7 +8,14 @@ import bacabareng.graphql.anilist.AniListSearchMangaQuery
 import bacabareng.graphql.anilist.fragment.MangaFragment
 import bacabareng.graphql.anilist.type.MediaListStatus
 import bacabareng.graphql.anilist.type.ScoreFormat
-import bacabareng.domain.track.model.Track as DomainTrack
+import com.bacabareng.app.data.database.models.Track
+import com.bacabareng.app.data.track.anilist.dto.ALUser
+import com.bacabareng.app.data.track.model.TrackSearch
+import com.bacabareng.app.util.lang.htmlDecode
+import com.bacabareng.domain.track.service.TrackPreferences
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 
 internal fun AniListGetCurrentUserQuery.Viewer.toALUser(): ALUser {
     return ALUser(

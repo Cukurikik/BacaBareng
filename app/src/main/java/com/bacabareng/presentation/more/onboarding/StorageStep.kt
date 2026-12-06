@@ -17,14 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.more.settings.screen.SettingsDataScreen
-import com.bacabareng.app.util.system.launchOrToast
-import kotlinx.coroutines.flow.collectLatest
 import bacabareng.app.di.appGraph
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Button
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.util.system.launchOrToast
+import com.bacabareng.presentation.more.settings.screen.SettingsDataScreen
+import kotlinx.coroutines.flow.collectLatest
 
 internal class StorageStep : OnboardingStep {
 

@@ -1,13 +1,20 @@
 package com.bacabareng.app.source
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.domain.source.model.StubSource
+import bacabareng.domain.source.repository.StubSourceRepository
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.domain.source.service.SourcePreferences
+import bacabareng.source.local.LocalSource
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.extension.ExtensionManager
 import com.bacabareng.app.source.bundled.BundledSources
 import com.bacabareng.app.source.online.HttpSource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,13 +23,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.domain.source.model.StubSource
-import bacabareng.domain.source.repository.StubSourceRepository
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.domain.source.service.SourcePreferences
-import bacabareng.source.local.LocalSource
-import java.util.concurrent.ConcurrentHashMap
 
 @Inject
 @SingleIn(AppScope::class)

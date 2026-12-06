@@ -1,10 +1,10 @@
 package bacabareng.domain.history.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.history.model.History
 import bacabareng.domain.history.model.HistoryWithRelations
 import bacabareng.domain.history.repository.HistoryRepository
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
 
 @Inject
 class GetHistory(

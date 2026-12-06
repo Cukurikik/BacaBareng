@@ -1,11 +1,11 @@
 package com.bacabareng.app.ui.reader.viewer.pager
 
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.ui.reader.ReaderActivity
 import com.bacabareng.app.ui.reader.model.ChapterTransition
 import com.bacabareng.app.ui.reader.model.InsertPage
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.ui.reader.model.ViewerChapters
-import bacabareng.core.common.util.system.logcat
 
 /**
  * The item a pager of [items] is on, shared by the view and Compose pagers. It tells [activity] of each new page,

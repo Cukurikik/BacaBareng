@@ -2,20 +2,6 @@ package com.bacabareng.app.data.download
 
 import android.content.ContentResolver
 import android.content.Context
-import com.hippo.unifile.UniFile
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.displayName
-import com.bacabareng.app.util.lang.Hash.md5
-import com.bacabareng.app.util.storage.DiskUtil
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
-import logcat.LogPriority
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.core.common.storage.displayablePath
 import bacabareng.core.common.util.system.logcat
@@ -24,7 +10,21 @@ import bacabareng.domain.library.service.LibraryPreferences
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.storage.service.StorageManager
 import bacabareng.i18n.MR
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.displayName
+import com.bacabareng.app.util.lang.Hash.md5
+import com.bacabareng.app.util.storage.DiskUtil
+import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
+import logcat.LogPriority
 
 /**
  * This class is used to provide the directories where the downloads should be saved.

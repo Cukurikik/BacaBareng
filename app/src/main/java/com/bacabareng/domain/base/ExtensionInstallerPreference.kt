@@ -1,13 +1,13 @@
 package com.bacabareng.domain.base
 
 import android.content.Context
-import com.bacabareng.domain.base.BasePreferences.ExtensionInstaller
-import com.bacabareng.app.util.system.hasMiuiPackageInstaller
-import com.bacabareng.app.util.system.isShizukuInstalled
-import kotlinx.coroutines.CoroutineScope
 import bacabareng.core.common.preference.Preference
 import bacabareng.core.common.preference.PreferenceStore
 import bacabareng.core.common.preference.getEnum
+import com.bacabareng.app.util.system.hasMiuiPackageInstaller
+import com.bacabareng.app.util.system.isShizukuInstalled
+import com.bacabareng.domain.base.BasePreferences.ExtensionInstaller
+import kotlinx.coroutines.CoroutineScope
 
 class ExtensionInstallerPreference(
     private val context: Context,

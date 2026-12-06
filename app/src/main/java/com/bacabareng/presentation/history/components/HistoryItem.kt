@@ -20,17 +20,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.manga.components.MangaCover
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
-import com.bacabareng.presentation.util.formatChapterNumber
-import com.bacabareng.app.util.lang.toTimestampString
+import bacabareng.domain.history.model.HistoryWithRelations
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Delete
 import bacabareng.icons.materialsymbols.rounded.Favorite
-import bacabareng.domain.history.model.HistoryWithRelations
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.util.lang.toTimestampString
+import com.bacabareng.presentation.manga.components.MangaCover
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import com.bacabareng.presentation.util.formatChapterNumber
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 

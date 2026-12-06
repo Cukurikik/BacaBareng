@@ -1,13 +1,13 @@
 package bacabareng.domain.updates.service
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import bacabareng.core.common.preference.Preference
 import bacabareng.core.common.preference.PreferenceStore
 import bacabareng.core.common.preference.TriState
 import bacabareng.core.common.preference.getEnum
 import bacabareng.core.common.preference.getLongArray
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(AppScope::class)

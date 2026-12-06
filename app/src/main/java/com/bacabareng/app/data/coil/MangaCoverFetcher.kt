@@ -1,6 +1,10 @@
 package com.bacabareng.app.data.coil
 
 import androidx.core.net.toUri
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.MangaCover
+import bacabareng.domain.source.service.SourceManager
 import coil3.Extras
 import coil3.ImageLoader
 import coil3.decode.DataSource
@@ -11,11 +15,13 @@ import coil3.fetch.Fetcher
 import coil3.fetch.SourceFetchResult
 import coil3.getOrDefault
 import coil3.request.Options
-import com.hippo.unifile.UniFile
 import com.bacabareng.app.data.cache.CoverCache
 import com.bacabareng.app.data.coil.MangaCoverFetcher.Companion.USE_CUSTOM_COVER_KEY
 import com.bacabareng.app.network.await
 import com.bacabareng.app.source.online.HttpSource
+import com.hippo.unifile.UniFile
+import java.io.File
+import java.io.IOException
 import logcat.LogPriority
 import okhttp3.CacheControl
 import okhttp3.Call
@@ -27,12 +33,6 @@ import okio.Source
 import okio.buffer
 import okio.sink
 import okio.source
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.manga.model.MangaCover
-import bacabareng.domain.source.service.SourceManager
-import java.io.File
-import java.io.IOException
 
 /**
  * A [Fetcher] that fetches cover image for [Manga] object.

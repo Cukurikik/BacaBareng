@@ -4,10 +4,10 @@ import androidx.annotation.IntRange
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.bacabareng.app.data.track.Tracker
+import bacabareng.core.common.preference.Preference as PreferenceData
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.core.common.preference.Preference as PreferenceData
+import com.bacabareng.app.data.track.Tracker
 
 sealed class Preference {
     abstract val title: String

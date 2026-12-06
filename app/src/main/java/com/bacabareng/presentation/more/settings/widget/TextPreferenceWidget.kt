@@ -11,10 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Preview
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 @Composable
 fun TextPreferenceWidget(

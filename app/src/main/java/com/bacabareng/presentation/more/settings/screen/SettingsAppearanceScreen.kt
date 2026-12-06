@@ -9,6 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.core.app.ActivityCompat
+import bacabareng.app.di.appGraph
+import bacabareng.core.navigation.AppLanguageRoute
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.i18n.MR
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.util.system.toast
 import com.bacabareng.domain.ui.UiPreferences
 import com.bacabareng.domain.ui.model.TabletUiMode
 import com.bacabareng.domain.ui.model.ThemeMode
@@ -18,18 +25,11 @@ import com.bacabareng.presentation.more.settings.Preference
 import com.bacabareng.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.AppThemePreferenceWidget
 import com.bacabareng.presentation.util.rememberIs24HourSystem
-import com.bacabareng.app.util.system.toast
+import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
-import bacabareng.app.di.appGraph
-import bacabareng.core.navigation.AppLanguageRoute
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.presentation.core.util.collectAsState
-import kotlin.time.Clock
 
 @Serializable
 data object SettingsAppearanceScreen : SearchableSettings {

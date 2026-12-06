@@ -1,5 +1,9 @@
 package bacabareng.app.di
 
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.core.metro.IsDebugBuild
+import bacabareng.telemetry.TelemetryConfig
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -11,13 +15,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.core.metro.IsDebugBuild
-import bacabareng.telemetry.TelemetryConfig
 import nl.adaptivity.xmlutil.XmlDeclMode
 import nl.adaptivity.xmlutil.core.XmlVersion
 import nl.adaptivity.xmlutil.serialization.XML
-import bacabareng.core.common.util.system.logcat
 
 @BindingContainer
 object AppBindings {

@@ -4,6 +4,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.core.app.NotificationCompat
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.CachePolicy
@@ -16,9 +19,6 @@ import com.bacabareng.app.util.system.cancelNotification
 import com.bacabareng.app.util.system.getBitmapOrNull
 import com.bacabareng.app.util.system.notificationBuilder
 import com.bacabareng.app.util.system.notify
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.i18n.MR
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 /**
  * Class used to show BigPictureStyle notifications

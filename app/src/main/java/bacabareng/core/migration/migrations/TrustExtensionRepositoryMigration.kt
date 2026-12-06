@@ -1,16 +1,16 @@
 package bacabareng.core.migration.migrations
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.source.service.SourcePreferences
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import logcat.LogPriority
+import bacabareng.core.common.util.system.logcat
 import bacabareng.core.migration.Migration
 import bacabareng.core.migration.MigrationContext
 import bacabareng.domain.extension.repository.ExtensionStoreRepository
-import bacabareng.core.common.util.system.logcat
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import logcat.LogPriority
 
 @Inject
 @ContributesIntoSet(AppScope::class)

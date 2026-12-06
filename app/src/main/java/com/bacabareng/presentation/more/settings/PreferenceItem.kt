@@ -18,6 +18,12 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.i18n.MR
+import bacabareng.presentation.core.components.BaseSliderItem
+import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.data.track.RefreshResult
+import com.bacabareng.app.util.system.toast
 import com.bacabareng.presentation.more.settings.widget.EditTextPreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.InfoWidget
 import com.bacabareng.presentation.more.settings.widget.ListPreferenceWidget
@@ -28,13 +34,7 @@ import com.bacabareng.presentation.more.settings.widget.SwitchPreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
 import com.bacabareng.presentation.more.settings.widget.TitleFontSize
 import com.bacabareng.presentation.more.settings.widget.TrackingPreferenceWidget
-import com.bacabareng.app.data.track.RefreshResult
-import com.bacabareng.app.util.system.toast
 import kotlinx.coroutines.launch
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.BaseSliderItem
-import bacabareng.presentation.core.util.collectAsState
 
 val LocalPreferenceHighlighted = compositionLocalOf(structuralEqualityPolicy()) { false }
 val LocalPreferenceMinHeight = compositionLocalOf(structuralEqualityPolicy()) { 56.dp }

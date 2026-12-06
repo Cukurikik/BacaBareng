@@ -1,12 +1,12 @@
 package bacabareng.domain.category.interactor
 
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.category.model.Category
+import bacabareng.domain.category.repository.CategoryRepository
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import logcat.LogPriority
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.category.model.Category
-import bacabareng.domain.category.repository.CategoryRepository
 
 @Inject
 class ReorderCategory(

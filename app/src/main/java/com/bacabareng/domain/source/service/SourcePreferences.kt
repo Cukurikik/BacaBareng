@@ -1,18 +1,18 @@
 package com.bacabareng.domain.source.service
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.domain.source.interactor.SetMigrateSorting
-import com.bacabareng.app.util.system.LocaleHelper
-import bacabareng.domain.extension.model.ContentWarning
-import bacabareng.domain.migration.models.MigrationFlag
 import bacabareng.core.common.preference.Preference
 import bacabareng.core.common.preference.PreferenceStore
 import bacabareng.core.common.preference.getEnum
 import bacabareng.core.common.preference.getEnumSet
 import bacabareng.core.common.preference.getLongArray
+import bacabareng.domain.extension.model.ContentWarning
 import bacabareng.domain.library.model.LibraryDisplayMode
+import bacabareng.domain.migration.models.MigrationFlag
+import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.domain.source.interactor.SetMigrateSorting
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
 @Inject
 @SingleIn(AppScope::class)

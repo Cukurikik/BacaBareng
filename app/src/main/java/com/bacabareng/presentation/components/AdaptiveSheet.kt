@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import bacabareng.presentation.core.util.isTabletUi
 import bacabareng.presentation.core.components.AdaptiveSheet as AdaptiveSheetImpl
+import bacabareng.presentation.core.util.isTabletUi
 
 /**
  * Sheet with adaptive position aligned to bottom on small screen, otherwise aligned to center

@@ -1,7 +1,5 @@
 package com.bacabareng.app.data.track.shikimori
 
-import com.bacabareng.app.data.database.models.Track
-import com.bacabareng.app.data.track.model.TrackSearch
 import bacabareng.graphql.shikimori.ShikimoriGetLibMangaQuery
 import bacabareng.graphql.shikimori.ShikimoriGetMangaDetailsQuery
 import bacabareng.graphql.shikimori.ShikimoriSearchMangaQuery
@@ -9,6 +7,8 @@ import bacabareng.graphql.shikimori.fragment.MangaFragment
 import bacabareng.graphql.shikimori.type.MangaKindEnum
 import bacabareng.graphql.shikimori.type.MangaStatusEnum
 import bacabareng.graphql.shikimori.type.UserRateStatusEnum
+import com.bacabareng.app.data.database.models.Track
+import com.bacabareng.app.data.track.model.TrackSearch
 
 internal fun ShikimoriGetLibMangaQuery.Manga.toTrack(trackId: Long): Track {
     val sManga = this

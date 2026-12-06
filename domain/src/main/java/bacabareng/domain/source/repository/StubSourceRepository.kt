@@ -1,7 +1,7 @@
 package bacabareng.domain.source.repository
 
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.source.model.StubSource
+import kotlinx.coroutines.flow.Flow
 
 interface StubSourceRepository {
     fun subscribeAll(): Flow<List<StubSource>>

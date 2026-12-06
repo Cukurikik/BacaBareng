@@ -29,24 +29,24 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import bacabareng.domain.updates.model.UpdatesWithRelations
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.roundedfilled.Bookmark
+import bacabareng.icons.materialsymbols.roundedfilled.Circle
+import bacabareng.presentation.core.components.ListGroupHeader
+import bacabareng.presentation.core.components.material.DISABLED_ALPHA
+import bacabareng.presentation.core.components.material.padding
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.selectedBackground
+import com.bacabareng.app.data.download.model.Download
+import com.bacabareng.app.ui.updates.UpdatesItem
 import com.bacabareng.presentation.components.relativeDateText
 import com.bacabareng.presentation.manga.components.ChapterDownloadAction
 import com.bacabareng.presentation.manga.components.ChapterDownloadIndicator
 import com.bacabareng.presentation.manga.components.DotSeparatorText
 import com.bacabareng.presentation.manga.components.MangaCover
 import com.bacabareng.presentation.util.relativeTimeSpanString
-import com.bacabareng.app.data.download.model.Download
-import com.bacabareng.app.ui.updates.UpdatesItem
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.roundedfilled.Bookmark
-import bacabareng.icons.materialsymbols.roundedfilled.Circle
-import bacabareng.domain.updates.model.UpdatesWithRelations
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.components.ListGroupHeader
-import bacabareng.presentation.core.components.material.DISABLED_ALPHA
-import bacabareng.presentation.core.components.material.padding
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.presentation.core.util.selectedBackground
 
 internal fun LazyListScope.updatesLastUpdatedItem(
     lastUpdated: Long,

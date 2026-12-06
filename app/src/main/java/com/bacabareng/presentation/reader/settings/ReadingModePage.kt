@@ -8,13 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import com.bacabareng.domain.manga.model.readerOrientation
-import com.bacabareng.domain.manga.model.readingMode
-import com.bacabareng.app.ui.reader.setting.ReaderOrientation
-import com.bacabareng.app.ui.reader.setting.ReaderPreferences
-import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
-import com.bacabareng.app.ui.reader.setting.ReadingMode
-import com.bacabareng.app.ui.reader.viewer.webgpu.WebGpuViewerSettings
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.CheckboxItem
 import bacabareng.presentation.core.components.HeadingItem
@@ -22,6 +15,13 @@ import bacabareng.presentation.core.components.SettingsChipRow
 import bacabareng.presentation.core.components.SliderItem
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.ui.reader.setting.ReaderOrientation
+import com.bacabareng.app.ui.reader.setting.ReaderPreferences
+import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
+import com.bacabareng.app.ui.reader.setting.ReadingMode
+import com.bacabareng.app.ui.reader.viewer.webgpu.WebGpuViewerSettings
+import com.bacabareng.domain.manga.model.readerOrientation
+import com.bacabareng.domain.manga.model.readingMode
 import java.text.NumberFormat
 
 @Composable

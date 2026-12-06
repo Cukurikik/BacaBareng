@@ -21,9 +21,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import bacabareng.presentation.core.i18n.stringResource
 import com.bacabareng.app.ui.reader.viewer.ViewerNavigation
 import com.bacabareng.app.ui.reader.viewer.navigation.DisabledNavigation
-import bacabareng.presentation.core.i18n.stringResource
 
 @Composable
 fun ReaderNavigationOverlay(

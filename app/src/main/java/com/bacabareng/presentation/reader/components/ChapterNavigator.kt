@@ -43,13 +43,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.SkipNext
 import bacabareng.icons.materialsymbols.rounded.SkipPrevious
-import bacabareng.presentation.core.util.isTabletUi
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.isTabletUi
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 import kotlin.math.roundToInt
 
 enum class ChapterNavigatorType {

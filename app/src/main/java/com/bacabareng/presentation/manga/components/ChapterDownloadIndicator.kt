@@ -28,18 +28,18 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.DropdownMenu
-import com.bacabareng.app.data.download.model.Download
+import bacabareng.i18n.MR
 import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
 import bacabareng.icons.custommaterialsymbols.rounded.DownloadArrow
 import bacabareng.icons.custommaterialsymbols.rounded.DownloadCircle
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Error
 import bacabareng.icons.materialsymbols.roundedfilled.CheckCircle
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.IconButtonTokens
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.app.data.download.model.Download
+import com.bacabareng.presentation.components.DropdownMenu
 
 enum class ChapterDownloadAction {
     START,

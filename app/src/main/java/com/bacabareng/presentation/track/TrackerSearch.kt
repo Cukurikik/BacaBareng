@@ -65,18 +65,12 @@ import androidx.compose.ui.text.toLowerCase
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.DropdownMenu
-import com.bacabareng.presentation.manga.components.MangaCover
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
-import com.bacabareng.app.data.track.model.TrackSearch
-import com.bacabareng.app.util.system.openInBrowser
-import kotlinx.coroutines.launch
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.ArrowBack
 import bacabareng.icons.materialsymbols.rounded.Close
 import bacabareng.icons.materialsymbols.roundedfilled.CheckCircle
 import bacabareng.icons.materialsymbols.roundedfilled.VisibilityOff
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.ScrollbarLazyColumn
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.components.material.padding
@@ -86,6 +80,12 @@ import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.util.plus
 import bacabareng.presentation.core.util.runOnEnterKeyPressed
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.app.data.track.model.TrackSearch
+import com.bacabareng.app.util.system.openInBrowser
+import com.bacabareng.presentation.components.DropdownMenu
+import com.bacabareng.presentation.manga.components.MangaCover
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun TrackerSearch(

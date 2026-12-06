@@ -1,9 +1,9 @@
 package bacabareng.domain.category.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.category.repository.CategoryRepository
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
 
 @Inject
 class GetCategories(

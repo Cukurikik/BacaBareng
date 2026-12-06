@@ -1,6 +1,12 @@
 package com.bacabareng.app.data.track.suwayomi
 
 import android.content.SharedPreferences
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.graphql.suwayomi.SuwayomiGetMangaQuery
+import bacabareng.graphql.suwayomi.SuwayomiGetMangaUnreadChaptersQuery
+import bacabareng.graphql.suwayomi.SuwayomiMarkAndDeleteChaptersMutation
+import bacabareng.graphql.suwayomi.SuwayomiMarkChaptersReadMutation
+import bacabareng.graphql.suwayomi.SuwayomiUpdateMangaProgressMutation
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.network.okHttpClient
 import com.bacabareng.app.data.database.models.Track
@@ -9,14 +15,8 @@ import com.bacabareng.app.network.dataOrElse
 import com.bacabareng.app.source.ConfigurableSource
 import com.bacabareng.app.source.online.HttpSource
 import com.bacabareng.app.source.sourcePreferences
-import kotlinx.coroutines.Dispatchers
-import bacabareng.graphql.suwayomi.SuwayomiGetMangaQuery
-import bacabareng.graphql.suwayomi.SuwayomiGetMangaUnreadChaptersQuery
-import bacabareng.graphql.suwayomi.SuwayomiMarkAndDeleteChaptersMutation
-import bacabareng.graphql.suwayomi.SuwayomiMarkChaptersReadMutation
-import bacabareng.graphql.suwayomi.SuwayomiUpdateMangaProgressMutation
-import bacabareng.domain.source.service.SourceManager
 import java.security.MessageDigest
+import kotlinx.coroutines.Dispatchers
 
 class SuwayomiApi(
     private val trackerId: Long,

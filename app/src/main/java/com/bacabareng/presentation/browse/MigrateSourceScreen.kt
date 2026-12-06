@@ -18,18 +18,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bacabareng.domain.source.interactor.SetMigrateSorting
-import com.bacabareng.presentation.browse.components.BaseSourceItem
-import com.bacabareng.presentation.browse.components.SourceIcon
-import com.bacabareng.app.ui.browse.migration.sources.MigrateSourceViewModel
-import com.bacabareng.app.util.system.copyToClipboard
+import bacabareng.domain.source.model.Source
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.ArrowDownward
 import bacabareng.icons.materialsymbols.rounded.ArrowUpward
 import bacabareng.icons.materialsymbols.rounded.Numbers
 import bacabareng.icons.materialsymbols.rounded.SortByAlpha
-import bacabareng.domain.source.model.Source
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.Badge
 import bacabareng.presentation.core.components.BadgeGroup
 import bacabareng.presentation.core.components.ScrollbarLazyColumn
@@ -42,6 +37,11 @@ import bacabareng.presentation.core.screens.LoadingScreen
 import bacabareng.presentation.core.theme.header
 import bacabareng.presentation.core.util.plus
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import com.bacabareng.app.ui.browse.migration.sources.MigrateSourceViewModel
+import com.bacabareng.app.util.system.copyToClipboard
+import com.bacabareng.domain.source.interactor.SetMigrateSorting
+import com.bacabareng.presentation.browse.components.BaseSourceItem
+import com.bacabareng.presentation.browse.components.SourceIcon
 
 @Composable
 fun MigrateSourceScreen(

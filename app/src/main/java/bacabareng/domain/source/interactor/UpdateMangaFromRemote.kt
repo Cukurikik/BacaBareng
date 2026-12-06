@@ -1,18 +1,5 @@
 package bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.chapter.interactor.SyncChaptersWithSource
-import com.bacabareng.domain.chapter.model.toSChapter
-import com.bacabareng.domain.manga.model.hasCustomCover
-import com.bacabareng.domain.manga.model.toSManga
-import com.bacabareng.app.data.cache.CoverCache
-import com.bacabareng.app.data.download.DownloadManager
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.model.SManga
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import logcat.LogPriority
-import bacabareng.domain.source.models.RemoteMangaUpdate
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.chapter.repository.ChapterRepository
@@ -20,10 +7,23 @@ import bacabareng.domain.library.service.LibraryPreferences
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaRemoteUpdate
 import bacabareng.domain.manga.repository.MangaRepository
+import bacabareng.domain.source.models.RemoteMangaUpdate
 import bacabareng.domain.source.service.SourceManager
 import bacabareng.source.local.isLocal
+import com.bacabareng.app.data.cache.CoverCache
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.model.SManga
+import com.bacabareng.domain.chapter.interactor.SyncChaptersWithSource
+import com.bacabareng.domain.chapter.model.toSChapter
+import com.bacabareng.domain.manga.model.hasCustomCover
+import com.bacabareng.domain.manga.model.toSManga
+import dev.zacsweers.metro.Inject
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import logcat.LogPriority
 
 @Inject
 class UpdateMangaFromRemote(

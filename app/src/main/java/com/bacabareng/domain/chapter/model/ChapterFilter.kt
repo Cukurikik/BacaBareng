@@ -1,13 +1,13 @@
 package com.bacabareng.domain.chapter.model
 
-import com.bacabareng.domain.manga.model.downloadedFilter
-import com.bacabareng.app.data.download.DownloadManager
-import com.bacabareng.app.ui.manga.ChapterList
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.chapter.service.getChapterSort
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.applyFilter
 import bacabareng.source.local.isLocal
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.ui.manga.ChapterList
+import com.bacabareng.domain.manga.model.downloadedFilter
 
 /**
  * Applies the view filters to the list of chapters obtained from the database.

@@ -34,12 +34,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import bacabareng.presentation.core.components.material.padding
+import com.bacabareng.app.ui.reader.setting.ReaderOrientation
+import com.bacabareng.app.ui.reader.setting.ReadingMode
 import com.bacabareng.presentation.reader.components.AutoScrollControls
 import com.bacabareng.presentation.reader.components.ChapterNavigator
 import com.bacabareng.presentation.reader.components.ChapterNavigatorType
-import com.bacabareng.app.ui.reader.setting.ReaderOrientation
-import com.bacabareng.app.ui.reader.setting.ReadingMode
-import bacabareng.presentation.core.components.material.padding
 
 private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
 private val readerBarsFadeAnimationSpec = tween<Float>(150)

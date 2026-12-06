@@ -1,12 +1,12 @@
 package bacabareng.domain.manga.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.chapter.repository.ChapterRepository
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.repository.MangaRepository
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 @Inject
 class GetMangaWithChapters(

@@ -5,8 +5,8 @@ import android.content.Intent
 import android.content.pm.PackageInfo
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.base.BasePreferences
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.AppCoroutineScope
 import com.bacabareng.app.extension.installer.Installer
 import com.bacabareng.app.extension.model.Extension
 import com.bacabareng.app.extension.model.InstallStep
@@ -15,6 +15,10 @@ import com.bacabareng.app.network.await
 import com.bacabareng.app.util.storage.getUriCompat
 import com.bacabareng.app.util.system.isPackageInstalled
 import com.bacabareng.app.util.system.startActivityOrToast
+import com.bacabareng.domain.base.BasePreferences
+import dev.zacsweers.metro.Inject
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,12 +30,8 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import logcat.LogPriority
-import bacabareng.core.metro.AppCoroutineScope
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import bacabareng.core.common.util.system.logcat
-import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The installer which installs, updates and uninstalls the extensions.

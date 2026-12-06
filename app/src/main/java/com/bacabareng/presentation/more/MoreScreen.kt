@@ -5,9 +5,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.more.settings.widget.SwitchPreferenceWidget
-import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
-import com.bacabareng.app.ui.more.DownloadQueueState
+import bacabareng.core.common.Constants
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.Help
 import bacabareng.icons.materialsymbols.automirroredrounded.Label
@@ -19,12 +18,13 @@ import bacabareng.icons.materialsymbols.rounded.QueryStats
 import bacabareng.icons.materialsymbols.rounded.Settings
 import bacabareng.icons.materialsymbols.rounded.Storage
 import bacabareng.icons.materialsymbols.roundedfilled.VolunteerActivism
-import bacabareng.core.common.Constants
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.ScrollbarLazyColumn
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.ui.more.DownloadQueueState
+import com.bacabareng.presentation.more.settings.widget.SwitchPreferenceWidget
+import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
 
 @Composable
 fun MoreScreen(

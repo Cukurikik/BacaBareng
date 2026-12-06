@@ -1,15 +1,15 @@
 package com.bacabareng.domain.manga.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import bacabareng.domain.manga.interactor.FetchInterval
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaUpdate
 import bacabareng.domain.manga.repository.MangaRepository
+import dev.zacsweers.metro.Inject
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 @Inject
 class UpdateManga(

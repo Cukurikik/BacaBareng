@@ -5,10 +5,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.NotificationManagerCompat.IMPORTANCE_DEFAULT
 import androidx.core.app.NotificationManagerCompat.IMPORTANCE_HIGH
 import androidx.core.app.NotificationManagerCompat.IMPORTANCE_LOW
-import com.bacabareng.app.util.system.buildNotificationChannel
-import com.bacabareng.app.util.system.buildNotificationChannelGroup
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.i18n.MR
+import com.bacabareng.app.util.system.buildNotificationChannel
+import com.bacabareng.app.util.system.buildNotificationChannelGroup
 
 /**
  * Class to manage the basic information of all the notifications used in the app.

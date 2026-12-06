@@ -1,13 +1,13 @@
 package bacabareng.core.migration.migrations
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.source.service.SourcePreferences
+import bacabareng.core.common.preference.PreferenceStore
 import bacabareng.core.migration.Migration
 import bacabareng.core.migration.MigrationContext
 import bacabareng.domain.extension.model.ContentWarning
-import bacabareng.core.common.preference.PreferenceStore
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
 
 @Inject
 @ContributesIntoSet(AppScope::class)

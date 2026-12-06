@@ -20,6 +20,17 @@ import androidx.glance.background
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.unit.ColorProvider
+import bacabareng.core.metro.metroGraph
+import bacabareng.domain.manga.model.MangaCover
+import bacabareng.domain.updates.interactor.GetUpdates
+import bacabareng.domain.updates.model.UpdatesWithRelations
+import bacabareng.presentation.widget.components.CoverHeight
+import bacabareng.presentation.widget.components.CoverWidth
+import bacabareng.presentation.widget.components.LockedWidget
+import bacabareng.presentation.widget.components.UpdatesWidget
+import bacabareng.presentation.widget.di.PresentationWidgetGraph
+import bacabareng.presentation.widget.util.appWidgetBackgroundRadius
+import bacabareng.presentation.widget.util.calculateRowAndColumnCount
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asDrawable
 import coil3.imageLoader
@@ -29,29 +40,18 @@ import coil3.request.transformations
 import coil3.size.Precision
 import coil3.size.Scale
 import coil3.transform.RoundedCornersTransformation
-import dev.zacsweers.metro.HasMemberInjections
-import dev.zacsweers.metro.Inject
 import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.util.system.dpToPx
+import dev.zacsweers.metro.HasMemberInjections
+import dev.zacsweers.metro.Inject
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
-import bacabareng.core.metro.metroGraph
-import bacabareng.presentation.widget.di.PresentationWidgetGraph
-import bacabareng.domain.manga.model.MangaCover
-import bacabareng.domain.updates.interactor.GetUpdates
-import bacabareng.domain.updates.model.UpdatesWithRelations
-import bacabareng.presentation.widget.components.CoverHeight
-import bacabareng.presentation.widget.components.CoverWidth
-import bacabareng.presentation.widget.components.LockedWidget
-import bacabareng.presentation.widget.components.UpdatesWidget
-import bacabareng.presentation.widget.util.appWidgetBackgroundRadius
-import bacabareng.presentation.widget.util.calculateRowAndColumnCount
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 @HasMemberInjections
 abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {

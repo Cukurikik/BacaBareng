@@ -7,10 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import com.bacabareng.app.ui.reader.setting.ReaderPreferences
-import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
-import com.bacabareng.app.ui.reader.setting.ReadingMode
-import com.bacabareng.app.util.system.hasDisplayCutout
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.CheckboxItem
 import bacabareng.presentation.core.components.SettingsChipRow
@@ -18,6 +14,10 @@ import bacabareng.presentation.core.components.SliderItem
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.app.ui.reader.setting.ReaderPreferences
+import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
+import com.bacabareng.app.ui.reader.setting.ReadingMode
+import com.bacabareng.app.util.system.hasDisplayCutout
 
 private val themes = listOf(
     MR.strings.black_background to 1,

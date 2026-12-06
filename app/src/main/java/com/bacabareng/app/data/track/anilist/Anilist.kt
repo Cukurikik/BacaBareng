@@ -1,10 +1,7 @@
 package com.bacabareng.app.data.track.anilist
 
-import dev.icerock.moko.resources.StringResource
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.domain.track.model.toDbTrack
+import bacabareng.domain.track.model.Track as DomainTrack
+import bacabareng.i18n.MR
 import com.bacabareng.app.R
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.BaseTracker
@@ -12,9 +9,12 @@ import com.bacabareng.app.data.track.DeletableTracker
 import com.bacabareng.app.data.track.TrackerDependencies
 import com.bacabareng.app.data.track.anilist.dto.ALOAuth
 import com.bacabareng.app.data.track.model.TrackSearch
+import com.bacabareng.domain.track.model.toDbTrack
+import dev.icerock.moko.resources.StringResource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.json.Json
-import bacabareng.i18n.MR
-import bacabareng.domain.track.model.Track as DomainTrack
 
 @Inject
 @SingleIn(AppScope::class)

@@ -1,9 +1,9 @@
 package com.bacabareng.domain.chapter.model
 
-import com.bacabareng.app.source.model.SChapter
 import bacabareng.core.common.extensions.toEpochMillisOrZero
 import bacabareng.core.common.extensions.toInstantOrNull
 import bacabareng.domain.chapter.model.Chapter
+import com.bacabareng.app.source.model.SChapter
 
 fun Chapter.toSChapter(): SChapter {
     return SChapter.create().also {

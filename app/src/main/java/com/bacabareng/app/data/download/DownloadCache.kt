@@ -4,11 +4,22 @@ import android.content.Context
 import android.util.AtomicFile
 import androidx.core.net.toUri
 import androidx.core.util.writeBytes
+import bacabareng.core.common.storage.extension
+import bacabareng.core.common.storage.nameWithoutExtension
+import bacabareng.core.common.util.system.logcat
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.domain.storage.service.StorageManager
+import com.bacabareng.app.source.Source
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import com.bacabareng.app.source.Source
+import java.io.File
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,17 +55,6 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.core.common.storage.extension
-import bacabareng.core.common.storage.nameWithoutExtension
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.domain.storage.service.StorageManager
-import java.io.File
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Cache where we dump the downloads directory from the filesystem. This class is needed because

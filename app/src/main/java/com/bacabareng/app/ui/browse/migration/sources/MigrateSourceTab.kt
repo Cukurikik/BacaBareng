@@ -4,16 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.zacsweers.metrox.viewmodel.metroViewModel
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.core.navigation.MigrateMangaRoute
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.automirroredrounded.Help
+import bacabareng.presentation.core.i18n.stringResource
 import com.bacabareng.presentation.browse.MigrateSourceScreen
 import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.components.TabContent
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.core.navigation.MigrateMangaRoute
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.automirroredrounded.Help
-import bacabareng.i18n.MR
-import bacabareng.presentation.core.i18n.stringResource
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
 fun migrateSourceTab(): TabContent {

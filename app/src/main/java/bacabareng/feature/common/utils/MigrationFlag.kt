@@ -1,8 +1,8 @@
 package bacabareng.feature.common.utils
 
-import dev.icerock.moko.resources.StringResource
 import bacabareng.domain.migration.models.MigrationFlag
 import bacabareng.i18n.MR
+import dev.icerock.moko.resources.StringResource
 
 fun MigrationFlag.getLabel(): StringResource {
     return when (this) {

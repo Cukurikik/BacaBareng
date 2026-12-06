@@ -1,18 +1,18 @@
 package bacabareng.domain.manga.interactor
 
+import bacabareng.domain.chapter.interactor.GetChaptersByMangaId
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.MangaUpdate
 import dev.zacsweers.metro.Inject
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
-import bacabareng.domain.chapter.interactor.GetChaptersByMangaId
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.manga.model.MangaUpdate
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Instant
 
 @Inject
 class FetchInterval(

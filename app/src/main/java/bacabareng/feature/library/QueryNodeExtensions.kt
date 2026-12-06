@@ -1,9 +1,5 @@
 package bacabareng.feature.library
 
-import com.bacabareng.app.ui.library.LibraryItem
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import bacabareng.domain.library.model.search.AndNode
 import bacabareng.domain.library.model.search.ComparisonField
 import bacabareng.domain.library.model.search.ComparisonQueryNode
@@ -15,8 +11,12 @@ import bacabareng.domain.library.model.search.NotNode
 import bacabareng.domain.library.model.search.OrNode
 import bacabareng.domain.library.model.search.QueryNode
 import bacabareng.source.local.LocalSource
+import com.bacabareng.app.ui.library.LibraryItem
 import kotlin.math.abs
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 fun QueryNode.matches(item: LibraryItem): Boolean {
     return when (this) {

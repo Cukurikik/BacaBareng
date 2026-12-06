@@ -1,9 +1,9 @@
 package com.bacabareng.app.data.backup.restore.restorers
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.app.data.backup.models.BackupExtensionStore
 import bacabareng.domain.extension.model.ExtensionStore
 import bacabareng.domain.extension.repository.ExtensionStoreRepository
+import com.bacabareng.app.data.backup.models.BackupExtensionStore
+import dev.zacsweers.metro.Inject
 
 @Inject
 class ExtensionStoreRestorer(

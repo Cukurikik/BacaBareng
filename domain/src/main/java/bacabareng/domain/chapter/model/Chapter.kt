@@ -1,8 +1,8 @@
 package bacabareng.domain.chapter.model
 
-import kotlinx.serialization.json.JsonObject
 import bacabareng.core.common.extensions.EMPTY
 import kotlin.time.Instant
+import kotlinx.serialization.json.JsonObject
 
 data class Chapter(
     val id: Long,

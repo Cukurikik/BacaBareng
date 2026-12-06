@@ -27,24 +27,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.util.fastForEach
-import com.bacabareng.core.util.fastFilterNot
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.presentation.components.AdaptiveSheet
-import bacabareng.domain.migration.models.MigrationFlag
-import bacabareng.feature.common.utils.getLabel
-import bacabareng.icons.materialsymbols.MaterialSymbols
-import bacabareng.icons.materialsymbols.rounded.Check
-import bacabareng.icons.materialsymbols.roundedfilled.Warning
 import bacabareng.core.common.preference.Preference
 import bacabareng.core.common.preference.getAndSet
 import bacabareng.core.common.preference.toggle
+import bacabareng.domain.migration.models.MigrationFlag
+import bacabareng.feature.common.utils.getLabel
 import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.Check
+import bacabareng.icons.materialsymbols.roundedfilled.Warning
 import bacabareng.presentation.core.components.material.Button
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.theme.active
 import bacabareng.presentation.core.theme.header
 import bacabareng.presentation.core.util.collectAsState
+import com.bacabareng.core.util.fastFilterNot
+import com.bacabareng.domain.source.service.SourcePreferences
+import com.bacabareng.presentation.components.AdaptiveSheet
 
 @Composable
 fun MigrationConfigScreenSheet(

@@ -4,20 +4,23 @@ import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bacabareng.i18n.MR
+import com.bacabareng.app.extension.ExtensionManager
+import com.bacabareng.app.extension.model.Extension
+import com.bacabareng.app.extension.model.InstallStep
+import com.bacabareng.app.source.online.HttpSource
+import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.domain.base.BasePreferences
+import com.bacabareng.domain.extension.interactor.GetExtensionsByType
+import com.bacabareng.domain.source.service.SourcePreferences
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import com.bacabareng.domain.base.BasePreferences
-import com.bacabareng.domain.extension.interactor.GetExtensionsByType
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.app.extension.ExtensionManager
-import com.bacabareng.app.extension.model.Extension
-import com.bacabareng.app.extension.model.InstallStep
-import com.bacabareng.app.source.online.HttpSource
-import com.bacabareng.app.util.system.LocaleHelper
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -36,9 +39,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import bacabareng.i18n.MR
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 @Inject
 @ViewModelKey

@@ -3,13 +3,13 @@ package com.bacabareng.presentation.reader.appbars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.AppBarActions
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Bookmark
 import bacabareng.icons.materialsymbols.roundedfilled.Bookmark
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.AppBarActions
 
 @Composable
 fun ReaderTopBar(

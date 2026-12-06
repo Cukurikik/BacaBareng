@@ -9,10 +9,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.AbstractComposeView
 import androidx.compose.ui.platform.LocalContext
-import com.bacabareng.presentation.reader.ReaderError
-import com.bacabareng.presentation.util.formattedMessage
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.ui.webview.WebViewActivity
+import com.bacabareng.presentation.reader.ReaderError
+import com.bacabareng.presentation.util.formattedMessage
 
 /**
  * [ReaderError] for a [page] that failed with [error]: Retry asks its loader again, and an image from the web can

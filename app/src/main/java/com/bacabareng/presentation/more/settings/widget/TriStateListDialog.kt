@@ -24,11 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.CheckBoxOutlineBlank
 import bacabareng.icons.materialsymbols.roundedfilled.CheckBox
 import bacabareng.icons.materialsymbols.roundedfilled.DisabledByDefault
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
 
 private enum class State {

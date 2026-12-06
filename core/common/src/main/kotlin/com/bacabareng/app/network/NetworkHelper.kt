@@ -1,20 +1,20 @@
 package com.bacabareng.app.network
 
 import android.content.Context
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
+import bacabareng.core.metro.AppCoroutineScope
 import com.bacabareng.app.network.interceptor.CloudflareInterceptor
 import com.bacabareng.app.network.interceptor.UncaughtExceptionInterceptor
 import com.bacabareng.app.network.interceptor.UserAgentInterceptor
-import kotlinx.coroutines.CoroutineScope
-import bacabareng.core.metro.AppCoroutineScope
-import okhttp3.Cache
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.io.File
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import okhttp3.Cache
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 
 @Inject
 @SingleIn(AppScope::class)

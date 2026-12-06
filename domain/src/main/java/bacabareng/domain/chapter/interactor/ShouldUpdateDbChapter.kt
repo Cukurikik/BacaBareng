@@ -1,7 +1,7 @@
 package bacabareng.domain.chapter.interactor
 
-import dev.zacsweers.metro.Inject
 import bacabareng.domain.chapter.model.Chapter
+import dev.zacsweers.metro.Inject
 
 @Inject
 class ShouldUpdateDbChapter {

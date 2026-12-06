@@ -5,15 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import bacabareng.app.di.appGraph
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.collectAsState
+import bacabareng.presentation.core.util.isTabletUi
 import com.bacabareng.presentation.more.onboarding.OnboardingScreen
 import com.bacabareng.presentation.more.settings.screen.SearchableSettings
 import com.bacabareng.presentation.more.settings.screen.SettingsDataScreen
 import com.bacabareng.presentation.more.settings.screen.openSettings
-import bacabareng.app.di.appGraph
-import bacabareng.core.navigation.LocalNavigator
-import bacabareng.presentation.core.util.isTabletUi
-import bacabareng.presentation.core.i18n.stringResource
-import bacabareng.presentation.core.util.collectAsState
 
 @Composable
 fun OnboardingScreen() {

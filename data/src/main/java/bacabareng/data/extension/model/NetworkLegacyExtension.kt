@@ -1,10 +1,10 @@
 package bacabareng.data.extension.model
 
 import android.annotation.SuppressLint
-import com.bacabareng.app.extension.model.Extension
-import kotlinx.serialization.Serializable
 import bacabareng.domain.extension.model.ContentWarning
 import bacabareng.domain.extension.model.ExtensionStore
+import com.bacabareng.app.extension.model.Extension
+import kotlinx.serialization.Serializable
 
 @SuppressLint("UnsafeOptInUsageError")
 @Serializable

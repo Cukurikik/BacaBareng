@@ -23,15 +23,15 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.bacabareng.presentation.components.SearchToolbar
-import com.bacabareng.app.ui.browse.source.globalsearch.SourceFilter
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.DoneAll
 import bacabareng.icons.materialsymbols.rounded.FilterList
 import bacabareng.icons.materialsymbols.rounded.Keep
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.ui.browse.source.globalsearch.SourceFilter
+import com.bacabareng.presentation.components.SearchToolbar
 
 @Composable
 fun GlobalSearchToolbar(

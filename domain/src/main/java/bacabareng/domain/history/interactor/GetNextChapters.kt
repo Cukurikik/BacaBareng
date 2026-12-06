@@ -1,11 +1,11 @@
 package bacabareng.domain.history.interactor
 
-import dev.zacsweers.metro.Inject
 import bacabareng.domain.chapter.interactor.GetChaptersByMangaId
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.chapter.service.getChapterSort
 import bacabareng.domain.history.repository.HistoryRepository
 import bacabareng.domain.manga.interactor.GetManga
+import dev.zacsweers.metro.Inject
 import kotlin.math.max
 
 @Inject

@@ -1,17 +1,17 @@
 package com.bacabareng.app.data.cache
 
 import android.content.Context
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.domain.manga.model.Manga
+import com.bacabareng.app.util.storage.DiskUtil
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import com.bacabareng.app.util.storage.DiskUtil
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import bacabareng.core.metro.AppCoroutineScope
-import bacabareng.domain.manga.model.Manga
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * Class used to create cover cache.

@@ -1,7 +1,7 @@
 package bacabareng.domain.history.interactor
 
-import dev.zacsweers.metro.Inject
 import bacabareng.domain.history.repository.HistoryRepository
+import dev.zacsweers.metro.Inject
 
 @Inject
 class GetTotalReadDuration(

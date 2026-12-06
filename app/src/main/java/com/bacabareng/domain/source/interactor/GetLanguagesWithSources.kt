@@ -1,13 +1,13 @@
 package com.bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.app.util.system.LocaleHelper
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import bacabareng.domain.source.model.Source
 import bacabareng.domain.source.repository.SourceRepository
+import com.bacabareng.app.util.system.LocaleHelper
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.Inject
 import java.util.SortedMap
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 @Inject
 class GetLanguagesWithSources(

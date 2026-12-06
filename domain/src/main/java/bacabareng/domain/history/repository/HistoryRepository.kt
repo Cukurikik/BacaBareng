@@ -1,9 +1,9 @@
 package bacabareng.domain.history.repository
 
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.history.model.History
 import bacabareng.domain.history.model.HistoryUpdate
 import bacabareng.domain.history.model.HistoryWithRelations
+import kotlinx.coroutines.flow.Flow
 
 interface HistoryRepository {
 

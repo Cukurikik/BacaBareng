@@ -2,6 +2,8 @@ package com.bacabareng.app.ui.reader.viewer.pager
 
 import android.annotation.SuppressLint
 import android.content.Context
+import bacabareng.core.common.util.system.ImageUtil
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.ui.reader.viewer.ReaderPageErrorView
@@ -18,8 +20,6 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.Buffer
-import bacabareng.core.common.util.system.ImageUtil
-import bacabareng.core.common.util.system.logcat
 
 /**
  * View of the ViewPager that contains a page of a chapter.

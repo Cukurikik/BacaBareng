@@ -2,6 +2,8 @@ package com.bacabareng.app.source.bundled
 
 import com.bacabareng.app.source.model.SChapter
 import com.bacabareng.app.source.model.SManga
+import java.net.URLDecoder
+import java.time.OffsetDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -9,8 +11,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import java.net.URLDecoder
-import java.time.OffsetDateTime
 
 /**
  * Pure parsing for the Blogger JSON feed (`/feeds/posts/default?...&alt=json`).

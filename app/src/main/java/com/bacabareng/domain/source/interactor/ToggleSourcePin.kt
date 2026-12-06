@@ -1,9 +1,9 @@
 package com.bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.source.service.SourcePreferences
 import bacabareng.core.common.preference.getAndSet
 import bacabareng.domain.source.model.Source
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.Inject
 
 @Inject
 class ToggleSourcePin(

@@ -8,19 +8,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.bacabareng.presentation.category.components.CategoryFloatingActionButton
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.more.settings.screen.browse.ExtensionStoreScreenState
 import bacabareng.domain.extension.model.ExtensionStore
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Refresh
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.Scaffold
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.components.material.topSmallPaddingValues
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.EmptyScreen
 import bacabareng.presentation.core.util.plus
+import com.bacabareng.presentation.category.components.CategoryFloatingActionButton
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.more.settings.screen.browse.ExtensionStoreScreenState
 
 @Composable
 fun ExtensionStoresScreen(

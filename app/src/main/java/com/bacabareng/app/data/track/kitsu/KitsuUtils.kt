@@ -1,8 +1,5 @@
 package com.bacabareng.app.data.track.kitsu
 
-import com.bacabareng.app.data.database.models.Track
-import com.bacabareng.app.data.track.kitsu.dto.KitsuUser
-import com.bacabareng.app.data.track.model.TrackSearch
 import bacabareng.graphql.kitsu.KitsuFindLibMangaQuery
 import bacabareng.graphql.kitsu.KitsuGetCurrentAccountQuery
 import bacabareng.graphql.kitsu.KitsuGetMangaDetailsByIdQuery
@@ -12,6 +9,9 @@ import bacabareng.graphql.kitsu.fragment.MangaFragment
 import bacabareng.graphql.kitsu.type.LibraryEntryStatusEnum
 import bacabareng.graphql.kitsu.type.MangaSubtypeEnum
 import bacabareng.graphql.kitsu.type.ReleaseStatusEnum
+import com.bacabareng.app.data.database.models.Track
+import com.bacabareng.app.data.track.kitsu.dto.KitsuUser
+import com.bacabareng.app.data.track.model.TrackSearch
 
 internal fun Track.toKitsuStatus() = when (this.status) {
     Kitsu.READING -> LibraryEntryStatusEnum.CURRENT

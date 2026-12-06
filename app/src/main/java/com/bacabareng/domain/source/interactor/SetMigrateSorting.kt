@@ -1,7 +1,7 @@
 package com.bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
 import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.Inject
 
 @Inject
 class SetMigrateSorting(

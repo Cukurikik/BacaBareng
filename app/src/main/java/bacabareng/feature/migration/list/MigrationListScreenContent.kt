@@ -40,13 +40,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.AppBar
-import com.bacabareng.presentation.components.AppBarActions
-import com.bacabareng.presentation.manga.components.MangaCover
-import com.bacabareng.presentation.util.formatChapterNumber
-import com.bacabareng.presentation.util.rememberResourceBitmapPainter
-import com.bacabareng.app.R
+import bacabareng.domain.manga.model.Manga
 import bacabareng.feature.migration.list.models.MigratingManga
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.ArrowForward
 import bacabareng.icons.materialsymbols.rounded.Check
@@ -55,8 +51,6 @@ import bacabareng.icons.materialsymbols.rounded.ContentCopy
 import bacabareng.icons.materialsymbols.rounded.CopyAll
 import bacabareng.icons.materialsymbols.rounded.DoneAll
 import bacabareng.icons.materialsymbols.rounded.MoreVert
-import bacabareng.domain.manga.model.Manga
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.Badge
 import bacabareng.presentation.core.components.BadgeGroup
 import bacabareng.presentation.core.components.FastScrollLazyColumn
@@ -65,6 +59,12 @@ import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.components.material.topSmallPaddingValues
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.plus
+import com.bacabareng.app.R
+import com.bacabareng.presentation.components.AppBar
+import com.bacabareng.presentation.components.AppBarActions
+import com.bacabareng.presentation.manga.components.MangaCover
+import com.bacabareng.presentation.util.formatChapterNumber
+import com.bacabareng.presentation.util.rememberResourceBitmapPainter
 
 @Composable
 fun MigrationListScreenContent(

@@ -10,13 +10,20 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import bacabareng.core.common.Constants
+import bacabareng.core.common.i18n.pluralStringResource
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.library.model.LibraryManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.i18n.MR
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import coil3.transform.CircleCropTransformation
-import dev.zacsweers.metro.Inject
-import com.bacabareng.presentation.util.formatChapterNumber
 import com.bacabareng.app.R
 import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.data.download.Downloader
@@ -30,17 +37,10 @@ import com.bacabareng.app.util.system.cancelNotification
 import com.bacabareng.app.util.system.getBitmapOrNull
 import com.bacabareng.app.util.system.notificationBuilder
 import com.bacabareng.app.util.system.notify
-import bacabareng.core.common.Constants
-import bacabareng.core.common.i18n.pluralStringResource
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.library.model.LibraryManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
-import bacabareng.i18n.MR
+import com.bacabareng.presentation.util.formatChapterNumber
+import dev.zacsweers.metro.Inject
 import java.math.RoundingMode
 import java.text.NumberFormat
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 @Inject
 class LibraryUpdateNotifier(

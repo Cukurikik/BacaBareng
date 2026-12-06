@@ -2,15 +2,6 @@ package com.bacabareng.app.ui.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import com.bacabareng.domain.base.BasePreferences
-import com.bacabareng.app.data.track.TrackerManager
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import bacabareng.core.common.preference.Preference
 import bacabareng.core.common.preference.TriState
 import bacabareng.core.common.preference.getAndSet
@@ -20,7 +11,16 @@ import bacabareng.domain.category.model.Category
 import bacabareng.domain.library.model.LibraryDisplayMode
 import bacabareng.domain.library.model.LibrarySort
 import bacabareng.domain.library.service.LibraryPreferences
+import com.bacabareng.app.data.track.TrackerManager
+import com.bacabareng.domain.base.BasePreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @Inject
 @ViewModelKey

@@ -44,16 +44,11 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastMaxOfOrNull
-import coil3.request.ImageRequest
-import coil3.request.crossfade
-import com.bacabareng.presentation.components.AdaptiveSheet
-import com.bacabareng.presentation.components.TabbedDialogPaddings
-import com.bacabareng.presentation.manga.components.MangaCover
-import com.bacabareng.presentation.more.settings.LocalPreferenceMinHeight
-import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.model.SManga
 import bacabareng.app.di.appGraph
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.manga.model.MangaWithChapterCount
+import bacabareng.domain.source.model.StubSource
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Add
 import bacabareng.icons.materialsymbols.rounded.AttachMoney
@@ -66,16 +61,21 @@ import bacabareng.icons.materialsymbols.rounded.Schedule
 import bacabareng.icons.materialsymbols.roundedfilled.Brush
 import bacabareng.icons.materialsymbols.roundedfilled.Pause
 import bacabareng.icons.materialsymbols.roundedfilled.Warning
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.manga.model.MangaWithChapterCount
-import bacabareng.domain.source.model.StubSource
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.Badge
 import bacabareng.presentation.core.components.BadgeGroup
 import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.model.SManga
+import com.bacabareng.presentation.components.AdaptiveSheet
+import com.bacabareng.presentation.components.TabbedDialogPaddings
+import com.bacabareng.presentation.manga.components.MangaCover
+import com.bacabareng.presentation.more.settings.LocalPreferenceMinHeight
+import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
 
 @Composable
 fun DuplicateMangaDialog(

@@ -1,12 +1,12 @@
 package bacabareng.core.migration.migrations
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoSet
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.base.BasePreferences
 import bacabareng.core.common.FeatureFlags
 import bacabareng.core.migration.Migration
 import bacabareng.core.migration.MigrationContext
+import com.bacabareng.domain.base.BasePreferences
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoSet
+import dev.zacsweers.metro.Inject
 import kotlin.uuid.ExperimentalUuidApi
 
 @Inject

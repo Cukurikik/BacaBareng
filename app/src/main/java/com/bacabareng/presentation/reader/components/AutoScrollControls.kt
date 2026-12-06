@@ -12,14 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Add
 import bacabareng.icons.materialsymbols.rounded.Remove
 import bacabareng.icons.materialsymbols.roundedfilled.PlayArrow
-import bacabareng.presentation.core.util.isTabletUi
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import bacabareng.presentation.core.util.isTabletUi
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
 
 /**
  * Buttons to speed up, start and slow down scrolling or turning pages on their own, above the chapter navigator.

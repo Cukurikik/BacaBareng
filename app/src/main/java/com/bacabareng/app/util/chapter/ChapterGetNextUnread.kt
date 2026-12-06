@@ -1,10 +1,10 @@
 package com.bacabareng.app.util.chapter
 
-import com.bacabareng.domain.chapter.model.applyFilters
-import com.bacabareng.app.data.download.DownloadManager
-import com.bacabareng.app.ui.manga.ChapterList
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.manga.model.Manga
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.ui.manga.ChapterList
+import com.bacabareng.domain.chapter.model.applyFilters
 
 /**
  * Gets next unread chapter with filters and sorting applied

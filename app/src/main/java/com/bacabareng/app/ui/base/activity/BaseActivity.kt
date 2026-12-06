@@ -3,12 +3,12 @@ package com.bacabareng.app.ui.base.activity
 import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import bacabareng.app.di.appGraph
 import com.bacabareng.app.ui.base.delegate.SecureActivityDelegate
 import com.bacabareng.app.ui.base.delegate.SecureActivityDelegateImpl
 import com.bacabareng.app.ui.base.delegate.ThemingDelegate
 import com.bacabareng.app.ui.base.delegate.ThemingDelegateImpl
 import com.bacabareng.app.util.system.prepareTabletUiContext
-import bacabareng.app.di.appGraph
 
 open class BaseActivity :
     AppCompatActivity(),

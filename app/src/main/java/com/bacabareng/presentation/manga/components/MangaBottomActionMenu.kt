@@ -43,13 +43,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.bacabareng.presentation.components.DownloadDropdownMenu
-import com.bacabareng.presentation.components.DropdownMenu
-import com.bacabareng.presentation.manga.DownloadAction
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import bacabareng.i18n.MR
 import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
 import bacabareng.icons.custommaterialsymbols.rounded.DonePrevious
 import bacabareng.icons.materialsymbols.MaterialSymbols
@@ -62,9 +56,15 @@ import bacabareng.icons.materialsymbols.rounded.Download
 import bacabareng.icons.materialsymbols.rounded.MoreVert
 import bacabareng.icons.materialsymbols.rounded.RemoveDone
 import bacabareng.icons.materialsymbols.rounded.SwapCalls
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.presentation.components.DownloadDropdownMenu
+import com.bacabareng.presentation.components.DropdownMenu
+import com.bacabareng.presentation.manga.DownloadAction
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 @Composable
 fun MangaBottomActionMenu(

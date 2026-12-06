@@ -1,15 +1,15 @@
 package com.bacabareng.domain.source.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.source.service.SourcePreferences
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import bacabareng.domain.source.model.Pin
 import bacabareng.domain.source.model.Pins
 import bacabareng.domain.source.model.Source
 import bacabareng.domain.source.repository.SourceRepository
 import bacabareng.source.local.isLocal
+import com.bacabareng.domain.source.service.SourcePreferences
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Inject
 class GetEnabledSources(

@@ -2,17 +2,17 @@ package com.bacabareng.app.data.download
 
 import android.content.Context
 import androidx.core.content.edit
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
-import com.bacabareng.app.data.download.model.Download
-import com.bacabareng.app.source.online.HttpSource
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import bacabareng.domain.chapter.interactor.GetChapter
 import bacabareng.domain.manga.interactor.GetManga
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.source.service.SourceManager
+import com.bacabareng.app.data.download.model.Download
+import com.bacabareng.app.source.online.HttpSource
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 /**
  * This class is used to persist active downloads across application restarts.

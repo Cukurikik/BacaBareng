@@ -2,6 +2,11 @@ package com.bacabareng.app.data.track.shikimori
 
 import android.net.Uri
 import androidx.core.net.toUri
+import bacabareng.domain.track.model.Track as DomainTrack
+import bacabareng.graphql.shikimori.ShikimoriGetCurrentUserQuery
+import bacabareng.graphql.shikimori.ShikimoriGetLibMangaQuery
+import bacabareng.graphql.shikimori.ShikimoriGetMangaDetailsQuery
+import bacabareng.graphql.shikimori.ShikimoriSearchMangaQuery
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.network.okHttpClient
 import com.bacabareng.app.data.database.models.Track
@@ -22,14 +27,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
-import bacabareng.graphql.shikimori.ShikimoriGetCurrentUserQuery
-import bacabareng.graphql.shikimori.ShikimoriGetLibMangaQuery
-import bacabareng.graphql.shikimori.ShikimoriGetMangaDetailsQuery
-import bacabareng.graphql.shikimori.ShikimoriSearchMangaQuery
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
-import bacabareng.domain.track.model.Track as DomainTrack
 
 class ShikimoriApi(
     private val trackerId: Long,

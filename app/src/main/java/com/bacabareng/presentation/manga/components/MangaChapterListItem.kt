@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bacabareng.app.data.download.model.Download
-import me.saket.swipe.SwipeableActionsBox
+import bacabareng.domain.library.service.LibraryPreferences
+import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.BookmarkAdd
 import bacabareng.icons.materialsymbols.rounded.BookmarkRemove
@@ -38,12 +38,12 @@ import bacabareng.icons.materialsymbols.rounded.FileDownloadOff
 import bacabareng.icons.materialsymbols.rounded.RemoveDone
 import bacabareng.icons.materialsymbols.roundedfilled.Bookmark
 import bacabareng.icons.materialsymbols.roundedfilled.Circle
-import bacabareng.domain.library.service.LibraryPreferences
-import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.material.DISABLED_ALPHA
 import bacabareng.presentation.core.components.material.SECONDARY_ALPHA
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.selectedBackground
+import com.bacabareng.app.data.download.model.Download
+import me.saket.swipe.SwipeableActionsBox
 
 @Composable
 fun MangaChapterListItem(

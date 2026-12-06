@@ -7,7 +7,8 @@ import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updateMargins
-import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
+import bacabareng.core.common.util.system.ImageUtil
+import bacabareng.core.common.util.system.logcat
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.ui.reader.model.ReaderPage
 import com.bacabareng.app.ui.reader.viewer.ReaderPageErrorView
@@ -15,6 +16,7 @@ import com.bacabareng.app.ui.reader.viewer.ReaderPageImageView
 import com.bacabareng.app.ui.reader.viewer.ReaderProgressIndicator
 import com.bacabareng.app.ui.reader.viewer.processStripImage
 import com.bacabareng.app.util.system.dpToPx
+import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -24,8 +26,6 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.Buffer
-import bacabareng.core.common.util.system.ImageUtil
-import bacabareng.core.common.util.system.logcat
 
 /**
  * Holder of the webtoon reader for a single page of a chapter.

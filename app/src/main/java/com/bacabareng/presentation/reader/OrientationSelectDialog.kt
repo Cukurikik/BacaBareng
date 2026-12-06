@@ -12,17 +12,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.domain.manga.model.readerOrientation
-import com.bacabareng.presentation.components.AdaptiveSheet
-import com.bacabareng.presentation.reader.components.ModeSelectionDialog
-import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
-import com.bacabareng.app.ui.reader.setting.ReaderOrientation
-import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.components.SettingsIconGrid
 import bacabareng.presentation.core.components.material.IconToggleButton
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.ui.reader.setting.ReaderOrientation
+import com.bacabareng.app.ui.reader.setting.ReaderSettingsViewModel
+import com.bacabareng.domain.manga.model.readerOrientation
+import com.bacabareng.presentation.components.AdaptiveSheet
+import com.bacabareng.presentation.reader.components.ModeSelectionDialog
+import com.bacabareng.presentation.theme.BacaBarengPreviewTheme
+import dev.icerock.moko.resources.StringResource
 
 private val ReaderOrientationsWithoutDefault = ReaderOrientation.entries - ReaderOrientation.DEFAULT
 

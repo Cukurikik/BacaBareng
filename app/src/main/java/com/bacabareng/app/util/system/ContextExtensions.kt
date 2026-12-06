@@ -16,21 +16,21 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
-import com.hippo.unifile.UniFile
-import dev.icerock.moko.resources.StringResource
-import com.bacabareng.domain.ui.model.ThemeMode
+import bacabareng.app.di.appGraph
+import bacabareng.core.common.i18n.stringResource
+import bacabareng.core.common.util.system.logcat
+import bacabareng.i18n.MR
 import com.bacabareng.app.R
 import com.bacabareng.app.ui.base.delegate.ThemingDelegate
 import com.bacabareng.app.ui.reader.setting.ReaderPreferences
 import com.bacabareng.app.util.lang.truncateCenter
+import com.bacabareng.domain.ui.model.ThemeMode
+import com.hippo.unifile.UniFile
+import dev.icerock.moko.resources.StringResource
+import java.io.File
 import logcat.LogPriority
-import bacabareng.app.di.appGraph
 import rikka.shizuku.ShizukuProvider
 import rikka.sui.Sui
-import bacabareng.core.common.i18n.stringResource
-import bacabareng.core.common.util.system.logcat
-import bacabareng.i18n.MR
-import java.io.File
 
 /**
  * Copies a string to clipboard

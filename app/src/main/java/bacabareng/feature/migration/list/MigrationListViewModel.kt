@@ -3,6 +3,20 @@ package bacabareng.feature.migration.list
 import androidx.annotation.FloatRange
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import bacabareng.core.common.util.system.logcat
+import bacabareng.domain.chapter.interactor.GetChapterSummaryByMangaId
+import bacabareng.domain.manga.interactor.GetManga
+import bacabareng.domain.manga.interactor.NetworkToLocalManga
+import bacabareng.domain.manga.model.Manga
+import bacabareng.domain.migration.usecases.MigrateMangaUseCase
+import bacabareng.domain.source.interactor.UpdateMangaFromRemote
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.feature.migration.list.models.MigratingManga
+import bacabareng.feature.migration.list.models.MigratingManga.SearchResult
+import bacabareng.feature.migration.list.search.SmartSourceSearchEngine
+import com.bacabareng.app.source.Source
+import com.bacabareng.app.source.getNameForMangaInfo
+import com.bacabareng.domain.source.service.SourcePreferences
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -10,9 +24,6 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
-import com.bacabareng.domain.source.service.SourcePreferences
-import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.getNameForMangaInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,17 +43,6 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
-import bacabareng.domain.migration.usecases.MigrateMangaUseCase
-import bacabareng.domain.source.interactor.UpdateMangaFromRemote
-import bacabareng.feature.migration.list.models.MigratingManga
-import bacabareng.feature.migration.list.models.MigratingManga.SearchResult
-import bacabareng.feature.migration.list.search.SmartSourceSearchEngine
-import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.chapter.interactor.GetChapterSummaryByMangaId
-import bacabareng.domain.manga.interactor.GetManga
-import bacabareng.domain.manga.interactor.NetworkToLocalManga
-import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.service.SourceManager
 
 @AssistedInject
 class MigrationListViewModel(

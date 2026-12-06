@@ -1,18 +1,18 @@
 package com.bacabareng.domain.track.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.track.model.toDbTrack
-import com.bacabareng.domain.track.model.toDomainTrack
-import com.bacabareng.app.data.track.EnhancedTracker
-import com.bacabareng.app.data.track.Tracker
-import logcat.LogPriority
 import bacabareng.core.common.util.system.logcat
 import bacabareng.domain.chapter.interactor.GetChaptersByMangaId
 import bacabareng.domain.chapter.interactor.UpdateChapter
 import bacabareng.domain.chapter.model.ChapterUpdate
 import bacabareng.domain.track.interactor.UpsertTrack
 import bacabareng.domain.track.model.Track
+import com.bacabareng.app.data.track.EnhancedTracker
+import com.bacabareng.app.data.track.Tracker
+import com.bacabareng.domain.track.model.toDbTrack
+import com.bacabareng.domain.track.model.toDomainTrack
+import dev.zacsweers.metro.Inject
 import kotlin.math.max
+import logcat.LogPriority
 
 @Inject
 class SyncChapterProgressWithTrack(

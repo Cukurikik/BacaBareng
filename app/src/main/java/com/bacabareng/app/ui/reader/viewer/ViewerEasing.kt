@@ -2,11 +2,11 @@ package com.bacabareng.app.ui.reader.viewer
 
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.abs
+import kotlin.math.pow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.math.abs
-import kotlin.math.pow
 
 /**
  * Zooms and scrolls the [viewer] over the next frames rather than at once, each frame taking about a third of what is

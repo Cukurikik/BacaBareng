@@ -1,8 +1,8 @@
 package bacabareng.domain.extension.repository
 
+import bacabareng.domain.extension.model.ExtensionStore
 import com.bacabareng.app.extension.model.Extension
 import kotlinx.coroutines.flow.Flow
-import bacabareng.domain.extension.model.ExtensionStore
 
 interface ExtensionStoreRepository {
     suspend fun insert(indexUrl: String): Result<Unit>

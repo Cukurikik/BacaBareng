@@ -1,9 +1,9 @@
 package bacabareng.domain.extension.interactor
 
-import dev.zacsweers.metro.Inject
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.extension.model.ExtensionStore
 import bacabareng.domain.extension.repository.ExtensionStoreRepository
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
 
 @Inject
 class GetExtensionStores(

@@ -2,13 +2,13 @@ package com.bacabareng.app.data.download
 
 import android.content.Context
 import androidx.core.content.edit
+import bacabareng.domain.chapter.model.Chapter
+import bacabareng.domain.manga.model.Manga
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import bacabareng.domain.chapter.model.Chapter
-import bacabareng.domain.manga.model.Manga
 
 /**
  * Class used to keep a list of chapters for future deletion.

@@ -1,10 +1,10 @@
 package bacabareng.domain.upcoming.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.app.source.model.SManga
-import kotlinx.coroutines.flow.Flow
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.repository.MangaRepository
+import com.bacabareng.app.source.model.SManga
+import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
 
 @Inject
 class GetUpcomingManga(

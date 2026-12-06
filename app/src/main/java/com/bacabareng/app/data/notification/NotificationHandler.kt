@@ -5,9 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
+import bacabareng.core.common.Constants
 import com.bacabareng.app.extension.util.ExtensionInstaller
 import com.bacabareng.app.ui.main.MainActivity
-import bacabareng.core.common.Constants
 
 /**
  * Class that manages [PendingIntent] of activity's

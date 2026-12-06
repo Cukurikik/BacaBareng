@@ -7,17 +7,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
-import com.bacabareng.presentation.more.settings.Preference
-import com.bacabareng.app.util.system.AuthenticatorUtil.authenticate
-import kotlinx.serialization.Serializable
 import bacabareng.app.di.appGraph
+import bacabareng.core.common.i18n.stringResource
 import bacabareng.core.navigation.ExtensionStoresRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.domain.extension.model.ContentWarning
-import bacabareng.core.common.i18n.stringResource
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
+import com.bacabareng.app.util.system.AuthenticatorUtil.authenticate
+import com.bacabareng.presentation.more.settings.Preference
+import kotlinx.serialization.Serializable
 
 @Serializable
 data object SettingsBrowseScreen : SearchableSettings {

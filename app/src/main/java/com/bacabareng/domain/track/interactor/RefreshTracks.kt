@@ -1,16 +1,16 @@
 package com.bacabareng.domain.track.interactor
 
-import dev.zacsweers.metro.Inject
-import com.bacabareng.domain.track.model.toDbTrack
-import com.bacabareng.domain.track.model.toDomainTrack
+import bacabareng.domain.track.interactor.GetTracks
+import bacabareng.domain.track.interactor.UpsertTrack
 import com.bacabareng.app.data.track.Tracker
 import com.bacabareng.app.data.track.TrackerManager
+import com.bacabareng.domain.track.model.toDbTrack
+import com.bacabareng.domain.track.model.toDomainTrack
+import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
-import bacabareng.domain.track.interactor.GetTracks
-import bacabareng.domain.track.interactor.UpsertTrack
 
 @Inject
 class RefreshTracks(
