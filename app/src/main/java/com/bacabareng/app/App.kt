@@ -26,7 +26,6 @@ import bacabareng.core.migration.Migration
 import bacabareng.core.migration.Migrator
 import bacabareng.domain.source.service.SourceManager
 import bacabareng.i18n.MR
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import bacabareng.presentation.widget.WidgetManager
 import bacabareng.telemetry.TelemetryConfig
 import coil3.ImageLoader
@@ -77,6 +76,7 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.InjektScope
 import java.security.Security
 import kotlin.concurrent.thread
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factory, GraphProvider<AppGraph> {
 

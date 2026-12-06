@@ -1,7 +1,6 @@
 package com.bacabareng.app.data.track.kitsu
 
 import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.track.model.Track as DomainTrack
 import bacabareng.graphql.kitsu.KitsuAddLibMangaMutation
 import bacabareng.graphql.kitsu.KitsuDeleteLibEntryMutation
 import bacabareng.graphql.kitsu.KitsuFindLibMangaQuery
@@ -32,6 +31,7 @@ import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import bacabareng.domain.track.model.Track as DomainTrack
 
 class KitsuApi(
     private val trackerId: Long,

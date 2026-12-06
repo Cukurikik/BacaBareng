@@ -15,7 +15,6 @@ import bacabareng.core.metadata.comicinfo.copyFromComicInfo
 import bacabareng.core.metadata.comicinfo.getComicInfo
 import bacabareng.domain.chapter.service.ChapterRecognition
 import bacabareng.domain.manga.model.Manga
-import bacabareng.domain.source.model.Source as DomainSource
 import bacabareng.i18n.MR
 import bacabareng.source.local.filter.OrderBy
 import bacabareng.source.local.image.LocalCoverManager
@@ -53,6 +52,7 @@ import nl.adaptivity.xmlutil.serialization.XML
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
 import kotlin.time.Duration.Companion.days
+import bacabareng.domain.source.model.Source as DomainSource
 
 @Inject
 @SingleIn(AppScope::class)

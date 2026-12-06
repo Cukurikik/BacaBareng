@@ -1,6 +1,5 @@
 package com.bacabareng.app.data.track.anilist
 
-import bacabareng.domain.track.model.Track as DomainTrack
 import bacabareng.graphql.anilist.AniListGetCurrentUserQuery
 import bacabareng.graphql.anilist.AniListGetLibMangaQuery
 import bacabareng.graphql.anilist.AniListGetMangaDetailsQuery
@@ -16,6 +15,7 @@ import com.bacabareng.domain.track.service.TrackPreferences
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import bacabareng.domain.track.model.Track as DomainTrack
 
 internal fun AniListGetCurrentUserQuery.Viewer.toALUser(): ALUser {
     return ALUser(

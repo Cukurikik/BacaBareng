@@ -7,7 +7,6 @@ import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.i18n.MR
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import com.bacabareng.app.R
 import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.data.download.model.Download
@@ -20,6 +19,7 @@ import com.bacabareng.app.util.system.notificationBuilder
 import com.bacabareng.app.util.system.notify
 import dev.zacsweers.metro.Inject
 import java.util.regex.Pattern
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 /**
  * DownloadNotifier is used to show notifications when downloading one or multiple chapters.

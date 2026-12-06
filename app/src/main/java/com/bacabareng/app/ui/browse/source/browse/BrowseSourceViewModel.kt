@@ -30,7 +30,6 @@ import bacabareng.domain.source.interactor.GetRemoteManga
 import bacabareng.domain.source.service.SourceManager
 import com.bacabareng.app.data.cache.CoverCache
 import com.bacabareng.app.source.Source
-import com.bacabareng.app.source.model.Filter as SourceModelFilter
 import com.bacabareng.app.source.model.FilterList
 import com.bacabareng.app.util.removeCovers
 import com.bacabareng.core.preference.asState
@@ -61,6 +60,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import com.bacabareng.app.source.model.Filter as SourceModelFilter
 
 @AssistedInject
 class BrowseSourceViewModel(

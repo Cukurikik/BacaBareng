@@ -1,11 +1,11 @@
 package com.bacabareng.app.data.coil
 
-import bacabareng.domain.manga.model.Manga as DomainManga
 import bacabareng.domain.manga.model.MangaCover
 import coil3.key.Keyer
 import coil3.request.Options
 import com.bacabareng.app.data.cache.CoverCache
 import com.bacabareng.domain.manga.model.hasCustomCover
+import bacabareng.domain.manga.model.Manga as DomainManga
 
 class MangaKeyer(
     private val coverCache: CoverCache,

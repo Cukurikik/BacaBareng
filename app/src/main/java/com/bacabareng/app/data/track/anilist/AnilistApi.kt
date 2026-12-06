@@ -3,7 +3,6 @@ package com.bacabareng.app.data.track.anilist
 import android.net.Uri
 import androidx.core.net.toUri
 import bacabareng.core.common.util.system.logcat
-import bacabareng.domain.track.model.Track as DomainTrack
 import bacabareng.graphql.anilist.AniListAddMangaMutation
 import bacabareng.graphql.anilist.AniListDeleteMangaMutation
 import bacabareng.graphql.anilist.AniListGetCurrentUserQuery
@@ -27,6 +26,7 @@ import kotlinx.datetime.toLocalDateTime
 import okhttp3.OkHttpClient
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import bacabareng.domain.track.model.Track as DomainTrack
 
 class AnilistApi(
     val trackerId: Long,

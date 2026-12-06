@@ -18,7 +18,6 @@ import bacabareng.domain.library.model.LibraryManga
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.source.service.SourceManager
 import bacabareng.i18n.MR
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import coil3.asDrawable
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -41,6 +40,7 @@ import com.bacabareng.presentation.util.formatChapterNumber
 import dev.zacsweers.metro.Inject
 import java.math.RoundingMode
 import java.text.NumberFormat
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 @Inject
 class LibraryUpdateNotifier(

@@ -36,7 +36,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import bacabareng.domain.manga.model.MangaCover as MangaCoverModel
 import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.roundedfilled.PlayArrow
@@ -44,6 +43,7 @@ import bacabareng.presentation.core.components.BadgeGroup
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.selectedBackground
 import com.bacabareng.presentation.manga.components.MangaCover
+import bacabareng.domain.manga.model.MangaCover as MangaCoverModel
 
 object CommonMangaItemDefaults {
     val GridHorizontalSpacer = 4.dp

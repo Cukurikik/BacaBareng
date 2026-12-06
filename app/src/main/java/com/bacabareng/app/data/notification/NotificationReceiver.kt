@@ -17,7 +17,6 @@ import bacabareng.domain.download.service.DownloadPreferences
 import bacabareng.domain.manga.interactor.GetManga
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.source.service.SourceManager
-import com.bacabareng.app.BuildConfig.APPLICATION_ID as ID
 import com.bacabareng.app.data.backup.restore.BackupRestoreWorker
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.data.library.LibraryUpdateWorker
@@ -32,6 +31,7 @@ import com.bacabareng.app.util.system.workManager
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.bacabareng.app.BuildConfig.APPLICATION_ID as ID
 
 /**
  * Global [BroadcastReceiver] that runs on UI thread

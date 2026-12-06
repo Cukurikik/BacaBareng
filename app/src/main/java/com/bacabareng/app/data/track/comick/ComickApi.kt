@@ -2,7 +2,6 @@ package com.bacabareng.app.data.track.comick
 
 import android.net.Uri
 import androidx.core.net.toUri
-import bacabareng.domain.track.model.Track as DomainTrack
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.comick.dto.ComickLibraryEntry
@@ -37,6 +36,7 @@ import java.math.RoundingMode
 import java.security.SecureRandom
 import java.util.Base64
 import kotlin.time.Duration.Companion.minutes
+import bacabareng.domain.track.model.Track as DomainTrack
 
 class ComickApi(
     private val trackerId: Long,

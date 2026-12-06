@@ -1,12 +1,12 @@
 package bacabareng.core.archive
 
-import bacabareng.core.archive.ArchiveEntry as BacabarengArchiveEntry
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveEntry
 import me.zhanghai.android.libarchive.ArchiveException
 import java.io.InputStream
 import java.nio.ByteBuffer
 import kotlin.concurrent.Volatile
+import bacabareng.core.archive.ArchiveEntry as BacabarengArchiveEntry
 
 internal class ArchiveInputStream(buffer: Long, size: Long) : InputStream() {
     private val lock = Any()

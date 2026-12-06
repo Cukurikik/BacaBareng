@@ -7,7 +7,6 @@ import bacabareng.core.common.i18n.pluralStringResource
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.core.common.storage.displayablePath
 import bacabareng.i18n.MR
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import com.bacabareng.app.R
 import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.data.notification.NotificationReceiver
@@ -20,6 +19,7 @@ import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.Inject
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 @Inject
 class BackupNotifier(

@@ -2,7 +2,6 @@ package com.bacabareng.app.data.track
 
 import androidx.annotation.CallSuper
 import androidx.annotation.DrawableRes
-import bacabareng.domain.track.model.Track as DomainTrack
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.model.TrackSearch
 import dev.icerock.moko.resources.StringResource
@@ -10,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import okhttp3.OkHttpClient
+import bacabareng.domain.track.model.Track as DomainTrack
 
 interface Tracker {
 

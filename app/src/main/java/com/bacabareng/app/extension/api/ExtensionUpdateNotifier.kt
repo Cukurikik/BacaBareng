@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import bacabareng.core.common.i18n.pluralStringResource
 import bacabareng.i18n.MR
-import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 import com.bacabareng.app.core.security.SecurityPreferences
 import com.bacabareng.app.data.notification.NotificationReceiver
 import com.bacabareng.app.data.notification.Notifications
@@ -13,6 +12,7 @@ import com.bacabareng.app.util.system.notify
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
 @Inject
 @SingleIn(AppScope::class)

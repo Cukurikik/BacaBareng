@@ -2,7 +2,6 @@ package com.bacabareng.app.data.track.mangabaka
 
 import android.net.Uri
 import androidx.core.net.toUri
-import bacabareng.domain.track.model.Track as DomainTrack
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.data.database.models.Track
 import com.bacabareng.app.data.track.mangabaka.dto.MangaBakaItem
@@ -38,6 +37,7 @@ import java.math.RoundingMode
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.Locale
+import bacabareng.domain.track.model.Track as DomainTrack
 
 class MangaBakaApi(
     private val trackerId: Long,

@@ -1,8 +1,8 @@
 package bacabareng.source.local.io
 
 import bacabareng.core.common.storage.extension
-import bacabareng.source.local.io.Archive.isSupported as isArchiveSupported
 import com.hippo.unifile.UniFile
+import bacabareng.source.local.io.Archive.isSupported as isArchiveSupported
 
 sealed interface Format {
     data class Directory(val file: UniFile) : Format

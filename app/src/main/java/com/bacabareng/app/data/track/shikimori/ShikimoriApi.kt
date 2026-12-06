@@ -2,7 +2,6 @@ package com.bacabareng.app.data.track.shikimori
 
 import android.net.Uri
 import androidx.core.net.toUri
-import bacabareng.domain.track.model.Track as DomainTrack
 import bacabareng.graphql.shikimori.ShikimoriGetCurrentUserQuery
 import bacabareng.graphql.shikimori.ShikimoriGetLibMangaQuery
 import bacabareng.graphql.shikimori.ShikimoriGetMangaDetailsQuery
@@ -30,6 +29,7 @@ import kotlinx.serialization.json.putJsonObject
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody.Companion.toRequestBody
+import bacabareng.domain.track.model.Track as DomainTrack
 
 class ShikimoriApi(
     private val trackerId: Long,

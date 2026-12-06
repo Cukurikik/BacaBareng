@@ -1,6 +1,5 @@
 package com.bacabareng.app.data.track.comick
 
-import bacabareng.domain.track.model.Track as DomainTrack
 import bacabareng.i18n.MR
 import com.bacabareng.app.R
 import com.bacabareng.app.data.database.models.Track
@@ -15,6 +14,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+import bacabareng.domain.track.model.Track as DomainTrack
 
 @Inject
 @SingleIn(AppScope::class)
