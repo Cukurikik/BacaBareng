@@ -25,7 +25,7 @@ class TitleNormalizerTest {
     @Test
     fun `removes punctuation`() {
         TitleNormalizer.normalize("Re:Zero - Starting Life in Another World") shouldBe
-            "rezero starting life in another world"
+            "re zero starting life in another world"
     }
 
     @Test
