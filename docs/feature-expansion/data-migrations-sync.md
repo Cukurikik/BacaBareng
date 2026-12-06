@@ -118,9 +118,34 @@ hidden automatically. The UI prompt hook belongs to Agent 10.
 | `MigrationFailureTest` | A throwing transaction rolls back completely; re-migrating is a no-op |
 | `SyncVersioningTest` | §4.7: conditional bumps, upsert 1→2, duplicate op_id rejected |
 | `MediaDomainTest` | TitleNormalizer, CompletionRule, SyncOpId format + blank-id refusal, merge evidence |
+| `SeriesStatusTest` | §4.5a: the status_change audit event is actually written (B2), and a fresh series is promoted when its first episode is watched (M4) |
 | `BackupRoundTripTest` | New backup fields survive ProtoBuf encode/decode; old backups decode with empty new lists |
 
-Counts (from disk): data module 9 test files; domain module
+## Follow-up debt (recorded in the fix round, not worked here)
+
+- **M2 — `updated_by` is always NULL, no outbox writes.** Stage 4
+  prerequisite: bind `installationId` into the data module, write
+  outbox rows on user-state changes, and use `SyncOpId.build` for
+  deterministic op ids (see "Contract deviations" §3 above).
+- **M3 — §8.5 gaps.** Still untested: restoring a real legacy
+  `.tachibk` Mihon backup file; the S5 rule that sync tokens never
+  ride along in a backup; the TMDB purge test.
+- **m2 — CompletionRule equality semantics.** The contract-literal
+  reading of the equality rule is still open; decide it against §4.5a
+  before relying on it in sync.
+- **m3 — `LinkMangaToSeries` has no caller.** The linking use case
+  exists but no UI hook calls it (Agent 10 owns the hook).
+- **m5 — `row_version` rises on a no-op write.** The manga `update`
+  bumps the version whenever a user-state field is passed, even when
+  the value is unchanged; decide whether a no-op write should bump.
+- **m6 — New backup options are missing from the Entry UI list.**
+  The restore options added in Stage 3 are not offered in the UI
+  (Agent 10 owns the list).
+- **m7 — One test method, many assertions.** Several migration tests
+  assert a dozen things in a single method; noted as style, not a
+  defect — splitting them is optional churn.
+
+Counts (from disk): data module 10 test files; domain module
 `MediaDomainTest` 4 test classes (TitleNormalizer 7, CompletionRule 2,
 SyncOpId 2, MediaMerger 4 = 15 tests). Execution is CI's job — the
 local Gradle daemon is blocked (DECISIONS #20) and no test is claimed
