@@ -7,6 +7,10 @@
   secret Stage 4; §7.4 matriks keamanan per provider; §7.5 kebijakan
   gambar; §7.6 monetisasi vs batas komersial; §7.7 risk register
   (suplemen 04-provider-research.md §14); §7.8 mal-lookup/Jikan.
+- **Addendum Stage 4:** 2026-12-07 (Agent 11) — lihat §8.
+  Encrypted credential store (gate Stage 4) + keputusan S7 per provider +
+  checklist owner + tenggat cursor MangaBaka 2026-12-26 (dampak: tidak ada
+  untuk pengguna saat ini).
 - **Ruang lingkup:** STAGE 0/1 — riset/audit saja, BUKAN implementasi
 - **Baseline repo:** `~/workspace/BacaBareng/`, branch lokal `main` di `0c8c9c81`
   (isi sama persis dengan remote `93c91c182fdf35114b8ccd8317aaad21344a1d98`)
@@ -1050,7 +1054,7 @@ APIs).
 | # | Aturan | Penjelasan / rujukan |
 |---|---|---|
 | S1 | **Tidak pernah hardcode secret di `*.kt`, `strings.xml`, resource, atau test fixture.** | Berlaku untuk Client ID/Secret OAuth, API key (termasuk TMDB), personal access token, dan token pengguna. Nilai secret tidak pernah ditulis di kode, dokumen, chat, atau commit message. Satu-satunya pengecualian yang ada adalah 4 `CLIENT_SECRET` warisan yang di-defer SEC-01 (§7.1) — pengecualian itu **tidak** memperluas ke secret baru. |
-| S2 | **Client ID/Secret/token pengguna WAJIB di secure storage (EncryptedSharedPreferences/Keystore) atau BuildConfig secret via CI.** | Preferensi: `EncryptedSharedPreferences` (AndroidX Security, kunci di Android Keystore) untuk semua kredensial pengguna dan Client ID/Secret aplikasi — ini prasyarat perbaikan SEC-02. BuildConfig secret via CI hanya diterima untuk kredensial **level aplikasi** (mis. TMDB API key milik proyek) dan **dengan catatan sadar**: nilai yang masuk APK lewat BuildConfig tetap dapat diekstrak dari APK (string constant) — itu obfuscation, bukan penyimpanan aman. Karena itu BuildConfig **tidak pernah** untuk token pengguna, refresh token, atau Client Secret yang flow-nya menuntut server. Bila terpaksa dipakai sementara untuk kredensial aplikasi, catat sebagai risiko yang diterima + kunci harus siap dicabut + beri batasan di sisi provider bila tersedia. |
+| S2 | **Client ID/Secret/token pengguna WAJIB di secure storage (EncryptedSharedPreferences/Keystore) atau BuildConfig secret via CI.** | Preferensi: `EncryptedSharedPreferences` (AndroidX Security, kunci di Android Keystore) untuk semua kredensial pengguna dan Client ID/Secret aplikasi — ini prasyarat perbaikan SEC-02. BuildConfig secret via CI hanya diterima untuk kredensial **level aplikasi** (mis. TMDB API key milik proyek) dan **dengan catatan sadar**: nilai yang masuk APK lewat BuildConfig tetap dapat diekstrak dari APK (string constant) — itu obfuscation, bukan penyimpanan aman. Karena itu BuildConfig **tidak pernah** untuk token pengguna, refresh token, atau Client Secret yang flow-nya menuntut server. Bila terpaksa dipakai sementara untuk kredensial aplikasi, catat sebagai risiko yang diterima + kunci harus siap dicabut + beri batasan di sisi provider bila tersedia. Pengecualian: **MAL** — lihat §8.4 (tukar code client_id-only; Secret 64 tidak disimpan di encrypted store dan tidak dikirim dari klien). |
 | S3 | **Tidak pernah di-commit.** | Secret tidak masuk git dalam bentuk apa pun (kode, resource, file `.properties` yang ter-commit, fixture test, screenshot log). File lokal berisi secret masuk `.gitignore`; CI secret-scan harus diperluas dengan pola `CLIENT_SECRET`/API key generik (M4, §7.1.3) agar pelanggaran baru tertangkap — scan saat ini tidak mendeteksinya (§1.3). |
 | S4 | **Token OAuth tidak boleh masuk log.** | Tidak ada `access_token`, `refresh_token`, `code_verifier`, `authorization code`, Client Secret, API key, atau `Cookie`/`Set-Cookie` di logcat, log HTTP, crash report, atau pesan error yang tampil ke user. HTTP logging level HEADERS harus me-redact `Authorization` **dan** `Cookie`/`Set-Cookie` (SEC-11); level BODY dilarang untuk request/response yang memuat token. Token di URL query dilarang (lihat S6) sebagian karena URL tercatat di log. |
 | S5 | **Token tidak pernah ikut backup.** | Kunci `track_token_*` dan `trackPassword` (dan padanannya untuk adapter baru) **dikecualikan secara eksplisit** dari backup `.tachibk`, meskipun `privateSettings=true` (SEC-05). Pengecualian lewat prefiks `__PRIVATE_` saja tidak cukup — kecualikan nama kunci token secara eksplisit. Uji di Stage 9: backup dengan `privateSettings=true`, lalu buktikan token tidak ada di file hasil. |
@@ -1083,7 +1087,7 @@ mengikuti 04 §0.2.
 | **Kitsu** (needs credentials tracking; baca katalog tanpa kunci) | Baca publik tanpa kunci; tulis/aksi pengguna OAuth2 Authorization Code (daftar di `kitsu.io/settings/apps`) | S256 (Authorization Code + PKCE untuk public client) | Wajib — tambahkan `state` (saat ini tidak ada validasi `state` untuk Kitsu, SEC-03) | Token di store terenkripsi (S2); Client ID/Secret aplikasi BacaBareng sendiri (S9) | UA Bacabareng; pastikan berisi nama aplikasi OAuth terdaftar | Limit **tidak dipublikasikan resmi** — fair use, cache agresif, hormati 429; pagination `page[limit]` maks. 20; jangan jadikan angka pihak ketiga (60 req/menit) sebagai SLA | Jangan pakai GraphQL Kitsu (`kitsu.app/api/graphql`) sebagai permukaan utama tanpa keputusan Stage 4 — GraphQL **tidak terdokumentasi publik** (04 §4.1); pakai JSON:API edge yang terdokumentasi kecuali Agent 01/03 + koordinator memutuskan lain; jangan crawl seluruh katalog (page maks. 20) |
 | **Shikimori** (needs credentials) | OAuth2 saja (metode lain deprecated, dihapus setelah 2018-07-01); scope antara lain `user_rates` | S256 (Authorization Code + PKCE) | Wajib — tambahkan `state` (saat ini tidak ada, SEC-03) | Token di store terenkripsi (S2); aplikasi OAuth BacaBareng sendiri (S9) | **WAJIB berisi nama aplikasi OAuth** — "Add your Oauth2 Application name to `User-Agent`"; **jangan tiru browser** — IP bisa di-ban; repo sudah mengirim UA Bacabareng (`ShikimoriInterceptor.kt:44`) tapi nama aplikasi OAuth harus cocok | 5 req/dtk dan 90 req/menit (docs resmi) | Jangan tiru browser (UA palsu = ban IP); jangan parse situs utama ("Please do not parse the main site. Fetch all necessary data via API."); jangan pakai REST v1/v2 untuk permukaan baru — GraphQL diutamakan docs (REST v2 dinyatakan outdated; tulis via v2 `user_rates` masih didokumentasikan) |
 | **Bangumi** (needs credentials) | OAuth2 Authorization Code (v0 wajib untuk data pengguna + tulis); authorize `bgm.tv/oauth/authorize`, token/refresh `bgm.tv/oauth/access_token`; **code berlaku 60 detik** | S256 (Authorization Code + PKCE) | Wajib — tambahkan `state` (saat ini tidak ada, SEC-03) | Token di store terenkripsi (S2); aplikasi OAuth BacaBareng sendiri (S9) | **Wajib, format spesifik** — jangan pakai UA seperti `database`, `Bangumi/1.0`; server memblokir UA default; repo sudah mengirim UA Bacabareng (`BangumiInterceptor.kt:32`) — Stage 4 wajib memastikan format memenuhi panduan resmi (nama aplikasi + kontak/URL) | Angka **tidak dipublikasikan resmi** — server menegakkan rate limiting (Redis-backed) + validasi UA; 429 ada; praktik komunitas ~200 ms antar request, konkurensi ≤6 — **bukan SLA** | **Jangan kirim token via query string untuk Bangumi v0 — wajib header `Authorization: Bearer`** (S6); jangan pakai harga proxy pihak ketiga (oanor) sebagai harga Bangumi; jangan pakai legacy API untuk permukaan baru bila v0 tersedia |
-| **MAL** (needs credentials) | OAuth2 Authorization Code + PKCE; baca publik via header `X-MAL-CLIENT-ID`; data/aksi pengguna via OAuth (scope `write:users`); authorize `myanimelist.net/v1/oauth2/authorize`, token `myanimelist.net/v1/oauth2/token` (juga refresh) | **`plain` SAJA — MAL tidak mendukung S256** (koreksi §7.2; jangan "perbaiki" ke S256) | Wajib — tambahkan `state` (saat ini tidak ada, SEC-03) | Client ID + Secret aplikasi BacaBareng sendiri (S9); Client ID = security key perjanjian §2(a) — **dilarang dibagikan ke pihak ketiga**; token di store terenkripsi (S2); token lifetime: docs 1 jam/refresh 1 bulan vs perilaku teramati 31 hari — **jangan andalkan salah satunya tanpa tes ulang Stage 4** | UA Bacabareng — **interceptor UA MAL saat ini dikomentari nonaktif** (`MyAnimeListInterceptor.kt:36`, 04 §11) — aktifkan dan verifikasi bila MAL dipakai Stage 4 | Limit **tidak dipublikasikan resmi**; docs hanya menyebut 403 = "DoS detected etc."; angka komunitas (1000 req/jam, ≤1 req/detik) **tidak terverifikasi, bukan SLA**; cache agresif + backoff pada 429/403 | Jangan ubah data MAL tanpa otorisasi tertulis (§3(a)(xii)); jangan integrasikan MAL dengan software/layanan tanpa otorisasi tertulis (§3(a)(vii)) — relevan F30; jangan buat form login MAL sendiri — login wajib lewat framework OAuth MAL (§3(d)); jangan pakai mal-lookup (§7.8); beri tahu MAL saat rilis + upgrade besar (§4(b)) — kewajiban owner; jangan pakai Client ID upstream Mihon (04 R2) |
+| **MAL** (needs credentials) | OAuth2 Authorization Code + PKCE; baca publik via header `X-MAL-CLIENT-ID`; data/aksi pengguna via OAuth (scope `write:users`); authorize `myanimelist.net/v1/oauth2/authorize`, token `myanimelist.net/v1/oauth2/token` (juga refresh) | **`plain` SAJA — MAL tidak mendukung S256** (koreksi §7.2; jangan "perbaiki" ke S256) | Wajib — tambahkan `state` (saat ini tidak ada, SEC-03) | Client ID aplikasi BacaBareng sendiri (S9) — **hanya Client ID yang dipakai aplikasi**; Secret 64 terbitan registrasi tidak disimpan/dikirim dari klien, tukar code client_id-only per §8.4; Client ID = security key perjanjian §2(a) — **dilarang dibagikan ke pihak ketiga**; token di store terenkripsi (S2); token lifetime: docs 1 jam/refresh 1 bulan vs perilaku teramati 31 hari — **jangan andalkan salah satunya tanpa tes ulang Stage 4** | UA Bacabareng — **interceptor UA MAL saat ini dikomentari nonaktif** (`MyAnimeListInterceptor.kt:36`, 04 §11) — aktifkan dan verifikasi bila MAL dipakai Stage 4 | Limit **tidak dipublikasikan resmi**; docs hanya menyebut 403 = "DoS detected etc."; angka komunitas (1000 req/jam, ≤1 req/detik) **tidak terverifikasi, bukan SLA**; cache agresif + backoff pada 429/403 | Jangan ubah data MAL tanpa otorisasi tertulis (§3(a)(xii)); jangan integrasikan MAL dengan software/layanan tanpa otorisasi tertulis (§3(a)(vii)) — relevan F30; jangan buat form login MAL sendiri — login wajib lewat framework OAuth MAL (§3(d)); jangan pakai mal-lookup (§7.8); beri tahu MAL saat rilis + upgrade besar (§4(b)) — kewajiban owner; jangan pakai Client ID upstream Mihon (04 R2) |
 | **AniList** (restricted — bila diizinkan) | OAuth2 Authorization Code; **tanpa PKCE, tanpa refresh token, tanpa scope** menurut docs; token JWT berumur panjang (~1 tahun) | **Tidak didukung** menurut docs — `state` menjadi pertahanan CSRF utama | **Wajib** — dan menjadi satu-satunya ikatan request↔callback; migrasi dari implicit flow (`response_type=token`, saat ini) ke code flow adalah prasyarat (butuh registrasi ulang OAuth app bila perlu) | Token di store terenkripsi (S2); token ~1 tahun tanpa refresh — pencabutan hanya dari sisi provider/pengguna; aplikasi OAuth BacaBareng sendiri bila diizinkan | UA Bacabareng standar | **90 req/menit normal, saat ini DEGRADED 30 req/menit**; header `X-RateLimit-*`; pelanggaran → 429 + `Retry-After` + timeout 1 menit; **permintaan kenaikan limit saat ini TIDAK diterima**; desain dengan budget 30/menit + batching GraphQL (`Page`, `id_in`) | **Jangan bangun adapter katalog/tracking AniList baru sebelum izin tertulis** (ToS §1.1, 04 §1.1) — tracker lama yang ada tidak boleh diperluas; jangan pakai API sebagai backup/penyimpanan data; jangan hoarding katalog; jangan pakai nama "AniList" di judul aplikasi tanpa "UNOFFICIAL"/"for AniList" |
 
 **Aturan umum semua adapter (di luar tabel):** HTTPS saja; sanitasi
@@ -1320,3 +1324,235 @@ dokumen ini dan menunggu jawaban owner. Merujuk 00-executive-plan §8
 5. **AniList ToS (§7.4)** — satu-satunya risiko yang dapat membatalkan
    satu provider besar secara keseluruhan; jangan bangun adapter
    AniList baru tanpa izin tertulis.
+
+## 8. Addendum Stage 4 — 2026-12-07 (Agent 11)
+
+- **Ruang lingkup addendum:** gate keamanan Stage 4 — encrypted credential
+  store untuk kredensial BARU, keputusan S7 per provider, checklist owner,
+  dan temuan tenggat cursor MangaBaka. Tidak ada nilai secret yang ditulis di
+  dokumen ini (atau di dokumen checklist Stage 4).
+- **Perintah:** GAS Stage 4 owner 2026-12-07 04:03 WIB; koordinator Agent 00.
+- **Baseline repo:** local `main` di `317088fd` (Stage 3 hijau penuh, CI run
+  #21), tree bersih sebelum kerja ini — kecuali pekerjaan paralel agen Stage 4
+  lain di tree yang sama, yang tidak disentuh.
+- **Skill yang dibaca penuh ronde ini:**
+  `skills-all/openclaw-easy/learned/oauth/SKILL.md`,
+  `skills-all/openclaw-easy/learned/oauth-helper/SKILL.md`,
+  `skills-all/openclaw-easy/learned/api-security/SKILL.md`,
+  `skills-all/openclaw-easy/learned/security-audit/SKILL.md`,
+  `skills-all/openclaw-easy/learned/security-best-practices/SKILL.md`,
+  `/opt/muse/skills/custom-connector-setup/SKILL.md`,
+  `~/workspace/custom-skills/android_phase_ci_verification/SKILL.md`.
+- **Dokumen acuan ronde ini:** `04-provider-research.md` (§12 urutan, §13
+  checklist kredensial, §14 risk register R1–R14, §18.1 kontrak per provider),
+  `03-ecosystem-architecture.md` §6.2 (aturan secret adapter), `AGENTS.md`,
+  `DECISIONS.md` #20 (Gradle lokal diblokir — CI mesin verifikasi).
+
+### 8.1 Gate verdict — tertulis
+
+**Fondasi TVmaze BOLEH jalan.** Adapter TVmaze tanpa kredensial tidak
+tersentuh aturan S2/S7/S9 (§7.3 Gate Stage 4): tanpa kunci, tanpa signup,
+tanpa token pengguna — tidak ada secret yang bisa bocor, tidak ada flow tulis
+yang bisa disalahgunakan. Satu-satunya kewajiban TVmaze adalah atribusi
+CC BY-SA 4.0 + User-Agent deskriptif + penanganan 429 (§7.4).
+
+**Adapter TMDB / MangaBaka v2 sync / tracker OAuth TIDAK BOLEH dimulai**
+sebelum semua ini terpenuhi:
+
+1. **Store terenkripsi tersedia** — selesai ronde ini (§8.2): interface
+   `CredentialStore` + `EncryptedCredentialStore` + binding DI + fake
+   in-memory untuk test. Token/kunci baru Stage 4 WAJIB memakai store ini
+   sejak awal; tidak ada pola plaintext baru.
+2. **Aplikasi OAuth / API key BacaBareng terdaftar** — daftar persis kebutuhan
+   owner ada di `docs/feature-expansion/stage4-owner-checklist.md` (§8.6).
+   Tanpa ini, S9 dilanggar (kredensial upstream/pihak lain).
+3. **Aturan S1–S10 diterima** oleh agen pelaksana adapter — S7 per provider
+   diputuskan di §8.4 di bawah; tidak ada pengecualian baru tanpa keputusan
+   Agent 11 tertulis.
+
+SEC-01 tetap DEFERRED (§7.1) dan tetap tidak disentuh: keempat file
+(`BangumiApi.kt`, `HikkaApi.kt`, `KitsuApi.kt`, `ShikimoriApi.kt`) tidak diubah
+ronde ini. Gate ini hanya berlaku untuk kredensial BARU.
+
+### 8.2 Encrypted credential store — fondasi (selesai, dengan batas)
+
+**Desain.** Interface murni Kotlin di modul `:app`, paket
+`com.bacabareng.app.data.security` (mengikuti letak kode track di `:app`;
+tidak ada modul Gradle baru, ADR-006):
+
+| File | Isi |
+|---|---|
+| `app/data/security/CredentialStore.kt` | Interface `CredentialStore` (`put`/`get`/`remove`/`clearAll` per kunci) + `CredentialKey` (value class; factory per jenis kredensial — TMDB v3/v4, OAuth client id/secret, access/refresh token per provider — supaya adapter tidak bisa bertabrakan kuncinya dan tidak bisa memakai kunci plaintext warisan `track_token_*`). |
+| `app/data/security/EncryptedCredentialStore.kt` | Implementasi AndroidX Security: `EncryptedSharedPreferences` (kunci AES256-SIV, nilai AES256-GCM), master key di Android Keystore (`MasterKey` AES256_GCM, tanpa user authentication — store harus bekerja untuk sync latar belakang). File terpisah (`bacabareng_encrypted_credentials`), bukan default SharedPreferences, sehingga backup `.tachibk` yang hanya membaca `PreferenceStore` tidak pernah melihat kunci ini (S5 by construction). Dibuat lazy — Keystore yang rusak menggagalkan pemakaian kredensial pertama, bukan start aplikasi. |
+| `app/data/security/InMemoryCredentialStore.kt` | Fake in-memory untuk test JVM (dan adapter under test). Bukan untuk kredensial nyata di perangkat. |
+| `app/di/AppBindings.kt` | `@Provides CredentialStore` dari `EncryptedCredentialStore` (`@SingleIn(AppScope)`). |
+| `app/di/AppGraph.kt` | `val credentialStore: CredentialStore` terekspos di graph. |
+
+**Aturan yang diikat oleh desain ini:** S1 (nilai tidak pernah hardcode —
+hanya masuk lewat user/pendaftaran owner), S2 (Keystore + EncryptedShared-
+Preferences), S4 (tidak ada logging nilai di kelas ini — tidak ada log sama
+sekali), S5 (file terpisah + pengecualian eksplisit kunci warisan, §8.3),
+S6 (kunci dipakai lewat header, bukan query string — ditegakkan di adapter,
+bukan di store), S10 (rotasi = ganti nilai di store, bukan ubah kode;
+`clearAll` menghapus semua kredensial saat logout; pencabutan sisi provider
+tetap lewat endpoint revoke masing-masing provider bila tersedia).
+
+**Yang SENGAJA tidak dilakukan ronde ini:** migrasi token tracker warisan
+(SEC-02) dari SharedPreferences plaintext ke store ini. Itu pekerjaan migrasi
+satu arah + hapus kunci lama yang menyentuh `TrackPreferences`/`BaseTracker`
+dan perilaku login semua tracker — di luar gate ini dan berisiko tanpa
+verifikasi device. SEC-02 tetap High dan tetap terbuka; yang gate ini jamin
+adalah token BARU tidak pernah plaintext sejak awal. Migrasi warisan
+diputuskan koordinator/owner sebagai pekerjaan tersendiri (Stage 9 atau
+tindak lanjut Stage 4).
+
+**Justifikasi dependensi baru (ala D-08).** Satu-satunya perubahan `gradle/`
+ronde ini: `androidx.security:security-crypto:1.1.0` di
+`gradle/libs.versions.toml` + `implementation(libs.androidx.security.crypto)`
+di `app/build.gradle.kts`. Ini prasyarat gate "tidak ada token baru tanpa
+store terenkripsi" — tanpa library ini, S2 tidak dapat dipenuhi dengan
+mekanisme yang didokumentasikan proyek (S2 dan 03 §6.2 sama-sama menamai
+`EncryptedSharedPreferences`/Keystore). Versi **1.1.0** (stabil, bukan alpha):
+API `MasterKey.Builder` yang modern + Tink 1.8.0 (vs 1.0.0 yang membawa Tink
+1.5.0 dari 2021). Catatan jujur: Google men-deprecate seluruh permukaan
+`EncryptedSharedPreferences`/`MasterKey` di 1.1.0 (terverifikasi dari
+sources jar resmi — `@deprecated Use SharedPreferences instead` /
+`Use KeyGenerator with AndroidKeyStore instead`) — kelas implementasi
+memakai `@Suppress("DEPRECATION")` dengan komentar yang menjelaskan itu.
+Deprecation ini terkungkung di satu file implementasi: pemanggil hanya
+mengenal interface `CredentialStore`, jadi bila library ini kelak dihapus
+Google, yang berubah hanya file itu. Pilihan ini ditinjau ulang bila Google
+menghapus library tersebut.
+
+**Verifikasi lokal (jujur, 2026-12-07):** Gradle lokal diblokir (DECISIONS.md
+#20). Verifikasi dilakukan dengan kotlinc 2.5.0 (compiler-embeddable dari
+cache Gradle) + JUnit Platform launcher, tanpa Gradle:
+
+- Kompilasi `CredentialStore` + `InMemoryCredentialStore` + test: lolos.
+- Kompilasi `EncryptedCredentialStore` terhadap android.jar + AAR
+  `security-crypto:1.1.0` asli (diunduh dari Google Maven): lolos, 0 error.
+- Kompilasi `PreferenceBackupCreator` + test (§8.3): lolos.
+- Test JVM baru: **10/10 lolos, 0 gagal** (`CredentialStoreTest` 7 +
+  `PreferenceBackupCreatorTest` 3) — `@Test` baru +10 atas baseline.
+- ktlint **1.8.0: 0 error** atas 8 file baru/ubah.
+- Secret-check atas diff: 0 (grep `CLIENT_SECRET`/API key generik).
+
+**Yang belum terverifikasi (jujur):** kompilasi penuh Gradle + Metro graph
+(`AppBindings`/`AppGraph` — closure graph terlalu besar untuk kotlinc
+langsung; CI yang mengompilasi); perilaku runtime di device (Keystore nyata,
+`EncryptedSharedPreferences` di perangkat — menyusul Stage 9/10); migrasi
+token warisan (tidak dikerjakan, lihat di atas). CI adalah verifier untuk
+ketiganya.
+
+### 8.3 S5 — token dikecualikan dari backup secara eksplisit (celah tertutup)
+
+**Temuan verifikasi ulang dari disk:** `PreferenceBackupCreator` sebelumnya
+hanya memfilter prefiks `__PRIVATE_` bila `includePrivatePreferences=false`.
+Bila user mencentang "private settings" (`include=true`), **seluruh** kunci
+privat lolos — termasuk `__PRIVATE_track_token_<id>` (JSON OAuth access +
+refresh token) dan `__PRIVATE_pref_mangasync_password_<id>` (salinan access
+token di kolom password). Itu persis celah SEC-05 yang §7.3 S5 larang
+("pengecualian lewat prefiks saja tidak cukup").
+
+**Perbaikan ronde ini** (`PreferenceBackupCreator.kt`): `withPrivatePreferences`
+kini selalu membuang kunci kredensial dulu — lewat predikat
+`isCredentialKey` (cocok `track_token_*` dan `pref_mangasync_password_*`,
+dengan/tanpa prefiks `__PRIVATE_`) — baru kemudian menerapkan filter privat
+biasa. Kredensial baru Stage 4 tidak butuh entri di sini: mereka hidup di
+file `EncryptedCredentialStore` yang tidak dibaca backup sama sekali.
+
+**Test:** `PreferenceBackupCreatorTest` membuktikan `createApp(true)` tetap
+mengeluarkan kunci token/password sementara preferensi privat non-kredensial
+(mis. username) tetap ikut bila user memilihnya, dan `createApp(false)`
+mengeluarkan semua kunci privat + kredensial. Uji Stage 9 yang diminta §7.3
+(backup dengan `privateSettings=true` lalu buktikan token tidak ada di file
+hasil) kini punya penutup unit-test-nya; uji file hasil tetap dilakukan di
+Stage 9.
+
+**Temuan terbuka — jalur `createSource` (bukan celah ronde ini).**
+`withPrivatePreferences` hanya mengenal dua nama kunci kredensial warisan
+(`track_token_*`, `pref_mangasync_password_*`). Jalur `createSource` memakai
+filter yang sama, jadi kunci kredensial preferensi sebuah source ekstensi
+yang bernama lain tetap ikut diekspor bila `includePrivatePreferences=true`.
+Ini batasan struktural yang sudah ada sebelum ronde ini — bukan kesalahan
+ronde ini — dan logika backup source **tidak diubah** ronde ini. Temuan
+terbuka untuk diuji di Stage 9: backup source dengan
+`privateSettings=true`, lalu buktikan tidak ada kunci kredensial ekstensi di
+file hasil; bila ada, putuskan di sana apakah pengecualian per-source atau
+allowlist kunci yang boleh ikut backup.
+
+### 8.4 Keputusan S7 per provider
+
+Keputusan mengikuti §7.3 S7 (urutan preferensi: (a) public client PKCE-only
+tanpa secret → (b) backend milik proyek → (c) jangan implementasikan flow
+tulis sampai (a)/(b) tersedia). **Tidak ada backend milik proyek** (keputusan
+owner masih terbuka, 00 §8 #5) — jadi opsi (b) tidak tersedia untuk provider
+mana pun ronde ini.
+
+| Provider | Keputusan S7 | Alasan / catatan |
+|---|---|---|
+| **TVmaze** | Tidak berlaku — tanpa kredensial | Tanpa auth, tanpa kunci (§8.1). |
+| **TMDB** | (a) — kunci aplikasi milik BacaBareng, Bearer v4 | Bukan OAuth user untuk baca katalog; kunci level aplikasi disimpan di encrypted store, dikirim sebagai header `Authorization: Bearer` (S6). Fitur akun pengguna TMDB (list/favorit/rating) butuh sesi pengguna v4 + persetujuan eksplisit — di luar adapter katalog. |
+| **MangaBaka sync** | (a) — public client, PKCE S256, tanpa secret | Docs resmi: klien publik autentikasi dengan `client_id` saja; PKCE S256 wajib; scope `library.read` + `openid` wajib. Tidak ada dynamic client registration — daftar manual. |
+| **MAL** | (a) — public client, PKCE `plain`, tukar code client_id-only | MAL hanya mendukung PKCE `plain` (koreksi §7.2 — jangan "perbaiki" ke S256). `state` wajib. Dasar client_id-only — panduan auth resmi MAL, Step 6: *"(If your client doesn't have a client secret, `client_secret` will be an empty.)"* (Scheme 1, HTTP Basic) dan tabel parameter: `client_secret` *"REQUIRED, if your client has client secret"* (Scheme 2) — docs secara eksplisit memuat klien tanpa secret, jadi tukar code memakai Scheme 1 dengan secret kosong dan aplikasi **tidak pernah mengirim secret dari klien**. Secret 64 terbitan registrasi `apiconfig` tidak dimasukkan ke aplikasi dan tidak disimpan di encrypted store — owner menyimpannya di luar aplikasi, sebagai cadangan untuk backend kelak bila opsi (b) diputuskan. **Pemicu verifikasi:** perilaku live endpoint terhadap secret kosong belum teruji — adapter MAL (Agent 04) wajib menguji tukar code client_id-only DAN refresh token client_id-only terhadap endpoint resmi sebelum flow tulis MAL dirilis (panduan resmi: autentikasi klien saat refresh "completely the same as in the above Step 6"); bila server live menolaknya, MAL jatuh ke (c) sampai backend tersedia. Catatan: frasa 04 §2.1 butir 1 ("simpan Client ID + Client Secret") digantikan keputusan ini untuk sisi klien — hanya Client ID yang dipakai aplikasi. |
+| **Kitsu** | (a) — pasangan default docs + authorization code flow | Pendaftaran aplikasi belum diimplementasikan Kitsu — tidak ada yang bisa didaftarkan (§8.6). **JANGAN password grant** (meminta password pengguna). Client ID Kitsu di repo adalah pasangan default publik per docs, bukan ID upstream Mihon (koreksi 04 §4.1) — yang tetap SEC-01 adalah secret-nya, yang di-defer. |
+| **Shikimori** | (a) — public client, PKCE S256, tanpa secret; aplikasi OAuth BacaBareng sendiri | OAuth2 saja; `state` wajib (saat ini tidak ada — SEC-03); UA wajib berisi nama aplikasi OAuth terdaftar. |
+| **Bangumi** | (a) — public client, PKCE S256, tanpa secret; aplikasi OAuth BacaBareng sendiri | OAuth2 Authorization Code; code 60 detik; token wajib header `Bearer` (v0 melarang query string); UA format spesifik (§8.6). |
+| **AniList** | (c) — **jangan implementasikan flow tulis**; adapter baru DITAHAN | Tanpa PKCE menurut docs; implicit flow lama dilarang; dan ToS melarang pemakaian di layanan tracker pesaing (§7.4). Satu-satunya jalur adalah izin tertulis via `contact@anilist.co` oleh owner — sampai ada, (c) berlaku penuh. |
+
+Tidak ada provider Stage 4 yang jatuh ke (b) — bila suatu hari backend milik
+proyek diputuskan owner, keputusan ini dibuka lagi per provider.
+
+### 8.5 Tenggat cursor MangaBaka 2026-12-26 — dampak: tidak ada untuk pengguna saat ini
+
+Diverifikasi dari disk 2026-12-07 (bukan dari docs saja): repo memakai MangaBaka
+**v1 saja** (`/v1/my/library/{id}`, `/v1/my/profile`, `/v1/series/search`,
+`/v1/series/{id}` — `MangaBakaApi.kt:239,283`). Grep `cursor` /
+`library/changes` / `/v2/my` atas `app/src/main`, `data/src/main`,
+`domain/src/main`, `core/`: **0 hit relevan**. Aplikasi tidak pernah
+memperoleh, menyimpan, atau memakai cursor `/v2/my/library/changes`.
+
+- **Pengguna saat ini TIDAK terpengaruh.** Tidak ada cursor lama yang akan
+  berhenti berfungsi untuk mereka; tidak ada tindakan darurat sebelum
+  2026-12-26.
+- Tenggat itu hanya memengaruhi adapter sync v2 yang **belum ada**: bila
+  Stage 4 membangunnya (Agent 08/04), adapter itu wajib **bootstrap cursor
+  baru dari nol** (poll pertama setelah Desember) — bukan memakai cursor
+  terbitan sebelum akhir November 2026 (menjawab 400 setelah tenggat).
+  Adapter v2 wajib bounded backoff + tidak retry 400 tanpa henti.
+- R7 (04 §14) tetap berlaku sebagai risiko rencana Stage 4, bukan insiden
+  pengguna saat ini.
+
+### 8.6 Checklist owner
+
+Dokumen `docs/feature-expansion/stage4-owner-checklist.md` (deliverable utama
+ronde ini untuk koordinator) memuat daftar persis per provider: TMDB (akun +
+API key v3/v4, pilih Bearer v4), MAL (`apiconfig`, non-commercial/hobbyist,
+Client ID 32 — Secret 64 tidak masuk aplikasi, lihat §8.4; beri tahu MAL saat rilis), Shikimori
+(`oauth/applications`, nama aplikasi untuk UA, token 1 hari), Bangumi
+(daftar OAuth, format UA: ID developer + nama aplikasi + versi + homepage),
+MangaBaka sync (akun + aplikasi OAuth/PAT, scope `library.read` + `openid`
+wajib, PKCE S256, refresh 365 hari), Kitsu (tidak ada yang bisa didaftarkan),
+AniList (DITAHAN — kontak `contact@anilist.co` oleh owner bila diputuskan),
+dan analisis tenggat cursor §8.5. Tidak ada nilai secret di dokumen itu.
+
+### 8.7 Yang masih terbuka setelah ronde ini (untuk koordinator)
+
+1. **CI** — kompilasi Gradle penuh + Metro graph + seluruh suite test
+   (termasuk 10 test baru) belum berjalan; CI adalah verifier (DECISIONS.md
+   #20).
+2. **Device** — `EncryptedCredentialStore` di Keystore nyata + migrasi/lifecycle
+   token di perangkat belum diuji; dijadwalkan Stage 9/10.
+3. **SEC-02 (migrasi token warisan)** — tetap High, tetap terbuka; diputuskan
+   sebagai pekerjaan tersendiri (§8.2).
+4. **SEC-03** — `state` + migrasi AniList implicit→code + MAL tetap `plain`
+   adalah pekerjaan adapter (Agent 04), bukan gate ini; kontraknya sudah
+   diputuskan di §7.3 S8 / §8.4.
+5. **Keputusan owner yang masih dibutuhkan** — 00 §8 #2 (aplikasi OAuth
+   BacaBareng sendiri), #3 (akun + API key TMDB), #5 (backend sync F07 — yang
+   menentukan apakah opsi (b) S7 kelak tersedia), §7.9 #1 (izin AniList),
+   #4 (monetisasi).
+6. **Jalur `createSource` backup (§8.3)** — temuan terbuka: kunci kredensial
+   preferensi source ekstensi dengan nama di luar dua prefiks warisan masih
+   bisa ikut bila `include=true`; diuji di Stage 9, logika tidak diubah
+   ronde ini.

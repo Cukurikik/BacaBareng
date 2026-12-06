@@ -317,9 +317,27 @@ class ActivityRestorer(
 ) {
 
     suspend fun restore(events: List<BackupActivityEvent>) {
+        // M-N2: activity_event.sync_op_id is UNIQUE, but a local event is
+        // written with syncOpId=null and NULL never conflicts in SQLite,
+        // so ON CONFLICT(sync_op_id) cannot dedup a re-restore — every
+        // re-restore doubled the timeline. Dedup on the event content
+        // instead, like CollectionRestorer dedups rules by content: the
+        // seed is what the DB already holds per media, and each restored
+        // event joins the set so duplicates inside one backup are skipped
+        // too. (A deterministic syncOpId for local events was rejected:
+        // SyncOpId.build refuses a blank device id and the data module
+        // has no installationId until Stage 4 wires it — M2.)
+        val seenByMedia = mutableMapOf<MediaId, MutableSet<Triple<String, Instant, String?>>>()
         events.forEach { event ->
             val mediaId = resolveIdentityKey(mangaRepository, animeRepository, dramaRepository, event.identityKey)
                 ?: return@forEach
+            val seen = seenByMedia.getOrPut(mediaId) {
+                activityRepository.getEventsByMedia(mediaId)
+                    .map { Triple(it.eventType, it.occurredAt, it.detailJson) }
+                    .toMutableSet()
+            }
+            val key = Triple(event.eventType, Instant.fromEpochMilliseconds(event.occurredAt), event.detailJson)
+            if (!seen.add(key)) return@forEach
             activityRepository.recordEvent(
                 eventType = event.eventType,
                 mediaId = mediaId,

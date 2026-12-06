@@ -59,10 +59,32 @@ class PreferenceBackupCreator(
             }
     }
 
-    private fun List<BackupPreference>.withPrivatePreferences(include: Boolean) =
-        if (include) {
-            this
+    private fun List<BackupPreference>.withPrivatePreferences(include: Boolean): List<BackupPreference> {
+        // S5 (SEC-05): credential keys are never backed up, even when the user opts into
+        // private settings. The `__PRIVATE_` prefix alone is not enough: with
+        // include=true every private key would be exported, tokens included.
+        val withoutCredentials = filterNot { isCredentialKey(it.key) }
+        return if (include) {
+            withoutCredentials
         } else {
-            this.filter { !Preference.isPrivate(it.key) }
+            withoutCredentials.filter { !Preference.isPrivate(it.key) }
         }
+    }
+
+    companion object {
+
+        /**
+         * Legacy tracker credential keys (TrackPreferences): the OAuth JSON
+         * (`track_token_<trackerId>`, access + refresh token) and the access token
+         * copied into the password column (`pref_mangasync_password_<trackerId>`).
+         * Both live under the `__PRIVATE_` prefix (Preference.PRIVATE_PREFIX).
+         * New Stage 4 credentials live in EncryptedCredentialStore, a separate file
+         * the PreferenceStore backup never reads, so they need no entry here.
+         */
+        fun isCredentialKey(key: String): Boolean {
+            val unprefixed = key.removePrefix(Preference.PRIVATE_PREFIX)
+            return unprefixed.startsWith("track_token_") ||
+                unprefixed.startsWith("pref_mangasync_password_")
+        }
+    }
 }

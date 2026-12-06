@@ -104,10 +104,13 @@ class SeriesStatusTest {
         anime.markEpisodeWatched(firstEpisode, false, null)
         anime.getSeriesById(seriesId).status shouldBe WatchStatus.WATCHING
 
-        // Exactly the promotion and the demotion were audited; the
-        // WATCHING -> COMPLETED step writes no event by design.
+        // The promotion, the completion and the demotion are all audited
+        // (§4.5a literally requires an event only for the demotion, but
+        // the WATCHING -> COMPLETED step is the transition that matters
+        // most, so it writes one too — M-N1).
         database.statusEvents("anime", seriesId) shouldContainExactlyInAnyOrder listOf(
             "status_change" to """{"from":"none","to":"watching","reason":"first_episode_watched"}""",
+            "status_change" to """{"from":"watching","to":"completed","reason":"all_episodes_watched"}""",
             "status_change" to """{"from":"completed","to":"watching","reason":"episode_count_corrected"}""",
         )
     }

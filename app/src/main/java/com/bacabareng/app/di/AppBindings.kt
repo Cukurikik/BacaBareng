@@ -4,6 +4,8 @@ import bacabareng.core.common.util.system.logcat
 import bacabareng.core.metro.AppCoroutineScope
 import bacabareng.core.metro.IsDebugBuild
 import bacabareng.telemetry.TelemetryConfig
+import com.bacabareng.app.data.security.CredentialStore
+import com.bacabareng.app.data.security.EncryptedCredentialStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Provides
@@ -62,4 +64,8 @@ object AppBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun providesProtoBuf(): ProtoBuf = ProtoBuf
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providesCredentialStore(store: EncryptedCredentialStore): CredentialStore = store
 }

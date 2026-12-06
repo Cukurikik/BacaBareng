@@ -28,6 +28,7 @@ import com.bacabareng.app.data.library.LibraryUpdateWorker
 import com.bacabareng.app.data.library.MetadataUpdateWorker
 import com.bacabareng.app.data.migration.BackfillWorker
 import com.bacabareng.app.data.notification.NotificationReceiver
+import com.bacabareng.app.data.security.CredentialStore
 import com.bacabareng.app.data.track.TrackerManager
 import com.bacabareng.app.data.updater.AppUpdateChecker
 import com.bacabareng.app.extension.ExtensionManager
@@ -88,6 +89,7 @@ interface AppGraph : ViewModelGraph {
     val libraryPreferences: LibraryPreferences
     val sourcePreferences: SourcePreferences
     val trackPreferences: TrackPreferences
+    val credentialStore: CredentialStore
     val backupPreferences: BackupPreferences
     val storagePreferences: StoragePreferences
     val privacyPreferences: PrivacyPreferences

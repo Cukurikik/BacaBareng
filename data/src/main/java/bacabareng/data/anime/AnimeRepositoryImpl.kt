@@ -327,6 +327,7 @@ class AnimeRepositoryImpl(
                     updatedBy = null,
                     id = seriesId,
                 )
+                insertStatusChangeEvent(seriesId, series.status, WatchStatus.COMPLETED, "all_episodes_watched", now)
             }
             // §4.5: the first watched episode promotes a fresh series to
             // WATCHING; a series whose every episode is already watched
@@ -354,8 +355,10 @@ class AnimeRepositoryImpl(
     /**
      * Writes a status_change audit event. The insert is a lazy SQLDelight
      * query, so it needs a terminal call to run at all; executeAsOneOrNull
-     * matches ActivityRepositoryImpl (a conflicting sync_op_id returns no
-     * row instead of throwing).
+     * is used because insertReturningId returns no row when ON
+     * CONFLICT(sync_op_id) skips the insert — which cannot happen here,
+     * since this call site passes syncOpId=null and NULL never conflicts
+     * in a SQLite UNIQUE, so the insert always returns its row.
      */
     private fun insertStatusChangeEvent(
         seriesId: Long,

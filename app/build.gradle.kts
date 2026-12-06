@@ -251,6 +251,7 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.coreSplashScreen)
     implementation(libs.androidx.recyclerView)
+    implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.viewPager)
     implementation(libs.androidx.profileInstaller)
 

@@ -45,7 +45,7 @@ interface Preference<T> {
         }
 
         private const val APP_STATE_PREFIX = "__APP_STATE_"
-        private const val PRIVATE_PREFIX = "__PRIVATE_"
+        const val PRIVATE_PREFIX = "__PRIVATE_"
     }
 }
 

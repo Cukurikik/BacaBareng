@@ -26,6 +26,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 ### Added
 - The app's database is ready for anime, drama, collections, activity history and reading profiles, and backups now include them; nothing looks different yet — the screens that use them come next.
+- Drama metadata from TVmaze is ready behind the scenes (search, details, episodes and schedule, cached for an hour); nothing looks different yet — the screens that use it come next.
 - Nine comic sources are now built into the app, so their titles can be browsed and read without installing a separate extension.
 - The Sources tab now groups the built-in sources under "Sumber Bawaan — langsung pakai, tanpa unduh", with language filter chips and a "Terakhir digunakan" section; adding an extension repository by hand is now an "Advanced" option at the bottom of the Extensions tab instead of the first thing a new user is asked for.
 - The Library now shows a "Continue Reading" card for the title you read most recently, and each title shows a reading progress bar.

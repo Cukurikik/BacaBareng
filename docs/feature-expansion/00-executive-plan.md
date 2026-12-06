@@ -403,3 +403,128 @@ prasyarat Stage 4); sentinel `''` untuk judul tak bisa dinormalisasi
 + pantau CI pada SHA penuh; bila CI hijau, Stage 3 selesai (dengan
 M-N1/M-N2 diperbaiki sebelum Stage 4 menyentuh activity/restore); bila
 CI merah, kutip baris log TOTAL/FAILURES apa adanya dan perbaiki.
+
+## 14. Adendum Stage 4 — fondasi provider adapter (DIMULAI 2026-12-07 ~04:03 WIB)
+
+Perintah owner: GAS 04:03 WIB ("SAATNYA STAGE 4, GUNAKAN SELURUH SKILLS DI
+WORKSCAPE YANG COCOK"). Koordinator: Agent 00.
+
+**Prasyarat terpenuhi:** Stage 3 SELESAI + CI HIJAU PENUH run #21 (47699721859,
+head 317088fd05f650f4f0c4066548c96ef64e5d8f8c; spotless, unit test 97 :app
+PASSED 0 FAILED, lint, verifySqlDelightMigration, build, APK semua hijau).
+Local main terselaraskan di 317088fd, tree bersih.
+
+**Ruang lingkup ronde ini (satu provider dulu):** fondasi transport bersama +
+kontrak `MetadataProvider`/`WatchTracker` (03 §6.2/§6.3) + adapter TVmaze
+(tanpa auth) + contract test fixture. TMDB / MangaBaka v2 / tracker OAuth
+TIDAK dimulai sebelum gate Agent 11 (encrypted token store + aplikasi OAuth
+BacaBareng terdaftar + S1–S10 diterima).
+
+**Pembagian kerja (kepemilikan file eksklusif, tanpa tumpang tindih):**
+- Agent 08 — perbaiki utang Stage 3 M-N1 (audit event WATCHING→COMPLETED) +
+  M-N2 (dedup restore activity-event) + m-N1 (KDoc). Wajib sebelum Stage 4
+  menyentuh activity/restore.
+- Agent 09 — fondasi provider + adapter TVmaze + dokumen adapter (+ desain
+  TMDB, dokumen saja). Membaca penuh sebelum kerja: TMDB skill,
+  custom_connector_setup, api-design, api-integration, api-rate-limiting,
+  api-security, oauth, oauth-helper, testing-patterns, test-driven-development,
+  architecture. Pakai ulang RateLimitInterceptor + TtlDiskCache yang ada.
+- Agent 11 — encrypted credential store (fondasi gate) + keputusan S7 per
+  provider + checklist owner persis (TMDB key, MAL/Shikimori/Bangumi/MangaBaka
+  OAuth) + verdict gate tertulis + adendum §7 security review.
+- Agent 12 — review independen semua hasil (menyusul setelah 08/09/11 kembali).
+
+**Gate & batasan yang mengikat ronde ini:** urutan TVmaze → TMDB → MangaBaka v2
+→ MAL → Kitsu → Shikimori → Bangumi; AniList DITAHAN (ToS §5); Jikan hanya
+fallback dengan persetujuan eksplisit; mal-lookup REJECTED; Kitsu hanya via
+JSON:API edge (bukan GraphQL repo); TMDB content tidak untuk training ML/AI,
+cache maks. 6 bulan + atribusi wajib; MangaBaka cursor deadline 2026-12-26;
+SEC-01 DIBIARKAN (jangan sentuh 4 file warisan); S1–S10 mengikat; tidak ada
+video player/streaming/download; sync tetap local-first; kontrak frozen tidak
+diubah; .sqm 1–24 tidak diubah tanpa test migrasi; jangan melemahkan test;
+jangan push tanpa perintah owner.
+
+**Yang masih menunggu owner (bukan blocker TVmaze):** akun + API key TMDB;
+aplikasi OAuth BacaBareng sendiri (MAL, Shikimori, Bangumi, MangaBaka sync);
+keputusan AniList, monetisasi, backend sync F07, font, keystore — lihat
+`docs/feature-expansion/stage4-owner-checklist.md` (Agent 11) setelah selesai.
+
+## Hasil ronde ini — SELESAI, menunggu keputusan push owner (2026-12-07 ~05:45 WIB)
+
+**Commit (lokal, belum push):** `6664eb53d0` (koordinator, §14) →
+`0e84bdcbd5` (Agent 09, kontrak provider) → `dd806118f7` (Agent 08, M-N1) →
+`50bcb8bc4f` (Agent 08, M-N2) → `9d8bff76dc` (Agent 11, credential store) →
+`5291dc6786` (Agent 09, transport) → `0cfd340c46` (Agent 09, adapter TVmaze) →
+`95410a0991` (Agent 09, fix m1+m2) → `7e10bba86b` (Agent 11, fix M3+m3–m6) →
+`085f653d2c` (koordinator, penutupan m9+m10) → commit catatan ini (di bawah).
+Tree bersih di `7e10bba86b` sebelum penutupan ini.
+
+**Yang selesai di disk:**
+- M-N1 + M-N2 (utang Stage 3) TERBUKTI tertutup: audit event WATCHING→COMPLETED
+  di anime + drama; dedup restore activity-event berbasis konten.
+- Kontrak `MetadataProvider` + `ProviderResult`/`ProviderError` + `CatalogPage`/
+  `MediaDetails`/`EpisodeInfo`/`AvailabilityInfo` (domain/provider, 9 file).
+- Transport bersama: mapping error, retry 429 maks 3x, cache `TtlDiskCache`,
+  logging dengan redaksi token (5 file, tanpa dep baru).
+- Adapter TVmaze (tanpa auth): search/show/episode/schedule, limit 20 req/10 dtk,
+  TTL 60 menit, atribusi CC BY-SA 4.0 (10 file + `provider-tvmaze.md`).
+- Encrypted credential store: `CredentialStore` + `EncryptedCredentialStore`
+  (AndroidX Security, Keystore) + fake in-memory + DI + dep security-crypto 1.1.0;
+  S5: token dibuang dari backup sebelum filter privat (12 file).
+- Gate S7 per provider diputuskan (§8.4): TVmaze boleh jalan; TMDB/MangaBaka v2/
+  OAuth BELUM boleh mulai sebelum aplikasi OAuth + kunci owner ada.
+  M3 diselesaikan opsi (i): MAL public client PKCE `plain`, tukar code
+  client_id-only (kutipan docs MAL Step 6 terverifikasi Agent 12 ronde 2);
+  Secret 64 tidak masuk aplikasi/store.
+
+**Review independen Agent 12:**
+- Ronde 1: PASSED WITH NOTES — 0 blocker; M1–M3 + m1–m8.
+- Fix round menutup M3 + m1–m6 (2 commit di atas).
+- Ronde 2: PASSED WITH NOTES — semua temuan ronde 1 TERTUTUP (bukti dari disk);
+  2 minor baru m9 (S2 tanpa carve-out MAL) + m10 (pemicu §8.4 hanya tukar code,
+  belum refresh) — keduanya ditutup koordinator di penutupan ini (dokumen saja).
+- Angka verifikasi Agent 12 ronde 2 (dijalankan sendiri): harness provider
+  56/56 hijau; `@Test` 232 → **272** (+40); ktlint 1.8.0 0 error; secret-grep 0;
+  `.sqm` 0 tersentuh; 0 test dilemahkan/dihapus.
+- Koordinator memverifikasi dari disk: HEAD, diff kedua commit fix, recount
+  `@Test` 232 → 272, ktlint 1.8.0 atas 6 file fix round 0 error, secret-grep 0,
+  `.sqm` 0.
+
+**Penundaan tertulis eksplisit (M1):** `WatchTracker` TIDAK didefinisikan ronde
+ini — kontrak §6.3 merujuk model `WatchTrack` yang belum diputuskan Agent 08,
+TVmaze tidak butuh tracking, dan tidak ada registry yang butuh interface itu
+untuk kompilasi. `WatchTracker` baru didefinisikan setelah Agent 08 memutuskan
+`WatchTrack`. Jangan biarkan hilang diam-diam — ini item Stage 4 yang
+ditunda, bukan dibatalkan.
+
+**Tindak lanjut terbuka (bukan blocker push ronde fondasi):**
+- M2 — DI wiring `TvMazeProvider`/`ProviderCache`/`createTvMazeOkHttpClient`
+  belum ada; adapter belum terjangkau produksi. Prasyarat Stage 6 (saat ada
+  consumer pertama): wiring per `provider-tvmaze.md` §9 + verifikasi registry
+  dan direktori cache.
+- m7 — batas dedup M-N2 (dua event identik `(eventType, occurredAt-ms,
+  detailJson)` tidak dibedakan; `detailJson` null vs `""` dianggap berbeda).
+  Praktis tidak berarti; dicatat saja.
+- m8 — `getSeasonal` tanpa parameter `country` = jadwal default TVmaze (AS);
+  UI Stage 6 wajib tidak menyajikannya sebagai jadwal worldwide.
+- m6 — jalur `createSource` backup masih bisa membocorkan kredensial ekstensi
+  bernama di luar dua prefiks warisan; diuji Stage 9.
+- Pemicu §8.4 — adapter MAL (Agent 04) wajib menguji tukar code DAN refresh
+  client_id-only terhadap endpoint resmi sebelum flow tulis MAL dirilis; bila
+  server menolak, MAL jatuh ke (c) sampai backend tersedia.
+- Stage 3: M2 (`installationId` + outbox writers), M3, m2, m3, m5, m6, m7
+  masih terbuka; SEC-02 (migrasi token warisan) masih High, pekerjaan terpisah.
+- TMDB adapter: gate = kunci API owner + store terenkripsi (sudah ada).
+  MangaBaka v2: gate = aplikasi OAuth owner + review komersial; cursor
+  bootstrap dari nol (deadline 2026-12-26 hanya mengikat adapter v2 ini).
+  OAuth MAL → Kitsu → Shikimori → Bangumi: gate = aplikasi OAuth owner
+  terdaftar (Kitsu tidak bisa diregistrasi — pasangan default docs).
+
+**Belum terverifikasi (CI yang memutuskan):** kompilasi Gradle penuh + Metro
+graph + suite lengkap (termasuk `SeriesStatusTest` M-N1 yang butuh SQLDelight);
+runtime device/Keystore nyata; perilaku live endpoint MAL terhadap secret
+kosong. Gradle lokal tetap diblokir (DECISIONS.md #20).
+
+**Langkah berikut:** keputusan push owner (git CLI vs kartu persetujuan
+connector) → push → monitor CI di SHA penuh (spotless, unit test, lint,
+verifySqlDelightMigration, build, APK). JANGAN push tanpa perintah owner.
