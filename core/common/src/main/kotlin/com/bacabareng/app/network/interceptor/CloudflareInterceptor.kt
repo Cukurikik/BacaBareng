@@ -160,7 +160,13 @@ class CloudflareInterceptor(
                 // An isolated world keeps the bridge out of the page's reach
                 val world = WebViewCompat.getExecutionWorld(webview, "bacabareng")
                 val origins = setOf(originalRequest.url.origin())
-                WebViewCompat.addWebMessageListener(webview, "bacabareng", origins, world) { _, message, _, isMainFrame, _ ->
+                WebViewCompat.addWebMessageListener(webview, "bacabareng", origins, world) {
+                        _,
+                        message,
+                        _,
+                        isMainFrame,
+                        _,
+                    ->
                     if (isMainFrame) message.data?.let(::onChallengeEvent)
                 }
                 listenerScriptHandler = WebViewCompat.addJavaScriptOnEvent(
