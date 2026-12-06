@@ -2,6 +2,7 @@ package com.bacabareng.presentation.library.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -11,12 +12,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import bacabareng.domain.library.model.LibraryManga
 import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.roundedfilled.PlayArrow
@@ -44,6 +48,18 @@ import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.selectedBackground
 import com.bacabareng.presentation.manga.components.MangaCover
 import bacabareng.domain.manga.model.MangaCover as MangaCoverModel
+
+/**
+ * Read progress of a library title, from chapters already read over total
+ * chapters. Null when the title was never started or has no chapters, so no
+ * progress bar is shown.
+ */
+internal fun readProgress(libraryManga: LibraryManga): Float? {
+    if (!libraryManga.hasStarted) return null
+    val totalChapters = libraryManga.totalChapters
+    if (totalChapters <= 0) return null
+    return (libraryManga.readCount / totalChapters.toFloat()).coerceIn(0f, 1f)
+}
 
 object CommonMangaItemDefaults {
     val GridHorizontalSpacer = 4.dp
@@ -79,6 +95,7 @@ fun MangaCompactGridItem(
     coverAlpha: Float = 1f,
     coverBadgeStart: @Composable (RowScope.() -> Unit)? = null,
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
+    progress: Float? = null,
 ) {
     GridItemSelectable(
         isSelected = isSelected,
@@ -110,6 +127,15 @@ fun MangaCompactGridItem(
                         modifier = Modifier
                             .padding(ContinueReadingButtonGridPadding)
                             .align(Alignment.BottomEnd),
+                    )
+                }
+                if (progress != null) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.dp)
+                            .align(Alignment.BottomCenter),
                     )
                 }
             },
@@ -185,6 +211,7 @@ fun MangaComfortableGridItem(
     coverBadgeStart: (@Composable RowScope.() -> Unit)? = null,
     coverBadgeEnd: (@Composable RowScope.() -> Unit)? = null,
     onClickContinueReading: (() -> Unit)? = null,
+    progress: Float? = null,
 ) {
     GridItemSelectable(
         isSelected = isSelected,
@@ -223,6 +250,17 @@ fun MangaComfortableGridItem(
                 minLines = 2,
                 maxLines = titleMaxLines,
             )
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp)
+                        .padding(bottom = 4.dp)
+                        .height(3.dp)
+                        .clip(MaterialTheme.shapes.extraSmall),
+                )
+            }
         }
     }
 }
@@ -338,11 +376,12 @@ fun MangaListItem(
     isSelected: Boolean = false,
     coverAlpha: Float = 1f,
     onClickContinueReading: (() -> Unit)? = null,
+    progress: Float? = null,
 ) {
     Row(
         modifier = Modifier
             .selectedBackground(isSelected)
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -356,15 +395,28 @@ fun MangaListItem(
                 .alpha(coverAlpha),
             data = coverData,
         )
-        Text(
-            text = title,
+        Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .weight(1f),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = title,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(MaterialTheme.shapes.extraSmall),
+                )
+            }
+        }
         BadgeGroup(content = badge)
         if (onClickContinueReading != null) {
             ContinueReadingButton(

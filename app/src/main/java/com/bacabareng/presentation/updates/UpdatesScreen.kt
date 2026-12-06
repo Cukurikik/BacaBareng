@@ -1,14 +1,22 @@
 package com.bacabareng.presentation.updates
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.item
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,8 +25,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
+import bacabareng.core.common.preference.Preference
+import bacabareng.core.common.preference.TriState
+import bacabareng.domain.updates.service.UpdatesPreferences
 import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.CalendarMonth
@@ -29,6 +41,7 @@ import bacabareng.icons.materialsymbols.rounded.SelectAll
 import bacabareng.presentation.core.components.FastScrollLazyColumn
 import bacabareng.presentation.core.components.material.PullRefresh
 import bacabareng.presentation.core.components.material.Scaffold
+import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.EmptyScreen
 import bacabareng.presentation.core.screens.LoadingScreen
@@ -50,6 +63,9 @@ fun UpdateScreen(
     state: UpdatesViewModel.State,
     snackbarHostState: SnackbarHostState,
     lastUpdated: Long,
+    filterState: UpdatesFilterState,
+    onSetFilter: ((UpdatesPreferences) -> Preference<TriState>, TriState) -> Unit,
+    onClearFilters: () -> Unit,
     onClickCover: (UpdatesItem) -> Unit,
     onSelectAll: (Boolean) -> Unit,
     onInvertSelection: () -> Unit,
@@ -134,6 +150,12 @@ fun UpdateScreen(
                         FastScrollLazyColumn(
                             contentPadding = contentPadding,
                         ) {
+                            updatesFilterChipsItem(
+                                filterState = filterState,
+                                onSetFilter = onSetFilter,
+                                onClearFilters = onClearFilters,
+                            )
+
                             updatesLastUpdatedItem(lastUpdated)
 
                             updatesUiItems(
@@ -250,4 +272,79 @@ private fun UpdatesBottomBar(
 sealed interface UpdatesUiModel {
     data class Header(val date: LocalDate) : UpdatesUiModel
     data class Item(val item: UpdatesItem) : UpdatesUiModel
+}
+
+/**
+ * Current state of the four tri-state update filters, mirrored from the
+ * filter dialog so the horizontal chips (Stitch `update_linimasa_harian`)
+ * and the dialog never disagree.
+ */
+data class UpdatesFilterState(
+    val unread: TriState,
+    val bookmarked: TriState,
+    val downloaded: TriState,
+    val started: TriState,
+) {
+    val hasActiveFilter: Boolean
+        get() = unread != TriState.DISABLED ||
+            bookmarked != TriState.DISABLED ||
+            downloaded != TriState.DISABLED ||
+            started != TriState.DISABLED
+}
+
+private fun LazyListScope.updatesFilterChipsItem(
+    filterState: UpdatesFilterState,
+    onSetFilter: ((UpdatesPreferences) -> Preference<TriState>, TriState) -> Unit,
+    onClearFilters: () -> Unit,
+) {
+    item(key = "updates-filter-chips") {
+        UpdatesFilterChips(
+            filterState = filterState,
+            onSetFilter = onSetFilter,
+            onClearFilters = onClearFilters,
+            modifier = Modifier.animateItem(),
+        )
+    }
+}
+
+@Composable
+private fun UpdatesFilterChips(
+    filterState: UpdatesFilterState,
+    onSetFilter: ((UpdatesPreferences) -> Preference<TriState>, TriState) -> Unit,
+    onClearFilters: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val filters = listOf(
+        Triple(MR.strings.action_filter_unread, filterState.unread, UpdatesPreferences::filterUnread),
+        Triple(MR.strings.action_filter_bookmarked, filterState.bookmarked, UpdatesPreferences::filterBookmarked),
+        Triple(MR.strings.label_downloaded, filterState.downloaded, UpdatesPreferences::filterDownloaded),
+        Triple(MR.strings.label_started, filterState.started, UpdatesPreferences::filterStarted),
+    )
+
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = MaterialTheme.padding.medium, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "updates-filter-all") {
+            FilterChip(
+                selected = !filterState.hasActiveFilter,
+                onClick = onClearFilters,
+                label = { Text(text = stringResource(MR.strings.updates_filter_all_releases)) },
+            )
+        }
+        items(
+            items = filters,
+            key = { it.first.toString() },
+        ) { (labelRes, state, property) ->
+            FilterChip(
+                selected = state != TriState.DISABLED,
+                onClick = {
+                    val next = if (state == TriState.DISABLED) TriState.ENABLED_IS else TriState.DISABLED
+                    onSetFilter(property, next)
+                },
+                label = { Text(text = stringResource(labelRes)) },
+            )
+        }
+    }
 }

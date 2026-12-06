@@ -13,6 +13,7 @@ import bacabareng.core.navigation.DownloadQueueRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.MangaRoute
 import bacabareng.core.navigation.UpcomingRoute
+import bacabareng.core.common.preference.TriState
 import bacabareng.i18n.MR
 import com.bacabareng.app.ui.home.ShowBottomNavEvent
 import com.bacabareng.app.ui.home.TopLevelRoute
@@ -22,6 +23,7 @@ import com.bacabareng.app.ui.updates.UpdatesViewModel.Event
 import com.bacabareng.presentation.updates.UpdateScreen
 import com.bacabareng.presentation.updates.UpdatesDeleteConfirmationDialog
 import com.bacabareng.presentation.updates.UpdatesFilterDialog
+import com.bacabareng.presentation.updates.UpdatesFilterState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.collectLatest
 
@@ -33,11 +35,37 @@ fun UpdatesTab() {
     val viewModel = metroViewModel<UpdatesViewModel>()
     val settingsViewModel = metroViewModel<UpdatesSettingsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val updatesPreferences = settingsViewModel.updatesPreferences
+    val filterUnread by updatesPreferences.filterUnread.changes()
+        .collectAsStateWithLifecycle(initialValue = updatesPreferences.filterUnread.get())
+    val filterBookmarked by updatesPreferences.filterBookmarked.changes()
+        .collectAsStateWithLifecycle(initialValue = updatesPreferences.filterBookmarked.get())
+    val filterDownloaded by updatesPreferences.filterDownloaded.changes()
+        .collectAsStateWithLifecycle(initialValue = updatesPreferences.filterDownloaded.get())
+    val filterStarted by updatesPreferences.filterStarted.changes()
+        .collectAsStateWithLifecycle(initialValue = updatesPreferences.filterStarted.get())
 
     UpdateScreen(
         state = state,
         snackbarHostState = viewModel.snackbarHostState,
         lastUpdated = viewModel.lastUpdated,
+        filterState = UpdatesFilterState(
+            unread = filterUnread,
+            bookmarked = filterBookmarked,
+            downloaded = filterDownloaded,
+            started = filterStarted,
+        ),
+        onSetFilter = { property, value ->
+            property(updatesPreferences).set(value)
+        },
+        onClearFilters = {
+            with(updatesPreferences) {
+                filterUnread.set(TriState.DISABLED)
+                filterBookmarked.set(TriState.DISABLED)
+                filterDownloaded.set(TriState.DISABLED)
+                filterStarted.set(TriState.DISABLED)
+            }
+        },
         onClickCover = { item -> navigator.push(MangaRoute(item.update.mangaId)) },
         onSelectAll = viewModel::toggleAllSelection,
         onInvertSelection = viewModel::invertSelection,

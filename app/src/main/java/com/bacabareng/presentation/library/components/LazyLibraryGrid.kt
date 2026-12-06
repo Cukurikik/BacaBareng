@@ -8,8 +8,10 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import bacabareng.domain.library.model.LibraryManga
 import bacabareng.presentation.core.components.FastScrollLazyVerticalGrid
 import bacabareng.presentation.core.util.plus
+import com.bacabareng.app.ui.library.LibraryItem
 
 @Composable
 internal fun LazyLibraryGrid(
@@ -42,5 +44,23 @@ internal fun LazyGridScope.globalSearchItem(
                 onClick = onGlobalSearchClicked,
             )
         }
+    }
+}
+
+internal fun LazyGridScope.continueReadingHeroItem(
+    heroItem: LibraryItem?,
+    onClick: (LibraryManga) -> Unit,
+    onClickContinueReading: ((LibraryManga) -> Unit)?,
+) {
+    if (heroItem == null || onClickContinueReading == null) return
+    item(
+        span = { GridItemSpan(maxLineSpan) },
+        contentType = { "library_continue_reading_hero" },
+    ) {
+        ContinueReadingHeroCard(
+            libraryManga = heroItem.libraryManga,
+            onClick = { onClick(heroItem.libraryManga) },
+            onContinueReading = { onClickContinueReading(heroItem.libraryManga) },
+        )
     }
 }

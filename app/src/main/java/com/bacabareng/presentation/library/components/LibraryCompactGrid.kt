@@ -21,6 +21,7 @@ internal fun LibraryCompactGrid(
     onClickContinueReading: ((LibraryManga) -> Unit)?,
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
+    heroItem: LibraryItem? = null,
 ) {
     LazyLibraryGrid(
         modifier = Modifier.fillMaxSize(),
@@ -28,6 +29,7 @@ internal fun LibraryCompactGrid(
         contentPadding = contentPadding,
     ) {
         globalSearchItem(searchQuery, onGlobalSearchClicked)
+        continueReadingHeroItem(heroItem, onClick, onClickContinueReading)
 
         items(
             items = items,
@@ -61,6 +63,7 @@ internal fun LibraryCompactGrid(
                 } else {
                     null
                 },
+                progress = readProgress(libraryItem.libraryManga),
             )
         }
     }

@@ -23,6 +23,7 @@ internal fun LibraryList(
     onClickContinueReading: ((LibraryManga) -> Unit)?,
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
+    heroItem: LibraryItem? = null,
 ) {
     FastScrollLazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -34,6 +35,19 @@ internal fun LibraryList(
                     modifier = Modifier.fillMaxWidth(),
                     searchQuery = searchQuery,
                     onClick = onGlobalSearchClicked,
+                )
+            }
+        }
+
+        if (heroItem != null && onClickContinueReading != null) {
+            item(
+                key = "library_continue_reading_hero",
+                contentType = "library_continue_reading_hero",
+            ) {
+                ContinueReadingHeroCard(
+                    libraryManga = heroItem.libraryManga,
+                    onClick = { onClick(heroItem.libraryManga) },
+                    onContinueReading = { onClickContinueReading(heroItem.libraryManga) },
                 )
             }
         }
@@ -68,6 +82,7 @@ internal fun LibraryList(
                 } else {
                     null
                 },
+                progress = readProgress(libraryItem.libraryManga),
             )
         }
     }

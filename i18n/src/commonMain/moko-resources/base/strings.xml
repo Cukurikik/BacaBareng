@@ -42,6 +42,18 @@
     <string name="action_retry">Coba lagi</string>
     <string name="action_remove">Hapus</string>
     <string name="action_resume">Lanjut</string>
+    <string name="library_last_read">Terakhir dibaca</string>
+    <string name="library_read_progress">Dibaca %1$d dari %2$d bab</string>
+    <string name="manga_reading_progress">Progres Membaca</string>
+    <string name="manga_continue_chapter">Lanjut Baca %1$s</string>
+    <string name="updates_filter_all_releases">Semua Rilis</string>
+    <string name="reader_reading_direction">Arah Baca</string>
+    <string name="reader_brightness">Kecerahan</string>
+    <string name="reader_night_mode">Mode Malam</string>
+    <string name="settings_group_display_reader">Tampilan &amp; Pembaca</string>
+    <string name="settings_group_library_content">Pustaka &amp; Konten</string>
+    <string name="settings_group_browse_data">Jelajahi &amp; Data</string>
+    <string name="settings_group_security_advanced">Keamanan &amp; Lanjutan</string>
     <string name="action_open_in_browser">Buka di peramban</string>
     <string name="action_display_mode">Mode tampilan</string>
     <string name="action_display">Tampilan</string>
@@ -233,6 +245,8 @@
     <string name="ext_downloading">Mengunduh</string>
     <string name="ext_installing">Memasang</string>
     <string name="ext_installed">Terpasang</string>
+    <string name="ext_advanced">Lanjutan</string>
+    <string name="ext_advanced_desc">Tambah repositori ekstensi manual (GitHub)</string>
     <string name="ext_trust">Percaya</string>
     <string name="ext_untrusted">Tidak terpercaya</string>
     <string name="ext_uninstall">Lepas</string>
@@ -321,6 +335,8 @@
     <string name="notification_chapters_multiple">Bab %1$s</string>
     <string name="pref_disable_battery_optimization_summary">Membantu pembaruan pustaka dan pencadangan di latar belakang</string>
     <string name="label_sources">Sumber</string>
+    <string name="bundled_sources">Sumber Bawaan</string>
+    <string name="bundled_sources_desc">Langsung pakai, tanpa unduh</string>
     <string name="channel_ext_updates">Pembaruan ekstensi</string>
     <string name="pref_category_reading">Membaca</string>
     <string name="information_webview_required">WebView diperlukan agar aplikasi dapat berfungsi</string>
@@ -739,6 +755,10 @@
     <string name="onboarding_permission_ignore_battery_opts">Penggunaan baterai di latar belakang</string>
     <string name="onboarding_permission_install_apps_description">Untuk memasang ekstensi.</string>
     <string name="onboarding_description">Mari kita atur beberapa hal terlebih dahulu. Anda juga selalu dapat mengubahnya di menu pengaturan nanti.</string>
+    <string name="onboarding_welcome_tagline">Komik dan manhwa favoritmu, semua dalam satu tempat.</string>
+    <string name="onboarding_theme_info">Malam Membaca adalah tema bawaan. Pilih tema lain kalau mau — masih bisa diubah di Pengaturan.</string>
+    <string name="onboarding_sources_title">Pilih sumber favorit</string>
+    <string name="onboarding_sources_info">Sumber favorit tampil paling atas di Jelajahi. Semua sumber tetap bisa dipakai — pilihan ini hanya mengatur urutan.</string>
     <string name="no_location_set">Lokasi penyimpanan belum ditentukan</string>
     <string name="onboarding_permission_notifications_description">Dapatkan notifikasi untuk pembaruan pustaka dan sebagainya.</string>
     <string name="onboarding_permission_action_grant">Izinkan</string>

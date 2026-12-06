@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -33,6 +34,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,14 +70,20 @@ import com.bacabareng.app.util.system.copyToClipboard
 import com.bacabareng.presentation.components.relativeDateText
 import com.bacabareng.presentation.manga.components.ChapterDownloadAction
 import com.bacabareng.presentation.manga.components.ChapterHeader
+import com.bacabareng.presentation.manga.components.ChapterRange
+import com.bacabareng.presentation.manga.components.ChapterRangeChips
 import com.bacabareng.presentation.manga.components.ExpandableMangaDescription
 import com.bacabareng.presentation.manga.components.MangaActionRow
 import com.bacabareng.presentation.manga.components.MangaBottomActionMenu
 import com.bacabareng.presentation.manga.components.MangaChapterListItem
 import com.bacabareng.presentation.manga.components.MangaInfoBox
+import com.bacabareng.presentation.manga.components.MangaReadingProgressCard
 import com.bacabareng.presentation.manga.components.MangaToolbar
 import com.bacabareng.presentation.manga.components.MissingChapterCountListItem
+import com.bacabareng.presentation.manga.components.chapterRanges
 import com.bacabareng.presentation.util.formatChapterNumber
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import kotlin.time.Instant
 
 @Composable
@@ -271,6 +280,24 @@ private fun MangaScreenSmallImpl(
         )
     }
 
+    val readingProgress = rememberReadingProgress(state)
+    val scope = rememberCoroutineScope()
+    val ranges = remember(state.chapters) { chapterRanges(state.chapters) }
+    var selectedRangeIndex by rememberSaveable(state.manga.id) {
+        mutableIntStateOf(
+            readingProgress.lastReadChapterNumber?.let { number ->
+                ranges.indexOfFirst { it.contains(number) }.takeIf { it >= 0 }
+            } ?: 0,
+        )
+    }
+    val itemsBeforeChapters = 5 + if (readingProgress.lastReadTitle != null) 1 else 0
+    val onRangeSelected: (Int) -> Unit = { index ->
+        selectedRangeIndex = index
+        ranges.getOrNull(index)?.let { range ->
+            scrollToChapterRange(scope, chapterListState, listItem, range, itemsBeforeChapters)
+        }
+    }
+
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
     }
@@ -399,6 +426,20 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
+                    if (readingProgress.lastReadTitle != null) {
+                        item(
+                            key = MangaScreenItem.READING_PROGRESS_CARD,
+                            contentType = MangaScreenItem.READING_PROGRESS_CARD,
+                        ) {
+                            MangaReadingProgressCard(
+                                lastReadTitle = readingProgress.lastReadTitle,
+                                readCount = readingProgress.readCount,
+                                totalChapters = readingProgress.totalChapters,
+                                onContinueReading = onContinueReading,
+                            )
+                        }
+                    }
+
                     item(
                         key = MangaScreenItem.DESCRIPTION_WITH_TAG,
                         contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
@@ -424,6 +465,19 @@ private fun MangaScreenSmallImpl(
                             missingChapterCount = state.missingChapterCount,
                             onClick = onFilterClicked,
                         )
+                    }
+
+                    if (ranges.size > 1) {
+                        item(
+                            key = MangaScreenItem.CHAPTER_RANGE_CHIPS,
+                            contentType = MangaScreenItem.CHAPTER_RANGE_CHIPS,
+                        ) {
+                            ChapterRangeChips(
+                                ranges = ranges,
+                                selectedIndex = selectedRangeIndex,
+                                onRangeSelected = onRangeSelected,
+                            )
+                        }
                     }
 
                     sharedChapterItems(
@@ -509,6 +563,23 @@ fun MangaScreenLargeImpl(
     var topBarHeight by remember { mutableIntStateOf(0) }
 
     val chapterListState = rememberLazyListState()
+
+    val readingProgress = rememberReadingProgress(state)
+    val scope = rememberCoroutineScope()
+    val ranges = remember(state.chapters) { chapterRanges(state.chapters) }
+    var selectedRangeIndex by rememberSaveable(state.manga.id) {
+        mutableIntStateOf(
+            readingProgress.lastReadChapterNumber?.let { number ->
+                ranges.indexOfFirst { it.contains(number) }.takeIf { it >= 0 }
+            } ?: 0,
+        )
+    }
+    val onRangeSelected: (Int) -> Unit = { index ->
+        selectedRangeIndex = index
+        ranges.getOrNull(index)?.let { range ->
+            scrollToChapterRange(scope, chapterListState, listItem, range, 2)
+        }
+    }
 
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
@@ -616,6 +687,14 @@ fun MangaScreenLargeImpl(
                             onEditIntervalClicked = onEditIntervalClicked,
                             onEditCategory = onEditCategoryClicked,
                         )
+                        if (readingProgress.lastReadTitle != null) {
+                            MangaReadingProgressCard(
+                                lastReadTitle = readingProgress.lastReadTitle,
+                                readCount = readingProgress.readCount,
+                                totalChapters = readingProgress.totalChapters,
+                                onContinueReading = onContinueReading,
+                            )
+                        }
                         ExpandableMangaDescription(
                             defaultExpandState = true,
                             description = state.manga.description,
@@ -650,6 +729,19 @@ fun MangaScreenLargeImpl(
                                     missingChapterCount = state.missingChapterCount,
                                     onClick = onFilterButtonClicked,
                                 )
+                            }
+
+                            if (ranges.size > 1) {
+                                item(
+                                    key = MangaScreenItem.CHAPTER_RANGE_CHIPS,
+                                    contentType = MangaScreenItem.CHAPTER_RANGE_CHIPS,
+                                ) {
+                                    ChapterRangeChips(
+                                        ranges = ranges,
+                                        selectedIndex = selectedRangeIndex,
+                                        onRangeSelected = onRangeSelected,
+                                    )
+                                }
                             }
 
                             sharedChapterItems(
@@ -793,6 +885,58 @@ private fun LazyListScope.sharedChapterItems(
                 )
             }
         }
+    }
+}
+
+/**
+ * Reading progress derived from the unfiltered chapter list: how many chapters
+ * are read and which one was read last.
+ */
+private data class ReadingProgress(
+    val lastReadTitle: String?,
+    val lastReadChapterNumber: Double?,
+    val readCount: Int,
+    val totalChapters: Int,
+)
+
+@Composable
+private fun rememberReadingProgress(state: MangaViewModel.State.Success): ReadingProgress {
+    val chapters = state.chapters
+    val readChapters = remember(chapters) { chapters.filter { it.chapter.read } }
+    val lastReadChapter = remember(readChapters) {
+        readChapters.maxByOrNull { it.chapter.chapterNumber }
+    }
+    val lastReadTitle = lastReadChapter?.let {
+        if (state.manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
+            stringResource(
+                MR.strings.display_mode_chapter,
+                formatChapterNumber(it.chapter.chapterNumber),
+            )
+        } else {
+            it.chapter.name
+        }
+    }
+    return ReadingProgress(
+        lastReadTitle = lastReadTitle,
+        lastReadChapterNumber = lastReadChapter?.chapter?.chapterNumber,
+        readCount = readChapters.size,
+        totalChapters = chapters.size,
+    )
+}
+
+private fun scrollToChapterRange(
+    scope: CoroutineScope,
+    listState: LazyListState,
+    chapterListItems: List<ChapterList>,
+    range: ChapterRange,
+    itemsBeforeChapters: Int,
+) {
+    val chapterIndex = chapterListItems.indexOfFirst {
+        it is ChapterList.Item && range.contains(it.chapter.chapterNumber)
+    }
+    if (chapterIndex < 0) return
+    scope.launch {
+        listState.animateScrollToItem(itemsBeforeChapters + chapterIndex)
     }
 }
 

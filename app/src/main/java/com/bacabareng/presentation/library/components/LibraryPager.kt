@@ -78,6 +78,18 @@ fun LibraryPager(
         val onClickManga: (LibraryManga) -> Unit = { onClickManga(category, it) }
         val onLongClickManga: (LibraryManga) -> Unit = { onLongClickManga(category, it) }
 
+        // Most recently read title with unread chapters left, for the
+        // "Lanjut Baca" hero card (Stitch `pustaka_3`). Hidden while searching
+        // or selecting, where it would get in the way.
+        val heroItem = remember(items, searchQuery, selection) {
+            if (!searchQuery.isNullOrEmpty() || selection.isNotEmpty()) {
+                null
+            } else {
+                items.filter { it.libraryManga.hasStarted && it.unreadCount > 0 }
+                    .maxByOrNull { it.libraryManga.lastRead?.toEpochMilliseconds() ?: Long.MIN_VALUE }
+            }
+        }
+
         when (displayMode) {
             LibraryDisplayMode.List -> {
                 LibraryList(
@@ -89,6 +101,7 @@ fun LibraryPager(
                     onClickContinueReading = onClickContinueReading,
                     searchQuery = searchQuery,
                     onGlobalSearchClicked = onGlobalSearchClicked,
+                    heroItem = heroItem,
                 )
             }
             LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> {
@@ -103,6 +116,7 @@ fun LibraryPager(
                     onClickContinueReading = onClickContinueReading,
                     searchQuery = searchQuery,
                     onGlobalSearchClicked = onGlobalSearchClicked,
+                    heroItem = heroItem,
                 )
             }
             LibraryDisplayMode.ComfortableGrid -> {
@@ -116,6 +130,7 @@ fun LibraryPager(
                     onClickContinueReading = onClickContinueReading,
                     searchQuery = searchQuery,
                     onGlobalSearchClicked = onGlobalSearchClicked,
+                    heroItem = heroItem,
                 )
             }
         }

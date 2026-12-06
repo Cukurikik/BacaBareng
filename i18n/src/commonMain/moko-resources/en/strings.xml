@@ -29,6 +29,8 @@
     <string name="label_upcoming">Upcoming</string>
     <string name="label_recent_manga">History</string>
     <string name="label_sources">Sources</string>
+    <string name="bundled_sources">Bundled sources</string>
+    <string name="bundled_sources_desc">Ready to use, no download needed</string>
     <string name="label_backup">Backup and restore</string>
     <string name="label_data_storage">Data and storage</string>
     <string name="label_stats">Statistics</string>
@@ -178,6 +180,10 @@
     <string name="pref_onboarding_guide">Onboarding guide</string>
     <string name="onboarding_heading">Welcome!</string>
     <string name="onboarding_description">Let\'s set some things up first. You can always change these in the settings later too.</string>
+    <string name="onboarding_welcome_tagline">Your favorite comics and manhwa, all in one place.</string>
+    <string name="onboarding_theme_info">Reading Night is the default theme. Pick another if you like — you can still change it later in Settings.</string>
+    <string name="onboarding_sources_title">Choose your favorite sources</string>
+    <string name="onboarding_sources_info">Favorite sources are shown first in Browse. All sources stay available — this only changes their order.</string>
     <string name="onboarding_action_next">Next</string>
     <string name="onboarding_action_finish">Get started</string>
     <string name="onboarding_storage_info">Select a folder where %1$s will store chapter downloads, backups, and more.\n\nA dedicated folder is recommended.\n\nSelected folder: %2$s</string>
@@ -344,6 +350,8 @@
     <string name="ext_downloading">Downloading</string>
     <string name="ext_installing">Installing</string>
     <string name="ext_installed">Installed</string>
+    <string name="ext_advanced">Advanced</string>
+    <string name="ext_advanced_desc">Add an extension repository manually (GitHub)</string>
     <string name="ext_trust">Trust</string>
     <string name="ext_untrusted">Untrusted</string>
     <string name="ext_filtered">Filtered</string>

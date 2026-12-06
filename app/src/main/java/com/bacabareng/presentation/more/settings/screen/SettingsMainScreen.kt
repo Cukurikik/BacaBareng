@@ -1,14 +1,20 @@
 package com.bacabareng.presentation.more.settings.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
@@ -46,6 +52,8 @@ import bacabareng.presentation.core.util.isTabletUi
 import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.components.AppBarActions
 import com.bacabareng.presentation.more.settings.screen.about.getVersionName
+import com.bacabareng.presentation.more.settings.screen.data.StorageInfo
+import com.bacabareng.presentation.more.settings.widget.PreferenceGroupHeader
 import com.bacabareng.presentation.more.settings.widget.TextPreferenceWidget
 import dev.icerock.moko.resources.StringResource
 import kotlinx.serialization.Serializable
@@ -123,36 +131,55 @@ data object SettingsMainScreen : NavKey {
                     state = state,
                     contentPadding = contentPadding,
                 ) {
-                    itemsIndexed(
-                        items = items,
-                        key = { _, item -> item.hashCode() },
-                    ) { index, item ->
-                        val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
-                        var contentColor = LocalContentColor.current
-                        if (twoPane) {
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .then(
-                                    if (selected) {
-                                        Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                            if (selected) {
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    item(key = "settings-storage-summary") {
+                        StorageSummaryCard(
+                            onClick = { navigator.navigate(SettingsDataScreen, twoPane) },
+                        )
+                    }
+                    items(
+                        items = rows,
+                        key = { row ->
+                            when (row) {
+                                is SettingsMainRow.Header -> "settings-group-${row.titleRes}"
+                                is SettingsMainRow.Entry -> row.item.hashCode()
                             }
-                        }
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            TextPreferenceWidget(
-                                modifier = modifier,
-                                title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
-                                icon = item.icon,
-                                onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
-                            )
+                        },
+                    ) { row ->
+                        when (row) {
+                            is SettingsMainRow.Header -> {
+                                PreferenceGroupHeader(title = stringResource(row.titleRes))
+                            }
+                            is SettingsMainRow.Entry -> {
+                                val index = row.flatIndex
+                                val item = row.item
+                                val selected = indexSelected == index
+                                var modifier: Modifier = Modifier
+                                var contentColor = LocalContentColor.current
+                                if (twoPane) {
+                                    modifier = Modifier
+                                        .padding(horizontal = 8.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .then(
+                                            if (selected) {
+                                                Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                                            } else {
+                                                Modifier
+                                            },
+                                        )
+                                    if (selected) {
+                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                }
+                                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                    TextPreferenceWidget(
+                                        modifier = modifier,
+                                        title = stringResource(item.titleRes),
+                                        subtitle = item.formatSubtitle(),
+                                        icon = item.icon,
+                                        onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -181,16 +208,16 @@ data object SettingsMainScreen : NavKey {
             screen = SettingsAppearanceScreen,
         ),
         Item(
-            titleRes = MR.strings.pref_category_library,
-            subtitleRes = MR.strings.pref_library_summary,
-            icon = MaterialSymbols.Rounded.CollectionsBookmark,
-            screen = SettingsLibraryScreen,
-        ),
-        Item(
             titleRes = MR.strings.pref_category_reader,
             subtitleRes = MR.strings.pref_reader_summary,
             icon = MaterialSymbols.AutoMirroredRounded.ChromeReaderMode,
             screen = SettingsReaderScreen,
+        ),
+        Item(
+            titleRes = MR.strings.pref_category_library,
+            subtitleRes = MR.strings.pref_library_summary,
+            icon = MaterialSymbols.Rounded.CollectionsBookmark,
+            screen = SettingsLibraryScreen,
         ),
         Item(
             titleRes = MR.strings.pref_category_downloads,
@@ -237,6 +264,62 @@ data object SettingsMainScreen : NavKey {
             screen = AboutRoute,
         ),
     )
+
+    // Grouped view of [items], following the Stitch
+    // `pengaturan_daftar_terstruktur` groups.
+    private val groups = listOf(
+        Group(MR.strings.settings_group_display_reader, items.subList(0, 2)),
+        Group(MR.strings.settings_group_library_content, items.subList(2, 5)),
+        Group(MR.strings.settings_group_browse_data, items.subList(5, 7)),
+        Group(MR.strings.settings_group_security_advanced, items.subList(7, 9)),
+        Group(MR.strings.pref_category_about, items.subList(9, 10)),
+    )
+
+    private val rows: List<SettingsMainRow> = buildList {
+        var flatIndex = 0
+        groups.forEach { group ->
+            add(SettingsMainRow.Header(group.titleRes))
+            group.items.forEach { item ->
+                add(SettingsMainRow.Entry(item, flatIndex++))
+            }
+        }
+    }
+
+    private data class Group(
+        val titleRes: StringResource,
+        val items: List<Item>,
+    )
+
+    private sealed interface SettingsMainRow {
+        data class Header(val titleRes: StringResource) : SettingsMainRow
+        data class Entry(val item: Item, val flatIndex: Int) : SettingsMainRow
+    }
+}
+
+/**
+ * Storage usage summary (Stitch `pengaturan_kartu_kategori`): the same
+ * [StorageInfo] the Data screen shows, as a card that opens that screen.
+ */
+@Composable
+private fun StorageSummaryCard(onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(MR.strings.label_data_storage),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            StorageInfo(modifier = Modifier.padding(top = 8.dp))
+        }
+    }
 }
 
 /**

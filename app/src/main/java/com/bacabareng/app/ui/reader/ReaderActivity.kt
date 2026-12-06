@@ -97,6 +97,9 @@ import com.bacabareng.app.ui.reader.viewer.Viewer
 import com.bacabareng.app.ui.reader.viewer.ViewerEasing
 import com.bacabareng.app.ui.reader.viewer.ViewerNavigation.Action
 import com.bacabareng.app.ui.reader.viewer.ViewerNavigation.NavigationRegion
+import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
+import bacabareng.icons.custommaterialsymbols.rounded.ReaderLeftToRight
+import bacabareng.icons.custommaterialsymbols.rounded.ReaderRightToLeft
 import com.bacabareng.app.ui.webview.WebViewActivity
 import com.bacabareng.app.util.system.openInBrowser
 import com.bacabareng.app.util.system.readerBackgroundColor
@@ -281,6 +284,7 @@ class ReaderActivity : BaseActivity() {
                     ReaderPageIndicator(
                         currentPage = state.currentPage,
                         totalPages = state.totalPages,
+                        chapterTitle = state.currentChapter?.chapter?.name,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding(),
@@ -667,6 +671,11 @@ class ReaderActivity : BaseActivity() {
         val verticalNavigatorHeight by readerPreferences.verticalNavigatorHeight.collectAsState()
         val autoScroll by readerPreferences.autoScroll.collectAsState()
 
+        val brightnessValue by readerPreferences.customBrightnessValue.collectAsState()
+        val nightModeEnabled by readerPreferences.invertedColors.collectAsState()
+        val showReadingDirection = readingMode == ReadingMode.LEFT_TO_RIGHT ||
+            readingMode == ReadingMode.RIGHT_TO_LEFT
+
         ReaderAppBars(
             visible = state.menuVisible,
 
@@ -728,6 +737,30 @@ class ReaderActivity : BaseActivity() {
                 menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
             },
             onClickSettings = viewModel::openSettingsDialog,
+
+            showReadingDirection = showReadingDirection,
+            readingDirectionIcon = if (readingMode == ReadingMode.LEFT_TO_RIGHT) {
+                CustomMaterialSymbols.Rounded.ReaderRightToLeft
+            } else {
+                CustomMaterialSymbols.Rounded.ReaderLeftToRight
+            },
+            onToggleReadingDirection = {
+                val nextMode = if (readingMode == ReadingMode.LEFT_TO_RIGHT) {
+                    ReadingMode.RIGHT_TO_LEFT
+                } else {
+                    ReadingMode.LEFT_TO_RIGHT
+                }
+                viewModel.setMangaReadingMode(nextMode)
+            },
+            brightnessValue = brightnessValue,
+            onBrightnessChange = { value ->
+                readerPreferences.customBrightnessValue.set(value)
+                readerPreferences.customBrightness.set(value != 0)
+            },
+            nightModeEnabled = nightModeEnabled,
+            onToggleNightMode = {
+                readerPreferences.invertedColors.set(!readerPreferences.invertedColors.get())
+            },
         )
     }
 
