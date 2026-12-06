@@ -584,9 +584,22 @@ class MigrationTestFixture {
                     }
                 }
 
-                manga_trackQueries.getTracksByMangaId(favoriteMangaId) { id, mangaId, trackerId, remoteId,
-                    remoteUrl, libraryId, title, lastChapterRead, totalChapters, status, score,
-                    startDate, finishDate, private ->
+                manga_trackQueries.getTracksByMangaId(favoriteMangaId) {
+                        id,
+                        mangaId,
+                        trackerId,
+                        remoteId,
+                        remoteUrl,
+                        libraryId,
+                        title,
+                        lastChapterRead,
+                        totalChapters,
+                        status,
+                        score,
+                        startDate,
+                        finishDate,
+                        private,
+                    ->
                     TrackRow(trackerId, remoteId, libraryId, score, private)
                 }.executeAsList().let { tracks ->
                     tracks.size shouldBe 3

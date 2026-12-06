@@ -12,10 +12,10 @@ import bacabareng.i18n.MR
 import com.bacabareng.app.BuildConfig
 import com.bacabareng.app.data.backup.BackupFileValidator
 import com.bacabareng.app.data.backup.BackupWriter
+import com.bacabareng.app.data.backup.create.creators.ActivityBackupCreator
 import com.bacabareng.app.data.backup.create.creators.AnimeBackupCreator
 import com.bacabareng.app.data.backup.create.creators.CategoriesBackupCreator
 import com.bacabareng.app.data.backup.create.creators.CollectionBackupCreator
-import com.bacabareng.app.data.backup.create.creators.ActivityBackupCreator
 import com.bacabareng.app.data.backup.create.creators.DramaBackupCreator
 import com.bacabareng.app.data.backup.create.creators.ExtensionStoresBackupCreator
 import com.bacabareng.app.data.backup.create.creators.MangaBackupCreator
@@ -122,7 +122,11 @@ class BackupCreator(
                             backupDrama = if (options.libraryEntries) dramaBackupCreator() else emptyList(),
                             backupCollections = if (options.collections) collectionBackupCreator() else emptyList(),
                             backupActivity = if (options.activity) activityBackupCreator() else emptyList(),
-                            backupReadingProfiles = if (options.readingProfiles) readingProfileBackupCreator() else emptyList(),
+                            backupReadingProfiles = if (options.readingProfiles) {
+                                readingProfileBackupCreator()
+                            } else {
+                                emptyList()
+                            },
                         ),
                     )
                     if (writer.isEmpty) {

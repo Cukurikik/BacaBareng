@@ -41,7 +41,16 @@ class ActivityRepositoryImpl(
     }
 
     override suspend fun getTimeline(limit: Long): List<ActivityEvent> {
-        return database.activity_eventQueries.getTimeline(limit) { id, eventType, mediaKind, localId, detailJson, occurredAt, deviceId, syncOpId ->
+        return database.activity_eventQueries.getTimeline(limit) {
+                id,
+                eventType,
+                mediaKind,
+                localId,
+                detailJson,
+                occurredAt,
+                deviceId,
+                syncOpId,
+            ->
             ActivityEvent(
                 id = id,
                 eventType = eventType,
@@ -55,7 +64,16 @@ class ActivityRepositoryImpl(
     }
 
     override suspend fun getEventsByMedia(mediaId: MediaId): List<ActivityEvent> {
-        return database.activity_eventQueries.getByMedia(mediaId.kind.code, mediaId.localId) { id, eventType, mediaKind, localId, detailJson, occurredAt, deviceId, syncOpId ->
+        return database.activity_eventQueries.getByMedia(mediaId.kind.code, mediaId.localId) {
+                id,
+                eventType,
+                mediaKind,
+                localId,
+                detailJson,
+                occurredAt,
+                deviceId,
+                syncOpId,
+            ->
             ActivityEvent(
                 id = id,
                 eventType = eventType,

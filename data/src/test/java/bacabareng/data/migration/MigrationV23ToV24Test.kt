@@ -184,8 +184,13 @@ class MigrationV23ToV24Test {
         driver.queryLong("SELECT user_watched FROM drama_episode WHERE id = $dramaEpisodeId") shouldBe 0L
 
         listOf(
-            "collection_rule", "media_enrichment", "media_availability",
-            "activity_event", "manga_genre", "reading_profile", "media_profile",
+            "collection_rule",
+            "media_enrichment",
+            "media_availability",
+            "activity_event",
+            "manga_genre",
+            "reading_profile",
+            "media_profile",
         ).forEach { table ->
             driver.queryLong("SELECT count(*) FROM $table") shouldBe 0L
         }

@@ -24,7 +24,17 @@ class MediaRepositoryImpl(
 
     override suspend fun getExternalIds(id: MediaId): List<ExternalId> {
         return database.external_id_mappingQueries
-            .getByEntity(id.kind.code, id.localId) { _, _, _, provider, externalId, confidence, provenance, verifiedAt, _ ->
+            .getByEntity(id.kind.code, id.localId) {
+                    _,
+                    _,
+                    _,
+                    provider,
+                    externalId,
+                    confidence,
+                    provenance,
+                    verifiedAt,
+                    _,
+                ->
                 ExternalId(provider, externalId, confidence, provenance, verifiedAt)
             }
             .awaitAsList()
@@ -85,8 +95,25 @@ class MediaRepositoryImpl(
                 createdAt = now.toEpochMilliseconds(),
             )
             relationId = database.media_relationQueries
-                .getFromEntity(first.kind.code, first.localId) { id, _, _, toKind, toLocalId, relationType, _, _, _, _ ->
-                    if (toKind == second.kind.code && toLocalId == second.localId && relationType == "same_work") id else null
+                .getFromEntity(first.kind.code, first.localId) {
+                        id,
+                        _,
+                        _,
+                        toKind,
+                        toLocalId,
+                        relationType,
+                        _,
+                        _,
+                        _,
+                        _,
+                    ->
+                    if (toKind == second.kind.code && toLocalId == second.localId &&
+                        relationType == "same_work"
+                    ) {
+                        id
+                    } else {
+                        null
+                    }
                 }
                 .executeAsList().firstNotNullOf { it }
             // Cross-copy mappings neither side has (§3.4 step 2).
@@ -150,7 +177,18 @@ class MediaRepositoryImpl(
             return true
         }
         val relations = database.media_relationQueries
-            .getFromEntity(first.kind.code, first.localId) { _, _, _, toKind, toLocalId, relationType, _, _, verifiedAt, _ ->
+            .getFromEntity(first.kind.code, first.localId) {
+                    _,
+                    _,
+                    _,
+                    toKind,
+                    toLocalId,
+                    relationType,
+                    _,
+                    _,
+                    verifiedAt,
+                    _,
+                ->
                 Triple(toKind, toLocalId, relationType to verifiedAt)
             }
             .awaitAsList()

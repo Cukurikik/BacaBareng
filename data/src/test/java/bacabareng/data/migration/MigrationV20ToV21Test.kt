@@ -62,7 +62,11 @@ class MigrationV20ToV21Test {
         driver.queryLong("SELECT count(*) FROM sync_state") shouldBe 0L
 
         // An op_id written twice is a duplicate delivery, not a second op.
-        driver.execute(null, "INSERT INTO sync_outbox(op_id, entity_kind, entity_id, op_type, payload_json, base_row_version, created_at, device_id) VALUES ('dev:manga:1:1', 'manga', 1, 'upsert', '{}', 0, 0, 'dev')", 0)
+        driver.execute(
+            null,
+            "INSERT INTO sync_outbox(op_id, entity_kind, entity_id, op_type, payload_json, base_row_version, created_at, device_id) VALUES ('dev:manga:1:1', 'manga', 1, 'upsert', '{}', 0, 0, 'dev')",
+            0,
+        )
         driver.queryLong("SELECT count(*) FROM sync_outbox") shouldBe 1L
     }
 

@@ -354,7 +354,10 @@ class ReadingProfileRestorer(
                 )
             profile.assignments.forEach { assignment ->
                 val mediaId = resolveIdentityKey(
-                    mangaRepository, animeRepository, dramaRepository, assignment.identityKey,
+                    mangaRepository,
+                    animeRepository,
+                    dramaRepository,
+                    assignment.identityKey,
                 ) ?: return@forEach
                 readingProfileRepository.assign(mediaId.kind.code, mediaId.localId, profileId)
             }

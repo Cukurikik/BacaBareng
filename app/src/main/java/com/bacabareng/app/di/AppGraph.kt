@@ -25,8 +25,8 @@ import com.bacabareng.app.data.download.DownloadCache
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.data.download.DownloadWorker
 import com.bacabareng.app.data.library.LibraryUpdateWorker
-import com.bacabareng.app.data.migration.BackfillWorker
 import com.bacabareng.app.data.library.MetadataUpdateWorker
+import com.bacabareng.app.data.migration.BackfillWorker
 import com.bacabareng.app.data.notification.NotificationReceiver
 import com.bacabareng.app.data.track.TrackerManager
 import com.bacabareng.app.data.updater.AppUpdateChecker

@@ -30,10 +30,10 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.chunked
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import logcat.LogPriority
 import java.io.File
 import java.text.SimpleDateFormat
@@ -201,27 +201,37 @@ class BackupRestorer(
         )
     }
 
-    private fun CoroutineScope.restoreAnime(backupAnime: List<com.bacabareng.app.data.backup.models.BackupAnimeSeries>) = launch {
+    private fun CoroutineScope.restoreAnime(
+        backupAnime: List<com.bacabareng.app.data.backup.models.BackupAnimeSeries>,
+    ) = launch {
         ensureActive()
         animeRestorer.restore(backupAnime)
     }
 
-    private fun CoroutineScope.restoreDrama(backupDrama: List<com.bacabareng.app.data.backup.models.BackupDramaShow>) = launch {
+    private fun CoroutineScope.restoreDrama(
+        backupDrama: List<com.bacabareng.app.data.backup.models.BackupDramaShow>,
+    ) = launch {
         ensureActive()
         dramaRestorer.restore(backupDrama)
     }
 
-    private fun CoroutineScope.restoreCollections(rules: List<com.bacabareng.app.data.backup.models.BackupCollectionRule>) = launch {
+    private fun CoroutineScope.restoreCollections(
+        rules: List<com.bacabareng.app.data.backup.models.BackupCollectionRule>,
+    ) = launch {
         ensureActive()
         collectionRestorer.restore(rules)
     }
 
-    private fun CoroutineScope.restoreActivity(events: List<com.bacabareng.app.data.backup.models.BackupActivityEvent>) = launch {
+    private fun CoroutineScope.restoreActivity(
+        events: List<com.bacabareng.app.data.backup.models.BackupActivityEvent>,
+    ) = launch {
         ensureActive()
         activityRestorer.restore(events)
     }
 
-    private fun CoroutineScope.restoreReadingProfiles(profiles: List<com.bacabareng.app.data.backup.models.BackupReadingProfile>) = launch {
+    private fun CoroutineScope.restoreReadingProfiles(
+        profiles: List<com.bacabareng.app.data.backup.models.BackupReadingProfile>,
+    ) = launch {
         ensureActive()
         readingProfileRestorer.restore(profiles)
     }

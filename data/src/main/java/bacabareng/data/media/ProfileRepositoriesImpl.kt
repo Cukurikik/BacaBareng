@@ -23,7 +23,19 @@ class CollectionRuleRepositoryImpl(
 ) : CollectionRuleRepository {
 
     override suspend fun getAll(): List<CollectionRule> {
-        return database.collection_ruleQueries.getAll { id, name, mediaKind, ruleJson, ruleVersion, isDynamic, sortOrder, createdAt, updatedAt, rowVersion, updatedBy ->
+        return database.collection_ruleQueries.getAll {
+                id,
+                name,
+                mediaKind,
+                ruleJson,
+                ruleVersion,
+                isDynamic,
+                sortOrder,
+                createdAt,
+                updatedAt,
+                rowVersion,
+                updatedBy,
+            ->
             CollectionRule(
                 id = id,
                 name = name,
@@ -75,7 +87,16 @@ class ReadingProfileRepositoryImpl(
 ) : ReadingProfileRepository {
 
     override suspend fun getAll(): List<ReadingProfile> {
-        return database.reading_profileQueries.getAll { id, name, settingsJson, isDefault, createdAt, updatedAt, rowVersion, updatedBy ->
+        return database.reading_profileQueries.getAll {
+                id,
+                name,
+                settingsJson,
+                isDefault,
+                createdAt,
+                updatedAt,
+                rowVersion,
+                updatedBy,
+            ->
             ReadingProfile(
                 id = id,
                 name = name,

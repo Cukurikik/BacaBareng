@@ -31,8 +31,14 @@ class MigrationV22ToV23Test {
         built.verify()
 
         listOf(
-            "anime_series", "anime_season", "anime_episode", "anime_track",
-            "drama_show", "drama_season", "drama_episode", "drama_track",
+            "anime_series",
+            "anime_season",
+            "anime_episode",
+            "anime_track",
+            "drama_show",
+            "drama_season",
+            "drama_episode",
+            "drama_track",
         ).forEach { table ->
             driver.queryLong("SELECT count(*) FROM $table") shouldBe 0L
         }

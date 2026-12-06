@@ -18,10 +18,11 @@ object MediaMerger {
     fun isSameWorkByMapping(first: List<ExternalId>, second: List<ExternalId>): Boolean {
         return first.any { a ->
             second.any { b ->
-                a.provider == b.provider && a.externalId == b.externalId &&
-                    (a.confidence >= MIN_SHARED_MAPPING_CONFIDENCE &&
-                        b.confidence >= MIN_SHARED_MAPPING_CONFIDENCE ||
-                        a.verifiedAt != null || b.verifiedAt != null)
+                val sameMapping = a.provider == b.provider && a.externalId == b.externalId
+                val bothConfident = a.confidence >= MIN_SHARED_MAPPING_CONFIDENCE &&
+                    b.confidence >= MIN_SHARED_MAPPING_CONFIDENCE
+                val eitherVerified = a.verifiedAt != null || b.verifiedAt != null
+                sameMapping && (bothConfident || eitherVerified)
             }
         }
     }
