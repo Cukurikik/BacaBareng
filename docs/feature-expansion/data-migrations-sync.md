@@ -123,6 +123,38 @@ hidden automatically. The UI prompt hook belongs to Agent 10.
 
 ## Follow-up debt (recorded in the fix round, not worked here)
 
+- **M-N1 — WATCHING→COMPLETED writes no audit event (re-review, Agent 12).**
+  The second branch of `reevaluateStatus` (anime + drama) moves status to
+  COMPLETED and fills `finishedAt` without `insertStatusChangeEvent`;
+  `SeriesStatusTest` locks in exactly 2 events "by design". §4.5a literally
+  requires an event trail only for the COMPLETED→WATCHING demotion, so this
+  is not a contract violation — but it is asymmetric with B2's goal
+  ("writes its audit trail"): NONE→COMPLETED is audited, WATCHING→COMPLETED
+  (the completion transition that matters most) is not, and the timeline
+  will show a series jumping to COMPLETED with no trace. Fix: one
+  `insertStatusChangeEvent(..., "completed", ...)` call in branch 2 +
+  expectation becomes 3 events. Fix before Stage 3 is declared fully done /
+  before Stage 4 touches activity.
+- **M-N2 — Restore duplicates local activity events on every re-restore
+  (re-review, Agent 12, proven by sqlite3 simulation).** `ActivityRestorer`
+  relies on `ON CONFLICT(sync_op_id)` dedup, but `insertStatusChangeEvent`
+  writes `syncOpId=null`, and NULL never conflicts in a SQLite UNIQUE.
+  Backup copies that `syncOpId=null`; a second restore inserts a duplicate
+  row — no throw, no error, only a doubling timeline. This duplicates
+  exactly the events B2 just started writing. Needs a dedup strategy
+  (e.g. deterministic `syncOpId` for local events, or dedup on
+  `(eventType, mediaKind, localId, occurredAt, detailJson)` in
+  `ActivityRestorer`). Fix before Stage 3 is declared fully done /
+  before Stage 4 touches activity/restore.
+- **m-N1 — `insertStatusChangeEvent` KDoc reason is wrong (anime + drama).**
+  The comment claims "a conflicting sync_op_id returns no row" following
+  `ActivityRepositoryImpl`, but at this call site `syncOpId=null` so a
+  conflict can never happen; `executeAsOneOrNull()` here is harmless but
+  misleading. Fix the sentence (the `ActivityRepositoryImpl` comment itself
+  is correct, its `syncOpId` can be filled).
+- **m-N2 — Manual `setUserStatus` also writes no event.** User-driven
+  status changes (including manual COMPLETED) leave no audit trail. Noted
+  only; not part of this round.
 - **M2 — `updated_by` is always NULL, no outbox writes.** Stage 4
   prerequisite: bind `installationId` into the data module, write
   outbox rows on user-state changes, and use `SyncOpId.build` for
