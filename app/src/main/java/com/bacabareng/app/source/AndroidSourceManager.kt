@@ -1,12 +1,13 @@
-package eu.kanade.tachiyomi.source
+package com.bacabareng.app.source
 
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.data.download.DownloadManager
-import eu.kanade.tachiyomi.extension.ExtensionManager
-import eu.kanade.tachiyomi.source.online.HttpSource
+import com.bacabareng.app.data.download.DownloadManager
+import com.bacabareng.app.extension.ExtensionManager
+import com.bacabareng.app.source.bundled.BundledSources
+import com.bacabareng.app.source.online.HttpSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,11 +16,12 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import mihon.core.metro.AppCoroutineScope
-import tachiyomi.domain.source.model.StubSource
-import tachiyomi.domain.source.repository.StubSourceRepository
-import tachiyomi.domain.source.service.SourceManager
-import tachiyomi.source.local.LocalSource
+import bacabareng.core.metro.AppCoroutineScope
+import bacabareng.domain.source.model.StubSource
+import bacabareng.domain.source.repository.StubSourceRepository
+import bacabareng.domain.source.service.SourceManager
+import bacabareng.domain.source.service.SourcePreferences
+import bacabareng.source.local.LocalSource
 import java.util.concurrent.ConcurrentHashMap
 
 @Inject
@@ -31,6 +33,7 @@ class AndroidSourceManager(
     private val sourceRepository: StubSourceRepository,
     private val localSource: LocalSource,
     private val downloadManager: Lazy<DownloadManager>,
+    private val sourcePreferences: SourcePreferences,
 ) : SourceManager {
 
     /**
@@ -51,6 +54,19 @@ class AndroidSourceManager(
                     val mutableMap = ConcurrentHashMap<Long, Source>(
                         mapOf(LocalSource.ID to localSource),
                     )
+                    // Bundled sources (docs/SCRAPER-PLAN.md): registered here
+                    // instead of coming from an extension APK. NSFW/MIXED ones
+                    // honour the existing content-warning toggle, mirroring
+                    // how ExtensionLoader filters extensions. Note: unlike
+                    // extensions, this list is not reloaded when the toggle
+                    // changes; it takes effect on next app start.
+                    val enabledWarnings = sourcePreferences.enabledContentWarnings.get()
+                    BundledSources.all()
+                        .filter { it.contentWarning in enabledWarnings }
+                        .forEach {
+                            mutableMap[it.id] = it
+                            registerStubSource(StubSource.from(it))
+                        }
                     extensions.forEach { extension ->
                         extension.sources.forEach {
                             mutableMap[it.id] = it
