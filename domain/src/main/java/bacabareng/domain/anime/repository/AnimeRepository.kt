@@ -54,6 +54,8 @@ interface AnimeRepository {
 
     suspend fun getEpisodesBySeason(seasonId: Long): List<AnimeEpisode>
 
+    suspend fun getEpisodeById(id: Long): AnimeEpisode
+
     suspend fun insertEpisode(
         seriesId: Long,
         seasonId: Long,
@@ -79,6 +81,23 @@ interface AnimeRepository {
     suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?)
 
     /**
+     * Records one more rewatch of an episode (05 §4.5): increments only
+     * the episode's `user_rewatch_count` by one and refreshes
+     * `user_watched_at`. It is a separate method from [markEpisodeWatched]
+     * on purpose — marking watched must keep its existing semantics
+     * (a watched flag that is already 1 stays 1, and the status
+     * re-evaluation in [markEpisodeWatched] is the only place the series
+     * status moves), while a rewatch never changes `user_watched`, so
+     * progress and the series status cannot change here. The series-level
+     * `user_rewatch_count` is not touched either: no rule defines when one
+     * episode rewatch counts as a series rewatch, and rewatching episode 1
+     * ten times is not rewatching the series ten times. Call only for an
+     * already-watched episode; the episode interactor enforces that and
+     * reports an unwatched episode instead of writing.
+     */
+    suspend fun markEpisodeRewatched(episodeId: Long, watchedAt: Instant?)
+
+    /**
      * Sets the user status. Requesting COMPLETED when the completion rule
      * does not pass leaves the current status untouched; the effective
      * status is returned.
@@ -89,6 +108,22 @@ interface AnimeRepository {
     suspend fun setFavorite(seriesId: Long, favoriteAt: Instant?)
 
     suspend fun getLibrary(): List<AnimeSeries>
+
+    /**
+     * F15 watchlist: every series with a watch status other than NONE.
+     * Favorites ([getLibrary]) are a different list — a series can be on
+     * either, both, or neither.
+     */
+    suspend fun getWatchlist(): List<AnimeSeries>
+
+    /**
+     * F15 linked section: every local series with no watch status yet
+     * (NONE). These are the series that can only be reached through the
+     * watchlist's linked section — today they arrive by backup restore
+     * or D-06 linking, and the UI link screen is Batch 3/F11 — so this
+     * is the list that makes F15 criterion (1) executable for them.
+     */
+    suspend fun getWithoutStatus(): List<AnimeSeries>
 
     suspend fun getTracks(seriesId: Long): List<AnimeTrack>
 

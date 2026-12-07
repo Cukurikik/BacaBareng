@@ -124,9 +124,13 @@ class ActivityRestorerTest {
         ): Long = TODO("not needed")
         override suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?) =
             TODO("not needed")
+        override suspend fun getEpisodeById(id: Long): AnimeEpisode = TODO("not needed")
+        override suspend fun markEpisodeRewatched(episodeId: Long, watchedAt: Instant?) = TODO("not needed")
         override suspend fun setUserStatus(seriesId: Long, status: WatchStatus): WatchStatus = TODO("not needed")
         override suspend fun setFavorite(seriesId: Long, favoriteAt: Instant?) = TODO("not needed")
         override suspend fun getLibrary(): List<AnimeSeries> = TODO("not needed")
+        override suspend fun getWatchlist(): List<AnimeSeries> = TODO("not needed")
+        override suspend fun getWithoutStatus(): List<AnimeSeries> = TODO("not needed")
         override suspend fun getTracks(seriesId: Long): List<AnimeTrack> = TODO("not needed")
         override suspend fun upsertTrack(track: AnimeTrack) = TODO("not needed")
         override suspend fun deleteSeries(seriesId: Long) = TODO("not needed")

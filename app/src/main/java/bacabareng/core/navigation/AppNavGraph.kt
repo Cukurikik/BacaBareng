@@ -6,6 +6,8 @@ import bacabareng.feature.migration.config.MigrationConfigScreen
 import bacabareng.feature.migration.list.MigrationListScreen
 import bacabareng.feature.support.SupportUsScreen
 import bacabareng.feature.upcoming.UpcomingScreen
+import com.bacabareng.app.ui.anime.AnimeEpisodesScreen
+import com.bacabareng.app.ui.anime.AnimeWatchlistScreen
 import com.bacabareng.app.ui.browse.extension.ExtensionFilterScreen
 import com.bacabareng.app.ui.browse.extension.details.ExtensionDetailsScreen
 import com.bacabareng.app.ui.browse.extension.details.SourcePreferencesScreen
@@ -135,6 +137,12 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<ReadingProfilesRoute> {
         ReadingProfilesScreen()
+    }
+    entry<AnimeWatchlistRoute> {
+        AnimeWatchlistScreen()
+    }
+    entry<AnimeEpisodesRoute> { route ->
+        AnimeEpisodesScreen(route.seriesId)
     }
     entry<DownloadQueueRoute> {
         DownloadQueueScreen()

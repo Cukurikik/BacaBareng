@@ -72,6 +72,19 @@ SET user_watched = :userWatched,
     updated_by = :updatedBy
 WHERE id = :id;
 
+-- A rewatch is a distinct user action from (un)marking watched (§4.5):
+-- only the per-episode rewatch count and the last-watched time move.
+-- user_watched is untouched, so progress and the series status cannot
+-- change here; the series-level user_rewatch_count is untouched too.
+incrementRewatch:
+UPDATE anime_episode
+SET user_rewatch_count = user_rewatch_count + 1,
+    user_watched_at = :userWatchedAt,
+    row_version = row_version + 1,
+    updated_at = :updatedAt,
+    updated_by = :updatedBy
+WHERE id = :id;
+
 -- Metadata refresh never bumps row_version (section 4.7).
 updateMetadata:
 UPDATE anime_episode

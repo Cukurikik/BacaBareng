@@ -96,6 +96,12 @@ data class SmartCollectionRoute(val ruleId: Long) : NavKey
 data object ReadingProfilesRoute : NavKey
 
 @Serializable
+data object AnimeWatchlistRoute : NavKey
+
+@Serializable
+data class AnimeEpisodesRoute(val seriesId: Long) : NavKey
+
+@Serializable
 data object DownloadQueueRoute : NavKey
 
 @Serializable

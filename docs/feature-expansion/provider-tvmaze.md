@@ -197,16 +197,29 @@ Adapter tidak pernah melempar exception mentah ke pemanggil (§6.2, P9).
 
 ## 9. Yang belum dilakukan (follow-up, bukan kekurangan tersembunyi)
 
-- **DI wiring:** tidak ada binding Metro/DI untuk `TvMazeProvider` ronde ini — tidak ada
-  konsumennya. Saat Stage 6 membutuhkannya: buat `OkHttpClient` via `createTvMazeOkHttpClient`
-  (UA dari `BuildConfig.VERSION_NAME`), `ProviderCache` di direktori cache aplikasi
-  (`File(context.cacheDir, "provider_cache")` + indeks di `noBackupFilesDir`, mengikuti pola
-  `ChapterCache`), lalu daftarkan provider di registry DI.
+- **DI wiring (M2 — SELESAI Stage 6 Batch 1, Agent 09):** `TvMazeProvider` kini
+  terjangkau produksi lewat Metro — adapter tidak diubah. `AppBindings`
+  menyediakan `ProviderCache` di direktori cache aplikasi
+  (`File(context.cacheDir, "provider_cache")` + indeks
+  `File(context.noBackupFilesDir, "provider_cache.index")`, TTL 60 menit TVmaze,
+  dengan pemisahan cacheDir/noBackupFilesDir yang sama seperti `ChapterCache`
+  tetapi indeksnya satu file, bukan direktori indeks seperti `ChapterCache`) dan `TvMazeProvider` (`OkHttpClient` via
+  `createTvMazeOkHttpClient`, User-Agent
+  `BacaBareng/<BuildConfig.VERSION_NAME> (Android; https://github.com/Cukurikik/BacaBareng)`).
+  `MetadataProviderRegistry` (`bacabareng/data/provider/`, mengikuti pola
+  `TrackerManager`) mendaftarkan tepat satu provider — TVmaze — dengan
+  `providerFor(type)` (DRAMA → TVmaze; ANIME/MANGA → null) dan diekspos di
+  `AppGraph.metadataProviderRegistry`. Belum ada konsumen (slice F11/F13/F19
+  dst. yang memakai registry ini belum ada). Atribusi §5 sudah tersedia sebagai
+  `TvMazeApi.ATTRIBUTION` dan dibawa setiap `MediaDetails`. Test baru:
+  `MetadataProviderRegistryTest` (5 test, `runTest`, tanpa jaringan).
 - **Layar Tentang:** atribusi TVmaze (§5) belum ditampilkan di UI — masuk acceptance Stage 6
   bersama atribusi TMDB.
-- **`WatchTracker`:** interface-nya sengaja tidak didefinisikan ronde ini. Kontrak §6.3
-  merujuk `WatchTrack`, model yang belum diputuskan Agent 08, dan tidak ada registry yang
-  butuh interface itu untuk kompilasi. TVmaze sendiri tidak butuh tracking (local-first).
+- **`WatchTracker`:** didefinisikan di ronde ini (M1, Stage 6 Batch 1) sebagai
+  `domain/provider/WatchTracker.kt` — dua set metode per media (`AnimeTrack` /
+  `DramaTrack`), tanpa model `WatchTrack` baru; keputusan dan alasannya di
+  `docs/feature-expansion/data-migrations-sync.md` bagian M1. TVmaze sendiri
+  tidak butuh tracking (local-first).
 - **Verifikasi CI:** Gradle lokal diblokir (DECISIONS.md #20). Verifikasi lokal di bawah ini
   memakai kotlinc JVM + fake transport; CI (`Build & Test App`) yang memutuskan.
 

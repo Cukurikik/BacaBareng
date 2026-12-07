@@ -31,7 +31,11 @@ class AnimeRepositoryImpl(
 ) : AnimeRepository {
 
     override suspend fun getSeriesById(id: Long): AnimeSeries {
-        return database.anime_seriesQueries.getById(id, AnimeMapper::mapSeries).awaitAsOne()
+        // awaitAsOne() throws NullPointerException on an empty result, but
+        // callers catch NoSuchElementException for a missing series (the
+        // episode screen's NotFound branch), so translate explicitly here.
+        return database.anime_seriesQueries.getById(id, AnimeMapper::mapSeries).awaitAsOneOrNull()
+            ?: throw NoSuchElementException("No anime series with id $id")
     }
 
     override fun getSeriesByIdAsFlow(id: Long): Flow<AnimeSeries> {
@@ -155,6 +159,10 @@ class AnimeRepositoryImpl(
         return database.anime_episodeQueries.getBySeasonId(seasonId, AnimeMapper::mapEpisode).awaitAsList()
     }
 
+    override suspend fun getEpisodeById(id: Long): AnimeEpisode {
+        return database.anime_episodeQueries.getById(id, AnimeMapper::mapEpisode).awaitAsOne()
+    }
+
     override suspend fun insertEpisode(
         seriesId: Long,
         seasonId: Long,
@@ -210,6 +218,17 @@ class AnimeRepositoryImpl(
         }
     }
 
+    override suspend fun markEpisodeRewatched(episodeId: Long, watchedAt: Instant?) {
+        // One statement, no status re-evaluation: the watched flag is
+        // untouched, so the watched count behind §4.5a cannot move.
+        database.anime_episodeQueries.incrementRewatch(
+            userWatchedAt = watchedAt,
+            updatedAt = Clock.System.now(),
+            updatedBy = null,
+            id = episodeId,
+        )
+    }
+
     override suspend fun setUserStatus(seriesId: Long, status: WatchStatus): WatchStatus {
         val now = Clock.System.now()
         val series = getSeriesById(seriesId)
@@ -260,6 +279,14 @@ class AnimeRepositoryImpl(
 
     override suspend fun getLibrary(): List<AnimeSeries> {
         return database.anime_seriesQueries.getLibrary(AnimeMapper::mapSeries).awaitAsList()
+    }
+
+    override suspend fun getWatchlist(): List<AnimeSeries> {
+        return database.anime_seriesQueries.getWatchlist(AnimeMapper::mapSeries).awaitAsList()
+    }
+
+    override suspend fun getWithoutStatus(): List<AnimeSeries> {
+        return database.anime_seriesQueries.getWithoutStatus(AnimeMapper::mapSeries).awaitAsList()
     }
 
     override suspend fun getTracks(seriesId: Long): List<AnimeTrack> {

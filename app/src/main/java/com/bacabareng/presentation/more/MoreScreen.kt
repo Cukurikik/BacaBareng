@@ -11,6 +11,7 @@ import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.Help
 import bacabareng.icons.materialsymbols.automirroredrounded.Label
 import bacabareng.icons.materialsymbols.rounded.CloudOff
+import bacabareng.icons.materialsymbols.rounded.CollectionsBookmark
 import bacabareng.icons.materialsymbols.rounded.Download
 import bacabareng.icons.materialsymbols.rounded.Eyeglasses2
 import bacabareng.icons.materialsymbols.rounded.Info
@@ -35,6 +36,7 @@ fun MoreScreen(
     onIncognitoModeChange: (Boolean) -> Unit,
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
+    onClickAnimeWatchlist: () -> Unit,
     onClickStats: () -> Unit,
     onClickDataAndStorage: () -> Unit,
     onClickSettings: () -> Unit,
@@ -105,6 +107,13 @@ fun MoreScreen(
                     title = stringResource(MR.strings.categories),
                     icon = MaterialSymbols.AutoMirroredRounded.Label,
                     onPreferenceClick = onClickCategories,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.anime_watchlist),
+                    icon = MaterialSymbols.Rounded.CollectionsBookmark,
+                    onPreferenceClick = onClickAnimeWatchlist,
                 )
             }
             item {

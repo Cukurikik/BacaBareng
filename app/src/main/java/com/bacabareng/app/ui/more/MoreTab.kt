@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.result.ResultEffect
 import bacabareng.core.navigation.AboutRoute
+import bacabareng.core.navigation.AnimeWatchlistRoute
 import bacabareng.core.navigation.CategoryRoute
 import bacabareng.core.navigation.DownloadQueueRoute
 import bacabareng.core.navigation.LocalNavigator
@@ -47,6 +48,7 @@ fun MoreTab() {
         onIncognitoModeChange = { viewModel.incognitoMode = it },
         onClickDownloadQueue = { navigator.push(DownloadQueueRoute) },
         onClickCategories = { navigator.push(CategoryRoute) },
+        onClickAnimeWatchlist = { navigator.push(AnimeWatchlistRoute) },
         onClickStats = { navigator.push(StatsRoute) },
         onClickDataAndStorage = {
             navigator.openSettings(SettingsDataScreen, isTabletUi)

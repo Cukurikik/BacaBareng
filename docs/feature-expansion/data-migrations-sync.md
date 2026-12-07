@@ -258,6 +258,8 @@ slice delivers:
 | `BackupRoundTripTest` | New backup fields survive ProtoBuf encode/decode; old backups decode with empty new lists |
 | `ReadingProfileSettingsTest` | Settings JSON v1 round-trips; version-only JSON is empty; partial settings keep unset fields null; malformed JSON, wrong version, unknown field, out-of-range value, wrong value type, and object/array/null values where a primitive is expected all parse to null without throwing; resolution precedence (profile over global, per-manga mode over profile, flag 0 = no override, no profile = global) |
 | `ReadingProfileInteractorsTest` | Create/update/assign/unassign/delete with a fake repository (`runTest`): blank name refused, duplicate name is an internal error, unknown profile is NotFound for assign, update, and delete, reassign moves the title, unassign and delete return titles to the globals, corrupt stored JSON falls back to global without a crash, deleting a profile never invents a factory default |
+| `EpisodeTrackingTest` | F14 interactors with a fake repository (`runTest`): specials never move the percent or completion, episodes 12.5/0 sort numerically with specials separate, rewatch is recorded on a watched episode and refused (no write) on an unwatched one, unwatching lowers progress, COMPLETED is refused while incomplete and accepted once complete, episodes without `numberSort` sort last without crashing, an unknown remote total yields counts with no percent and never completes |
+| `EpisodeRewatchTest` | F14 rewatch query against real SQLDelight (`runTest`): `incrementRewatch` moves only the per-episode count + last-watched time (watched flag and series-level rewatch count untouched, rewatch history survives an unwatch); `setUserStatus` refuses COMPLETED while episodes remain unwatched |
 
 ## Follow-up debt (recorded in the fix round, not worked here)
 
@@ -335,9 +337,424 @@ slice delivers:
   assert a dozen things in a single method; noted as style, not a
   defect — splitting them is optional churn.
 
-Counts (from disk): data module 12 test files (10 migration + 1 anime +
+Counts (from disk): data module 13 test files (10 migration + 2 anime +
 1 media); domain module `MediaDomainTest` 4 test classes
 (TitleNormalizer 7, CompletionRule 2, SyncOpId 2, MediaMerger 4 = 15
-tests) + `CollectionRuleDefinitionTest` (10 tests). Execution is CI's
+tests) + `CollectionRuleDefinitionTest` (10 tests) +
+`EpisodeTrackingTest` (10 tests, F14, Stage 6 Batch 2). Execution is CI's
 job — the local Gradle daemon is blocked (DECISIONS #20) and no test is
 claimed green without a CI run.
+
+## Stage 6 Batch 1 — M1: WatchTracker port decision (Agent 08, 2026-12-07)
+
+**Decision: option (b) — two method sets per media, no `WatchTrack` model.**
+`WatchTracker` (`domain/provider/WatchTracker.kt`) exposes the draft §6.3 method
+names as per-media overloads — `updateProgress` / `bind` / `refresh` taking
+`AnimeTrack` or `DramaTrack` directly. No new `WatchTrack` data class, no
+`MediaId` in any write-path parameter, no change to `AnimeTrack` / `DramaTrack` /
+`AnimeRepository` / `DramaRepository` / any `.sqm`.
+
+**Why (b) over (a) single `WatchTrack` + `MediaId` + mappers:**
+- 03 §4.3 (ADR-002/ADR-005) binds `MediaId` to read-only projection: it is
+  "never a parameter" of a domain write operation. A single `WatchTrack`
+  carrying `MediaId` into `updateProgress`/`bind`/`refresh` is exactly that.
+- 03 §11 rejected list: one polymorphic write repository is rejected because
+  polymorphic writes hide per-aggregate invariants. Same for a polymorphic
+  watch-track write. The §6.3 draft sketch conflicts with §4.3/§11; the note
+  under the draft delegates the decision and recommends two data classes
+  mirroring `Track` — this port follows the recommendation, resolving the
+  contradiction in favour of the binding rules.
+- The write models already exist as siblings (ADR-001) with own tables
+  (`anime_track` / `drama_track`, `UNIQUE(series_id, tracker_id)`) and own
+  repository methods (`getTracks`/`upsertTrack` per media). A unified
+  `WatchTrack` would only add a boundary mapper that splits it back apart, with
+  no second use case (P3).
+- Divergence is real, not hypothetical: drama episodes carry `broadcastOrder`,
+  drama shows carry country/show type/network, anime carries format/studios.
+  Per-media overloads let a future drama-specific mapping diverge without
+  touching anime.
+
+**Read path MAY be polymorphic (MediaItem precedent):** `search` returns
+`WatchTrackSearch` (`domain/provider/WatchTrackSearch.kt`), a read-only
+candidate carrying its `MediaKind`. Reads aggregate; writes do not.
+
+**Draft deviations recorded (not hidden):**
+- Draft says `MediaType`; code canonicalised it as `MediaKind`
+  (`domain/media/Media.kt`, used by `MetadataProvider`). Port uses `MediaKind`.
+- Draft `search` returns `List<TrackSearch>`; that class lives in `:app` and
+  implements the manga `Track` interface (`last_chapter_read`, wrong layer and
+  wrong unit for episodes). Replaced by domain `WatchTrackSearch`.
+- Draft sketch shows `AnimeTrack` with `status: WatchStatus` + `totalEpisodes`:
+  on disk the track status is the native tracker `Int` (05 §4.2.4) and there is
+  no `totalEpisodes` field — the total lives on `AnimeSeries.remoteEpisodeCount`.
+  The port does not change the model; mapping `WatchStatus` <-> `Long` stays in
+  the port, completion stays with the caller via `CompletionRule` (§4.5a).
+- `mapToRemoteStatus(WatchStatus.NONE)` throws `IllegalArgumentException` —
+  NONE has no remote counterpart; `getWatchStatusList()` never contains NONE.
+- `updateProgress` is idempotent by contract (same value twice = one remote
+  effect) and must never auto-complete: the track carries no total, so the
+  adapter cannot infer completion; the caller decides with `CompletionRule`.
+
+**Tests:** `WatchTrackerTest` (11 tests, `domain/src/test/.../provider/`), all
+`runTest`, 0 `runBlocking`, fictitious tracker only (mapping 11/22/33/44/55,
+tracker id 99, `tracker.example` URLs — no real provider mapping, no network).
+Local run via kotlinc 2.5.0 + JUnit Platform 6.1.3 harness: 11/11 green;
+revert-to-red proven (idempotency guard removed in a /tmp copy → exactly the
+idempotency test fails, `expected:<1> but was:<2>`). CI still has to prove:
+full `:domain` compilation, Metro graph, full suite.
+
+**Celah cakupan untuk Batch 4 (adapter nyata) — dicatat ronde fix review Agent 12, tanpa test baru:**
+- m2 — idempotensi hanya diuji pada overload anime (`updateProgress`, `WatchTrackerTest.kt:220-228`);
+  `bind` (`:250-257`) dan `refresh` (`:260-266`) juga hanya anime. Overload drama ketiga jalur
+  itu tanpa test; cakupan drama diputuskan saat adapter pertama ada.
+- m3 — monotonisitas progres hanya pernyataan KDoc (`WatchTracker.kt:69-70`): fake menerima
+  penurunan nilai (hanya guard kesamaan di `WatchTrackerTest.kt:65,75`), tanpa test yang
+  mem-pin bahwa sync tidak pernah menurunkan progres. Adapter nyata harus membuktikannya.
+- m4 — `WatchTrackSearch.totalEpisodes = null` tidak diuji: test `search`
+  (`WatchTrackerTest.kt:269-278`) hanya memakai total 12. Yang dipin hanya
+  `CompletionRule.isCompleted(remoteEpisodeCount = null, ...)` (`:246`) — total null tidak
+  pernah complete. Kandidat dengan total null perlu test saat adapter ada.
+
+## Stage 6 Batch 2 — F14 Episode Tracking (Agent 08, 2026-12-07)
+
+Domain only, no UI (Fase B builds the UI on top of this). New domain API:
+`GetAnimeEpisodeList`, `GetAnimeWatchProgress`, `MarkAnimeEpisodeWatched`,
+`MarkAnimeEpisodeRewatched` (returns `RewatchResult.Rewatched` /
+`RewatchResult.NotWatched`), `SetAnimeWatchStatus` (returns the effective
+status — a refused COMPLETED comes back as the current status, never as a
+pretended success). Repository additions: `getEpisodeById` and
+`markEpisodeRewatched` + the `incrementRewatch` query in
+`anime_episode.sq`. No schema change, no `.sqm`, no WatchTracker wiring.
+
+**Rewatch decision — separate method, additive only.** `markEpisodeWatched`
+keeps its existing semantics (SeriesStatusTest depends on it): a rewatch is
+a different user action, so `markEpisodeRewatched` increments only the
+episode's `user_rewatch_count` and refreshes `user_watched_at` (05 §4.5 —
+"menandai episode yang sudah ditonton sebagai 'ditonton lagi' menaikkan
+`user_rewatch_count` episode itu (bukan mengubah `user_watched` — yang
+sudah 1 tetap 1)"). Because the watched flag is untouched, progress and the
+series status cannot move here, and no status re-evaluation runs. The
+series-level `user_rewatch_count` is deliberately NOT touched: no rule
+defines when one episode rewatch counts as a series rewatch, and
+rewatching episode 1 ten times is not rewatching the series ten times.
+The interactor enforces the precondition (already-watched episodes only)
+and returns `NotWatched` without writing; the repository documents it.
+Rejected alternative: silently folding a rewatch increment into
+`markEpisodeWatched` — that would change the meaning of the call every
+existing caller (and test) relies on.
+
+**Anoboy migration decision — NO automatic migration in this batch.**
+`chapter.read` rows stay exactly where they are; no manga/chapter table is
+read, written, or deleted by F14, so old Anoboy data cannot be lost
+(acceptance criterion 4). Reasons: §16/D-06 forbids linking without user
+confirmation, and an automatic sweep cannot link honestly — a `read=true`
+chapter is only a candidate, and the link itself needs provider identity
+(`remote_id` = manga URL) plus a verified `same_work` relation; title-only
+matching is forbidden (F18 invariant). Guessing the mapping would risk
+false links and progress written to series the user never linked. The
+path stays D-06 one-by-one linking via `LinkMangaToSeries`, offered when
+the entry is opened with user confirmation. If a future batch wants bulk
+linking, it is a confirmed bulk-link screen, not a silent migration; that
+batch would need an additive `.sqm` + migration test +
+verifySqlDelightMigration, none of which this batch invents.
+
+**m2/m3/m4 (Batch 4) — explicitly still pending, not handled here.**
+F14 is local-only episode tracking and does not touch `WatchTracker`,
+`markEpisodeWatched`/`setUserStatus` sync wiring, or any tracker adapter:
+m2 (drama overload coverage), m3 (progress monotonicity in sync), and m4
+(`totalEpisodes = null` in search candidates) all remain open for Batch 4
+when the first real adapter exists. Nothing in this batch silently fixes,
+works around, or forgets them.
+
+**Tests:** `EpisodeTrackingTest` (10 tests, `domain/src/test/.../anime/`),
+all `runTest`, 0 `runBlocking`, fake repository only. Local run via
+kotlinc 2.5.0 + JUnit Platform 6.1.3 harness (`/tmp/f14/build.sh`,
+`/tmp/f14/stubs/androidx/compose/runtime/Immutable.kt` is a harness-only
+annotation stand-in): 10/10 green; revert-to-red proven (the
+`countsTowardProgress` guard removed in a /tmp copy → exactly the 2
+specials tests fail, 8 pass). `EpisodeRewatchTest` (2 tests,
+`data/src/test/.../anime/`) needs real SQLDelight codegen and was NOT run
+locally — CI proves it, like every other data-module test. CI still has to
+prove: full `:domain`/`:data`/`:app` compilation (including the two
+`TODO("not needed")` overrides added to the `FakeAnimeRepository` in
+`ActivityRestorerTest`, required because the interface gained two methods),
+Metro graph, full suite.
+
+## Stage 6 Batch 2 — F14 UI + F15 Anime Watchlist (Agent 02, 2026-12-07)
+
+Fase B builds the UI on top of the Fase A domain API, unchanged. New
+domain API: `GetAnimeWatchlist` (filter by local status, sort by title
+or recently updated; each entry carries its tracker links separately)
++ `AnimeRepository.getWatchlist()` backed by the new `getWatchlist`
+query in `anime_series.sq` (`user_status != 0`). No schema change, no
+`.sqm`, no WatchTracker wiring. Status changes reuse
+`SetAnimeWatchStatus` — including its strict completion rule — and
+never write to a tracker.
+
+**Watchlist entry point — More (Lainnya), not the Library tab, no 6th
+tab.** `More → Anime watchlist` (06 §2.9 option D: More as the
+secondary hub, 0 tab changes). The Library tab stays manga: adding an
+anime section there would conflate the manga library with the anime
+watchlist, and a 6th tab is forbidden by the Stage 6 navigation
+decision. A row opens the F14 episode screen for that series.
+
+**Honest limits, documented in the UI and here, not hidden.**
+- No live episode feed: the episode list and the progress are re-read
+  when the screen opens and after every action (evaluation-on-read,
+  same shape as the smart-collection contents screen). The screens say
+  so in the CHANGELOG entry; they never pretend to update live.
+- No anime catalog or anime detail screen (that is Batch 3/F11): a
+  series only reaches the watchlist when it is already in the local
+  database (D-06 link or provider insert). A series with no status yet
+  appears in the linked section of the watchlist (fix round below),
+  and no fake catalog was built.
+- The progress percent is measured against the provider total when it
+  is known; when it is not, the header shows local counts only — never
+  an invented percent. Specials are listed apart and never move the
+  percent or completion.
+- A rewatch button is shown for every episode; tapping it on an
+  unwatched episode reports honestly that nothing was recorded instead
+  of writing. A refused COMPLETED (episodes remain unwatched) reports
+  why instead of showing the series as finished.
+- Tracker status is shown as a separate line per tracker link
+  (`Pelacak: <title>`); the tracker-native status integer is not
+  interpreted into a label — that mapping is F12 work — and the local
+  status is never merged with it. Changing the local status never
+  writes to a tracker (`upsertTrack` is never called by either screen).
+
+**Tests:** `AnimeWatchlistTest` (12 tests, `domain/src/test/.../anime/`),
+`AnimeWatchlistQueryTest` (3 tests, `data/src/test/.../anime/`,
+needs real SQLDelight codegen — NOT run locally, CI proves it),
+`AnimeEpisodesViewModelTest` (9 tests) + `AnimeWatchlistViewModelTest`
+(11 tests), both `app/src/test/.../ui/anime/`, all `runTest`, 0
+`runBlocking`, fake repository only. Local run via kotlinc 2.5.0 +
+JUnit Platform 6.1.3 harness (`~/workspace/f15-harness/build.sh`;
+stubs in `~/workspace/f15-harness/stubs/` are harness-only stand-ins
+for the Compose `@Immutable` annotation,
+`androidx.lifecycle.ViewModel` + `viewModelScope`, and the Metro/MetroX
+annotations — the production files import the real ones). CI still has to prove: full
+`:domain`/`:data`/`:app` compilation (including the `getWatchlist`
+override added to the `FakeAnimeRepository` in
+`ActivityRestorerTest`, required because the interface gained one
+method), Metro graph (including the assisted `AnimeEpisodesViewModel`
+factory), SQLDelight codegen for `getWatchlist`, full suite, and the
+Compose screens on a device or emulator.
+
+## Stage 6 Batch 2 — fix round atas review Agent 12 (Agent 02, 2026-12-07)
+
+Review independen atas Batch 2: FAILED — 1 Blocker (B1) + 7 Minor
+(M1–M7) + 3 Notes. Fix round ini menutup B1, M1, M2, M3, M7 dengan
+kode + test, dan mendokumentasikan M4, M5, M6 sebagai batas cakupan /
+catatan kontrak / item pembuktian — tanpa perubahan kode untuk
+ketiganya. Opsi (a) reviewer (beri status saat penautan) DITOLAK:
+penautan (`LinkMangaToSeries`) tidak punya pemanggil UI — 0 referensi
+di luar definisinya — jadi memberi status di sana tidak membuka jalan
+masuk apa pun. Opsi (c) (defer ke Batch 3) DITOLAK: Batch 2 harus
+menutup F15 (1). Yang dibangun adalah opsi (b): seksi tertaut.
+
+**B1 — seksi "serial tertaut" di layar watchlist.** Fakta diverifikasi
+ulang dari disk sebelum memperbaiki: `LinkMangaToSeries` 0 pemanggil
+UI; `AnimeRepositoryImpl.insertSeries` menulis `userStatus = NONE`;
+satu-satunya penyisip produksi lain adalah `SeriesRestorers` (restore
+backup — memanggil `setUserStatus` dengan status cadangan, jadi serial
+restore berstatus langsung masuk watchlist, serial restore tanpa status
+masuk seksi tertaut); `setFavorite` anime hanya dipanggil restore;
+`AnimeEpisodesRoute` hanya dirujuk `AppNavGraph.kt:144` +
+`AnimeWatchlistScreen.kt:36` — layar episode hanya terjangkau dari
+watchlist, sementara watchlist hanya menampilkan `user_status != 0`.
+Keputusan nama/bentuk: query baru `getWithoutStatus` di
+`anime_series.sq` (`WHERE user_status = 0`, urut judul) — dinamai dari
+predikatnya, bukan `getLinked`, karena serialnya bisa juga tiba lewat
+restore dan tidak ada catatan penautan yang membedakan keduanya;
+metode repo `AnimeRepository.getWithoutStatus()`; interactor
+`GetAnimeWatchlist.awaitLinked(sort)` mengembalikan
+`AnimeWatchlistEntry` yang sama (termasuk tracker links) dengan sort
+yang sama. ViewModel memuat seksi tertaut hanya saat tidak ada filter
+status aktif — filter menamai satu status, dan serial tanpa status
+tidak cocok dengan satu pun. Layar menampilkan seksi kedua ("Tertaut
+— belum ada status" + penjelasan) di bawah watchlist, memakai baris
+yang sama: ketuk membuka layar episode, tempat pengguna memberi status
+pertama, dan serial pindah ke watchlist saat itu juga. String
+`anime_watchlist_empty` dan kalimat CHANGELOG ("Anime only appears
+here once it has been linked…") diperbaiki agar menyatakan kebenaran
+baru ini. Penautan UI di layar detail TETAP Batch 3/F11 — tidak
+dibangun di sini. Kriteria F15 (1) kini bisa dieksekusi untuk setiap
+serial yang ada di DB.
+
+**M1 — 2 string tak terpakai, kini dipakai, 0 dihapus.**
+`anime_episodes_not_found` menjadi pesan layar NotFound episode
+(`AnimeEpisodesNotFoundScreen`: Scaffold + AppBar + EmptyScreen),
+bukan `pop()` diam-diam; `anime_episodes` menjadi judul AppBar layar
+itu. Tidak ada string yang dihapus — keduanya mendapat pemakaian yang
+wajar.
+
+**M2 — pin ujung-ke-ujung:** `setUserStatus(COMPLETED)` diterima →
+`GetAnimeWatchlist(status = COMPLETED)` memuat serial itu
+(`AnimeWatchlistTest`).
+
+**M3 — pin transisi di level interactor:** transisi via
+`setUserStatus` (bukan hanya preset status) → muncul di watchlist;
+NONE → hilang (`AnimeWatchlistTest`). Di level data, perilaku yang
+sama sudah dipin `AnimeWatchlistQueryTest` (test kedua yang lama).
+
+**M7 — label NONE jujur:** pilihan NONE di chip status layar episode
+dan di dropdown watchlist memakai `watchStatusChoiceStringRes` —
+label "Hapus dari watchlist" (`anime_watch_status_remove`) — bukan
+"Belum ada status". Label tampilan status saat ini
+(`watchStatusStringRes`, dipakai header episode + baris watchlist +
+chip filter) tidak berubah: di sana NONE adalah deskripsi keadaan
+yang jujur, bukan pilihan aksi.
+
+**M4 — batas cakupan yang diterima, tanpa perubahan kode.** Rewatch
+(`markEpisodeRewatched`) TIDAK meniru re-evaluasi status
+`markEpisodeWatched`: rewatch hanya menaikkan
+`user_rewatch_count` episode + `user_watched_at`, dan status serial
+tidak bergerak. Perilaku itu dipin `SeriesStatusTest` (data, SQLDelight
+nyata) — dan fake di test domain memang tidak meniru re-evaluasi
+`markEpisodeWatched`. Bila suatu batch memutuskan rewatch harus
+mengevaluasi ulang status, itu perubahan kontrak, bukan fix round.
+
+**M5 — catatan kontrak pra-ada untuk pemilik kontrak (Batch 4),
+tanpa perubahan kode.** `fractionWatched` =
+`watchedRegular / remoteTotal` (`GetAnimeWatchProgress`): bila total
+remote dikoreksi ke bawah sampai di bawah jumlah yang sudah ditonton,
+fraksinya bisa > 1.0 (mis. total 12 → 10 sementara 11 sudah
+ditonton); `CompletionRule` memakai kesamaan ketat. JANGAN ubah
+`CompletionRule` atau logika persen diam-diam di fix round ini —
+pemilik kontrak (Batch 4) yang memutuskan apakah fraksi dijepit,
+aturan dilonggarkan, atau keduanya dibiarkan apa adanya.
+
+**M6 — item pembuktian CI/device, tanpa perubahan kode.** Cabang
+NotFound hanya menangkap `NoSuchElementException`; tipe exception
+yang dilempar `awaitAsOne()` produksi di jalur
+`getSeriesById`/`getEpisodeById` tidak terverifikasi dari disk, jadi
+penanganan exception TIDAK diubah berdasarkan spekulasi. CI/device
+harus membuktikan jalur serial-hilang itu benar-benar mendarat di
+layar NotFound, bukan crash. — DIBATALKAN oleh fix round #2 di bawah:
+tipe exception ternyata TERVERIFIKASI dari disk (bytecode
+`QueryExtensionsKt.awaitAsOne`, sqldelight-async-extensions-jvm-2.4.1:
+`awaitAsOneOrNull() ?: throw NullPointerException(...)`), dan
+`AnimeRepositoryImpl.getSeriesById` kini melempar
+`NoSuchElementException` secara eksplisit, dipin
+`AnimeSeriesByIdTest` terhadap SQLDelight nyata. Klaim "tidak
+terverifikasi dari disk" di atas salah dan digantikan catatan itu.
+
+**Tests (fix round):** `AnimeWatchlistTest` 8 → 12 (B1 ×2, M2 ×1,
+M3 ×1), `AnimeWatchlistQueryTest` 2 → 3 (B1 query),
+`AnimeWatchlistViewModelTest` 7 → 11 (B1 ×4: seksi tertaut, pindah
+seksi saat diberi status, filter menyembunyikan seksi tertaut,
+restore berstatus vs tanpa status); `EpisodeTrackingTest` (10) dan
+`AnimeEpisodesViewModelTest` (9) tidak berubah. `@Test` kanonik 435 →
+444. Lokal via kotlinc 2.5.0 + JUnit Platform 6.1.3 harness
+(`~/workspace/f15-harness/build.sh`): 42/42 hijau untuk 4 kelas
+harness (10 + 12 + 9 + 11). Revert-to-red B1 terbukti: varian
+`awaitLinked` yang membaca `getWatchlist()` alih-alih
+`getWithoutStatus()` (`~/workspace/f15-harness/red/GetAnimeWatchlist.kt`)
+→ **5 test B1 gagal, 37 lolos, dari 42** — bukan "tepat 2 gagal,
+36 lolos" seperti tertulis di sini sebelumnya (2+36=38 ≠ 42,
+aritmetika salah; dikoreksi fix round #2). Kelima test yang gagal,
+semuanya test B1: `AnimeWatchlistTest` — `awaitLinked lists only the
+series without a status, in title order`, `AnimeWatchlistTest` —
+`giving a linked series a status moves it from the linked list to the
+watchlist`, `AnimeWatchlistViewModelTest` — `linked section lists the
+series without a status, not the watchlist`,
+`AnimeWatchlistViewModelTest` — `giving a linked series a status
+moves it from the linked section to the watchlist`, dan
+`AnimeWatchlistViewModelTest` — `a restored series with a status
+lands on the watchlist, one without stays linked`. CI masih harus membuktikan:
+kompilasi Gradle penuh `:domain`/`:data`/`:app` (termasuk codegen
+SQLDelight untuk `getWithoutStatus` + metode baru di semua
+implementasi `AnimeRepository` + Metro graph), `AnimeWatchlistQueryTest`
+(3 test) + `EpisodeRewatchTest` + `SeriesStatusTest` terhadap SQLDelight
+nyata, suite lengkap 444, dan layar Compose (seksi tertaut, layar
+NotFound, label NONE) di device/emulator.
+
+## Stage 6 Batch 2 — fix round #2 atas re-review Agent 12 (Agent 08, 2026-12-07)
+
+Re-review independen atas fix round: FAILED — 1 Blocker baru (B2) +
+1 Note (N1). Fix round ini menutup keduanya; tidak ada push, commit
+lokal saja. Catch `NoSuchElementException` di
+`AnimeEpisodesViewModel.refresh()` TIDAK diubah — catch-nya sudah
+benar, yang salah adalah exception yang dilempar produksi.
+
+**B2 — `getSeriesById` produksi melempar NPE, bukan
+`NoSuchElementException`.** Fakta terverifikasi reviewer dari bytecode
+`QueryExtensionsKt.awaitAsOne` (sqldelight-async-extensions-jvm-2.4.1
+di cache Gradle proyek): `awaitAsOneOrNull() ?: throw
+NullPointerException("ResultSet returned null for " + query)` — baris
+kosong → NPE, bukan `NoSuchElementException`. NPE itu lolos dari
+`viewModelScope.launch` tanpa handler → crash, sementara layar
+NotFound hanya tercapai lewat catch `NoSuchElementException` di
+`refresh()`. Fake test (`FakeAnimeRepository.getSeriesById` memakai
+`series.getValue(id)`) melempar `NoSuchElementException` — fake dan
+produksi bertentangan kontrak exception-nya; test "missing series
+shows NotFound" hanya lolos karena fake. Perbaikan:
+`AnimeRepositoryImpl.getSeriesById` kini memakai `awaitAsOneOrNull()
+?: throw NoSuchElementException("No anime series with id $id")` —
+tipe exception dipin di sisi produksi, bukan di catch. Pemeriksaan
+semua pemanggil `getSeriesById` (anime) dari disk sebelum mengubah:
+`GetAnimeEpisodeList.await` + `GetAnimeWatchProgress.await` (jalur
+layar episode — kini mendarat di NotFound, itu tujuannya);
+`setUserStatus` + `setFavorite` internal (pemanggilnya
+`SetAnimeWatchStatus` dan `SeriesRestorers` — keduanya tidak
+menangkap NPE maupun `NoSuchElementException`, dan keduanya
+memanggil dengan id yang ada berdasarkan konstruksi, jadi perubahan
+tipe exception unchecked ini tidak mengubah alur mereka);
+`ProfileBackupCreators` (backup creation, id dari media yang ada —
+sama, tidak ada catch yang bergantung pada NPE); test data
+(`SeriesStatusTest`, `EpisodeRewatchTest`, `AnimeWatchlistQueryTest`
+— semuanya memanggil dengan id yang ada); fake domain/app
+(`getValue` sudah `NoSuchElementException` — kini konsisten dengan
+produksi); `ActivityRestorerTest` (fake `TODO`, tidak pernah
+dipanggil). TIDAK ADA pemanggil yang bergantung pada NPE — tidak ada
+`catch (NullPointerException)` di jalur ini di seluruh repo (satu
+catch NPE di `Pager.kt` reader dan satu pengecekan NPE di
+`GetLibraryManga` manga tidak terkait). Pin: test data baru
+`AnimeSeriesByIdTest` (pola `SeriesStatusTest`/
+`AnimeWatchlistQueryTest` — fixture `MigrationTestFixture`,
+`buildV20` + migrate 21→25, `runTest`):
+`getSeriesById(999L)` → `assertThrows<NoSuchElementException>` —
+`assertThrows` gagal bila yang dilempar NPE, jadi test ini merah
+bila ada yang mengembalikan `awaitAsOne()`. Test data tidak jalan di
+harness lokal; CI yang membuktikannya terhadap SQLDelight nyata.
+
+**N1 — angka revert-to-red fix round salah.** Dokumen mengklaim
+"tepat 2 test B1 domain gagal, 36 lolos"; verifikasi independen
+reviewer: **5 gagal, 37 lolos dari 42** (2+36=38 ≠ 42). Angka +
+daftar lima test yang benar kini tertulis di bagian fix round di
+atas; tidak ada kode yang berubah untuk N1.
+
+**Tindak lanjut Stage 7 (DICATAT, tidak diperbaiki di batch ini).**
+Cermin drama punya pola yang sama: `DramaRepositoryImpl.getShowById`
+(`data/.../drama/DramaRepositoryImpl.kt:33`) juga memakai
+`awaitAsOne()`, jadi show drama yang hilang juga melempar NPE
+produksi. Scope Batch 2 adalah anime — JANGAN perbaiki di sini;
+Stage 7 memutuskan apakah `getShowById` (dan `getEpisodeById` anime,
+`AnimeRepositoryImpl.kt:163`, yang juga masih `awaitAsOne()` dan
+dipakai `MarkAnimeEpisodeRewatched` — di luar jalur `refresh()`
+yang sudah dipin B2) mendapat perlakuan yang sama.
+**Tambahan re-review final (N2/N3, Agent 12):** jalur `markWatched`
+juga rawan — `markEpisodeWatched` (`AnimeRepositoryImpl.kt:205-215`)
+memakai sinkron `.executeAsOne().seriesId`, dan `executeAsOne()` juga
+`executeAsOneOrNull() ?: throw NullPointerException(...)` (bytecode
+runtime-jvm-2.4.1 terverifikasi) — jadi `ViewModel.markWatched()`
+(tanpa `try/catch`) crash dengan cara yang sama bila episode lenyap
+antara load daftar dan tap aksi; fake-nya melempar
+`NoSuchElementException` (mismatch yang sama seperti B2). Begitu pula
+`ViewModel.setStatus()` (tanpa pelindung): serial dihapus di tengah
+sesi → `setUserStatus` → `getSeriesById` kini melempar
+`NoSuchElementException` (dulu NPE) → tetap crash tak tertangkap di
+`viewModelScope.launch`, `refresh()` tidak pernah jalan. Bukan regresi
+(crashes juga sebelumnya, hanya tipenya berubah) dan jendela rasnya
+lebih sempit dari B2 — tapi Stage 7 wajib menutup ketiganya
+(`getShowById`, `getEpisodeById`/`markWatched`, `setStatus`) bersamaan,
+bukan satu-satu.
+
+**Tests (fix round #2):** `AnimeSeriesByIdTest` baru, 1 test (data,
+SQLDelight nyata — TIDAK jalan lokal, CI membuktikan).
+`@Test` kanonik 444 → **445**. CI masih harus membuktikan: kompilasi
+Gradle penuh `:data` (perubahan `getSeriesById` + test baru),
+`AnimeSeriesByIdTest` terhadap SQLDelight nyata (termasuk merah bila
+`awaitAsOne()` dikembalikan), suite lengkap 445, dan jalur
+serial-hilang di device/emulator benar-benar mendarat di layar
+NotFound, bukan crash.

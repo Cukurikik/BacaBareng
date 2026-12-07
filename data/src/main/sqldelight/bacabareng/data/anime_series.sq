@@ -119,3 +119,24 @@ SELECT *
 FROM anime_series
 WHERE user_favorite_at IS NOT NULL
 ORDER BY user_favorite_at DESC;
+
+-- F15 watchlist: every series with a watch status (user_status != 0,
+-- i.e. anything but NONE), in title order. Favorites are a different
+-- list — see getLibrary — and a series can be on either, both, or
+-- neither. The interactor owns filtering by status and sorting.
+getWatchlist:
+SELECT *
+FROM anime_series
+WHERE user_status != 0
+ORDER BY normalized_title ASC, remote_title ASC;
+
+-- F15 linked section: every local series with no watch status yet
+-- (user_status = 0, i.e. NONE), in title order. A series only reaches
+-- the local DB by restore or D-06 linking, so until the Batch 3/F11
+-- link screen exists this is the only way into the episode screen for
+-- a series that has no status. The interactor owns sorting.
+getWithoutStatus:
+SELECT *
+FROM anime_series
+WHERE user_status = 0
+ORDER BY normalized_title ASC, remote_title ASC;

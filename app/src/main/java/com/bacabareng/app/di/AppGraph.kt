@@ -3,6 +3,7 @@ package bacabareng.app.di
 import android.content.Context
 import bacabareng.core.metro.IsDebugBuild
 import bacabareng.data.cache.ChapterCache
+import bacabareng.data.provider.MetadataProviderRegistry
 import bacabareng.domain.backup.service.BackupPreferences
 import bacabareng.domain.category.interactor.GetCategories
 import bacabareng.domain.category.interactor.ResetCategoryFlags
@@ -107,6 +108,7 @@ interface AppGraph : ViewModelGraph {
 
     val sourceManager: SourceManager
     val trackerManager: TrackerManager
+    val metadataProviderRegistry: MetadataProviderRegistry
     val extensionManager: ExtensionManager
     val chapterCache: ChapterCache
     val coverCache: CoverCache

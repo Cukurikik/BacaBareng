@@ -863,3 +863,288 @@ provider, M1/M2 Stage 4, F16/AniList/Jikan/mal-lookup/video player.
 prosedur snapshot seperti Batch 1) → monitor CI di SHA penuh → bila
 hijau, APK universal baru → baru Batch 3/Stage 6. JANGAN push tanpa
 perintah owner.
+
+## 16. Adendum Stage 6 — fitur anime F11–F18 (DIMULAI 2026-12-07 ~17:55 WIB)
+
+Perintah owner: "Kerjakan Selanjutnya" 17:55 WIB (TASK_1.md di-upload
+ulang — file yang sama). Koordinator: Agent 00.
+
+**Baseline Stage 6 (terverifikasi koordinator dari disk):** local main =
+remote main = `23d1917e4b58d509296e15a443500ece9b3429ab` (fix run #25),
+tree bersih. CI run #26 HIJAU PENUH (47801252500, 17/17 step): :data
+35/35 PASSED (LibraryMangaByIdsTest 3/3), :app 174 PASSED, 0 FAILED;
+:core:common + :domain FROM-CACHE (total suite 397 tidak tercetak di log
+run ini — hanya 209 yang dieksekusi ulang). `@Test` dihitung ulang dari
+disk: **381**. APK universal run #26 terverifikasi aapt2 + di-deliver ke
+owner (98.779.544 byte, SHA-256 `f32fe06d…`, 4 ABI × 10 lib, minSdk 26,
+targetSdk 36). Skema v26 (`.sqm` 1–25 lengkap).
+
+**Koreksi lokasi skills repo:** `~/workspace/BacaBareng/.agents/skills/`,
+`Docs/AgentSkills/`, dan `SKILL.md` root TIDAK ADA di repo ini (yang ada
+di HariMu, bukan BacaBareng). Peta skills yang berlaku: `docs/
+SKILLS-FEATURE-EXPANSION.md` + `~/workspace/skills-all/` +
+`~/workspace/mdskills/` + `~/workspace/custom-skills/
+android_phase_ci_verification/SKILL.md` (wajib). JANGAN pakai
+api-endpoint-creator (quarantined).
+
+**Rekonsiliasi scope F11–F18 (terverifikasi dari disk oleh koordinator):**
+- Fondasi Stage 3 SUDAH ada dan JANGAN dibangun ulang: model
+  `AnimeSeries/AnimeSeason/AnimeEpisode/AnimeTrack` + `DramaTrack`
+  (`domain/anime/model/Anime.kt`, `domain/drama/model/Drama.kt`),
+  `AnimeRepository` (interface lengkap: `insertSeries`,
+  `getSeriesByProviderRemoteId`, `markEpisodeWatched` + re-evaluasi
+  aturan selesai §4.5a dalam transaksi yang sama, `setUserStatus`
+  dengan aturan selesai ketat, `setFavorite`, `getLibrary`,
+  `getTracks`/`upsertTrack`), `WatchStatus` + `MediaId` + `MediaKind`
+  (`domain/media/Media.kt`), tabel v23 (`anime_series/season/episode/
+  track` + cermin drama), `BackfillWorker` + penautan Anoboy/Jucelebrity
+  satu-per-satu (D-06), `CompletionRule` + `TitleNormalizer`.
+  Yang BELUM ada: interface `WatchTracker` (M1), repository track
+  anime/drama terpisah (hanya `TrackRepository` manga yang ada),
+  DI wiring TVmaze (M2), query kalender (`getUpcoming` episode anime —
+  tidak ada di `.sq` anime), layar anime apa pun (0 layar detail/
+  watchlist/kalender anime; Anoboy masih tampil sebagai manga).
+- **TvMazeProvider HANYA melayani DRAMA** (`supportedTypes = {DRAMA}`;
+  `searchCatalog` + `getSeasonal` menolak non-DRAMA; KDoc file
+  menegaskan "it is not an anime basis"). Jadi TVmaze TIDAK melayani
+  katalog anime F11 maupun kalender musiman anime F13 — keduanya tetap
+  butuh provider anime (AniList/Jikan/TMDB/MangaBaka) yang semuanya
+  masih tertahan (lihat di bawah). M2 tetap dikerjakan Batch 1 karena
+  wiring-nya adalah prasyarat pola registry + melayani drama (Stage 7)
+  dan F13 drama.
+- **F14 Episode Tracking (M, Wave B) — BISA local-first:** repo sudah
+  punya `markEpisodeWatched` + aturan selesai; slice = interactor +
+  UI daftar episode + filter + rewatch, tanpa provider, tanpa migrasi
+  (kemungkinan besar). Migrasi `chapter.read` Anoboy → progres episode
+  diputuskan Agent 08 di slice ini (jangan otomatis tanpa konfirmasi).
+- **F15 Anime Watchlist (S, Wave B) — BISA local-first:** repo sudah
+  punya `setUserStatus` + `setFavorite` + `getLibrary`; slice =
+  interactor + UI watchlist + filter/sort status, tanpa provider.
+- **F11 Anime Catalog (L, Wave B) — SEBAGIAN BISA:** katalog lokal +
+  detail anime + daftar episode + penautan favorit Anoboy lama (D-06)
+  BISA dibangun; bagian provider (pencarian/metadata AniList/Jikan/
+  TMDB/MangaBaka) DITAHAN sampai kredensial/izin ada. Kriteria
+  penerimaan (1) "cari One Piece → detail studio/genre/musim" HANYA
+  bisa dipenuhi penuh bila provider ada — dicatat sebagai batasan
+  slice, bukan dipura-pura terpenuhi dari Anoboy.
+- **F13 Seasonal Anime Calendar (M, Wave B) — SEBAGIAN BISA:**
+  kalender dari `anime_episode.air_date` lokal + `state_next_airing`
+  BISA dibangun (butuh query baru + repo method); daftar musiman dari
+  provider DITAHAN (TVmaze DRAMA-only; AniList/Jikan tertahan). TBA +
+  zona waktu (WIB vs JST) wajib benar sejak awal.
+- **F12 Anime Tracker Hub (L, Wave B) — FONDASI LOKAL SAJA:**
+  `WatchTracker` (M1) + `AnimeTrackRepository`/`DramaTrackRepository`
+  lokal + pemetaan status per tracker (data, tanpa jaringan) BISA
+  dibangun; adapter remote (MAL/Kitsu/Shikimori/Bangumi) DITAHAN —
+  gate = aplikasi OAuth owner terdaftar (Kitsu tidak bisa diregistrasi
+  — pasangan default docs + gate Agent 11). Pemicu §8.4 tetap berlaku:
+  Agent 04 wajib menguji tukar code DAN refresh MAL client_id-only
+  terhadap endpoint resmi sebelum flow tulis MAL dirilis.
+- **F18 Anime–Manga Relationship Graph (L, Wave D) — SEBAGIAN BISA:**
+  tabel `media_relation` (v22) sudah ada; penautan manual oleh pengguna
+  (relasi = data pengguna, 05 §6) BISA dibangun; relasi dari provider
+  (AniList `relations`/MangaBaka cross-ID) DITAHAN. Title-only matching
+  TETAP DILARANG.
+- **F17 Anime Recommendation Engine (L, Wave E) — SETELAH F11:**
+  rekomendasi lokal yang bisa dijelaskan (genre/tag/relasi lokal) +
+  opt-out wajib BISA dibangun; rekomendasi provider DITAHAN (AniList).
+  Tanpa provider, fallback lokal wajib ada (bukan section kosong).
+- **F16 Airing Notifications — DITAHAN** (Stage 1): butuh F13 stabil +
+  job berkala + izin notifikasi. Kolom `user_notify_airing` sudah ada
+  di v23 (default 0) — jangan aktifkan.
+
+**DITAHAN / DIBLOKIR (jangan dibangun diam-diam):** F16; AniList di
+F11/F12/F13/F17/F18 (ToS §5, butuh izin tertulis owner ke
+contact@anilist.co); Jikan sebagai jalur utama (fallback saja, perlu
+approval Agent 11 per fitur); TMDB key + OAuth MAL/Shikimori/Bangumi/
+MangaBaka owner (belum ada — lihat `stage4-owner-checklist.md`);
+mal-lookup REJECTED; video player/streaming/download DITOLAK;
+F02/F08 DILARANG disentuh; SEC-01 DIBIARKAN; kontrak frozen;
+tanpa modul Gradle baru (ADR-006); arsitektur 3 agregat (ADR-001–006).
+
+**Rencana batch Stage 6 (tiap batch: implementasi → review Agent 12 →
+fix round → commit lokal, TANPA push):**
+- Batch 1 (ini): §16 ini + **M1** (Agent 08: putuskan model
+  `WatchTrack` + definisikan `WatchTracker` di `domain/provider/`,
+  mengikuti 03 §6.3 — `AnimeTrack`/`DramaTrack` sudah ada sebagai
+  model tulis terpisah, jadi keputusan intinya: apakah port memakai
+  satu `WatchTrack` dengan `MediaId` + mapper, atau dua set metode
+  per media) + **M2** (Agent 09: DI wiring TvMazeProvider +
+  ProviderCache + `createTvMazeOkHttpClient` per provider-tvmaze.md
+  §9 + registry provider, tanpa konsumen palsu).
+- Batch 2: F14 + F15 (local-first; repo sudah siap).
+- Batch 3: F11 lokal (detail + episode + penautan Anoboy) + F13
+  lokal (kalender dari air_date + query baru).
+- Batch 4: F12 fondasi lokal (repo track + pemetaan status) + F18
+  penautan manual; F17 setelah F11 (rekomendasi lokal + opt-out).
+
+**Stage 5 leftovers — disposisi:** F03 M2 (isi koleksi tidak reaktif
+live) — tetap ditunda, alasan tertulis di §15 (evaluasi-on-read
+adalah desain yang disahkan); F05 picker profil di detail manga +
+M2/M6 — tindak lanjut kecil, BUKAN bagian Stage 6 (catat tetap
+tertunda); F04 M4 (banner bisa basi + `touchQueue()` tidak efektif)
++ M3/M7/M8 — tetap ditunda dengan alasan tertulis di §15; TIDAK ada
+yang hilang tanpa jejak.
+
+**Pembagian kerja Batch 1:** Agent 08 (M1, pemilik domain/skema) dan
+Agent 09 (M2, pemilik adapter TVmaze) paralel — file tidak tumpang
+tindih (M1 di `domain/`, M2 di `app/`). Review independen Agent 12
+atas keduanya. JANGAN push tanpa perintah owner.
+
+### Batch 1 — SELESAI DI DISK (2026-12-07 ~18:20 WIB), BELUM PUSH
+
+**Dinyatakan SELESAI oleh koordinator.** Head lokal `c4ee8d5400`
+(parent `23d1917e` = remote main; Batch 1 = 5 commit lokal di atasnya:
+§16 + M1 + M2 (2 commit) + fix round). Tree bersih. **@Test 381 →
+397 (+16)** — M1 +11, M2 +5, fix round +0. ktlint 1.8.0 0 temuan di
+setiap langkah (dijalankan ulang koordinator dari disk); secret-grep 0;
+0 `runBlocking` di test baru; 0 test dilemahkan/dihapus; 0 perubahan
+`.sqm` (skema v26 tidak berubah); 0 modul/dependensi baru; 0 sentuhan
+F02/F08, SEC-01, kontrak frozen.
+
+**M1 — WatchTracker (Agent 08, commit `92be376347`, 4 file +503):**
+keputusan opsi (b) — dua set metode per media (`AnimeTrack`/
+`DramaTrack`), TANPA model `WatchTrack` baru, TANPA `MediaId` di jalur
+tulis. Alasan: draf §6.3 (satu `WatchTrack`) bertentangan dengan 03
+§4.3 (MediaId bukan parameter tulis) + §11 (tulis polimorfik ditolak);
+jalur baca boleh polimorfik (`WatchTrackSearch` read-only + `MediaKind`).
+Aturan dipin: idempotent, tidak pernah auto-complete, NONE tanpa
+padanan remote. 11/11 test hijau lokal (kotlinc+JUnit5) + revert-to-red
+terbukti. Penyimpangan draf dicatat: `MediaType`→`MediaKind`,
+`TrackSearch` (di `:app`, satuan chapter) → `WatchTrackSearch`,
+status track `Int` native, tanpa `totalEpisodes` di track.
+
+**M2 — DI wiring TVmaze (Agent 09, commit `67e6340591` + `2dab0f5808`,
+5 file +182):** `MetadataProviderRegistry` (hanya TVmaze;
+`providerFor(ANIME/MANGA)` = null — TVmaze bukan basis anime),
+`providesProviderCache` (`cacheDir/provider_cache` + indeks
+`noBackupFilesDir`, TTL 60 menit `TvMazeApi.METADATA_TTL`) +
+`providesTvMazeProvider` (UA `BacaBareng/<BuildConfig.VERSION_NAME>`),
+eksposur di `AppGraph`, 5 test baru, §9 provider-tvmaze.md diperbarui.
+30/30 hijau lokal (25 regresi + 5 baru). 0 perubahan adapter TVmaze.
+
+**Review independen Agent 12: PASSED WITH NOTES, 0 blocker.** Semua
+klaim implementor diverifikasi dari disk (termasuk eksekusi test
+sendiri: M1 11/11 + revert-to-red 10/11, M2 30/30; `@Test` 397
+dihitung ulang; ktlint 0 atas 7 file). 8 minor m1–m8: fix round
+(commit `c4ee8d5400`, 6 file +28/−9) menutup m1 (KDoc search tidak
+di-gate `supportsType`), m5 (`tvMazeProvider` → `private val`), m6
+(literal `60.minutes` → `TvMazeApi.METADATA_TTL` di helper test), m7
+(bullet `WatchTracker` basi di §9 diperbaiki), m8 (wording indeks
+ChapterCache diluruskan); m2/m3/m4 (celah cakupan overload drama,
+monotonisitas, `totalEpisodes = null` di `WatchTrackSearch`)
+didokumentasikan di `data-migrations-sync.md` sebagai pekerjaan
+Batch 4. `WatchTrackerRegistry` (§6.3, registry tracker) masih belum
+ada — tetap pekerjaan Batch 4, bukan duplikasi `MetadataProviderRegistry`.
+
+**Yang BELUM terverifikasi (CI yang memutuskan):** codegen Metro
+(validasi graph + `@Provides` baru), kompilasi Gradle penuh `:app` +
+`:domain`, suite lengkap 397 test, spotless, lint. Gradle lokal tetap
+BLOKIR permanen (DECISIONS.md #20).
+
+**Langkah berikut:** Batch 2 (F14 + F15 local-first) — koordinator
+mengerahkan setelah laporan Batch 1 ini; push Batch 1 menunggu
+perintah owner (kartu persetujuan connector, prosedur snapshot).
+
+### Batch 2 — DIMULAI 2026-12-07 ~18:21 WIB
+
+Perintah owner: "Ya Kerjakan Selanjutnya" 17:55 WIB. Koordinator:
+Agent 00. Head awal `8173cb59a4` (Batch 1, tree bersih).
+
+**Koreksi metode hitung @Test (terverifikasi koordinator dari disk):**
+`@Test` kanonik = **397** — hanya direktori `src/test`
+(`find . -path "*/src/test/*" -name "*.kt" | xargs grep -h -o
+"@Test" | wc -l` = 397; per modul: app 163, domain 176, data 35,
+core/common 23). Grep seluruh repo menghasilkan 403 karena 6 hit
+`@Test` di `baseline-profile/src/main` (generator/benchmark, bukan
+unit test). Semua hitungan Batch 2 memakai metode kanonik 397.
+
+**Pembagian kerja (kepemilikan file eksklusif, tanpa tumpang tindih):**
+- Fase A — Agent 08 (F14 domain SAJA, tanpa UI): keputusan rewatch
+  + keputusan migrasi Anoboy + interactor episode + test. Milik:
+  `domain/anime/**`, `data/anime/**`, `anime_episode.sq`, test anime.
+- Fase B (setelah Fase A mendarat) — Agent 02 (F14 UI + F15 penuh):
+  UI daftar episode + UI watchlist + interactor F15 + query
+  `getWatchlist` + string + CHANGELOG. Milik: seluruh UI anime +
+  AppNavGraph + interactor F15. Alasan serial: F14 UI + F15 sama-sama
+  butuh `AnimeRepository` dan AppNavGraph — dua agen paralel di file
+  yang sama akan mengontaminasi commit satu sama lain di satu working
+  tree.
+- Review independen Agent 12 atas tiap slice, lalu fix round.
+  JANGAN push tanpa perintah owner.
+
+**Yang ditahan Batch 2 (jangan dibangun diam-diam):** F16; AniList;
+Jikan primer; kredensial owner TMDB/OAuth; mal-lookup; video player;
+F02/F08 DILARANG; SEC-01 DIBIARKAN; m2/m3/m4 (WatchTracker, Batch 4);
+`WatchTrackerRegistry` (§6.3, Batch 4).
+
+### Batch 2 — SELESAI DI DISK (2026-12-07 ~19:31 WIB), BELUM PUSH
+
+**Dinyatakan SELESAI oleh koordinator.** Head lokal `6cf32efd93`
+(parent `23d1917e` = remote main; Batch 2 = 16 commit lokal di atas
+`8173cb59a4`: 1 pembukaan koordinator + F14 domain 4 + F14 UI/F15 3
++ fix round #1 6 + fix round #2 2 — ditambah commit penutup ini).
+Tree bersih. **@Test 397 → 445
+(+48)** — F14 domain +12, F14 UI/F15 +26, fix round #1 +9, fix
+round #2 +1. ktlint 1.8.0 0 temuan di setiap langkah (dijalankan
+ulang koordinator dari disk); secret-grep 0; 0 `runBlocking` di test
+baru; 0 test dilemahkan/dihapus; 0 perubahan `.sqm` (skema v26 tidak
+berubah); 0 modul/dependensi baru; 0 sentuhan F02/F08, SEC-01,
+kontrak frozen (kecuali penambahan metode repo yang diizinkan).
+
+**F14 Episode Tracking — SELESAI.** Interactor episode + progres
+(regular saja, spesial dikecualikan) + rewatch (`markEpisodeRewatched`
+baru: `user_rewatch_count` +1, `user_watched` tidak disentuh) + UI
+daftar episode (filter, tandai, rewatch, chip status — COMPLETED
+yang ditolak tampil lewat toast alasan) + layar NotFound. Keputusan:
+TIDAK ada migrasi Anoboy otomatis (D-06; pencocokan judul-saja
+dilarang invarian F18). Kriteria (1)–(4) terpenuhi (verifikasi
+Agent 12).
+
+**F15 Anime Watchlist — SELESAI.** Query `getWatchlist`
+(`user_status != 0`, daftar berbeda dari `getLibrary` favorit) +
+`getWithoutStatus` + interactor filter/sort + layar watchlist (titik
+masuk tab Lainnya, tanpa tab ke-6) + seksi "Tertaut — belum ada
+status" (perbaikan B1: jalan masuk status pertama) + status tracker
+tampil terpisah, tidak pernah ditulis. Kriteria (1)–(3) terpenuhi
+(verifikasi Agent 12). Batasan jujur: serial masuk watchlist hanya
+bila sudah ada di DB lokal (hari ini praktis hanya via restore;
+penautan UI datang Batch 3/F11); tanpa feed live (muat saat dibuka +
+sesudah aksi); persen hanya bila total provider diketahui.
+
+**Review independen Agent 12 (tiga putaran):** ronde 1 FAILED (B1
+blocker: watchlist tanpa jalan masuk — navigasi melingkar + string
+empty-state berjanji palsu); fix round #1 menutup B1 (seksi tertaut)
++ M1/M2/M3/M7; re-review FAILED (B2 blocker baru: catch
+`NoSuchElementException` tidak pernah menangkap serial-hilang
+produksi — `awaitAsOne()` melempar NPE → crash; N1 angka
+revert-to-red salah); fix round #2 menutup B2 (`getSeriesById`
+melempar `NoSuchElementException` eksplisit + test data
+`AnimeSeriesByIdTest`) + N1 (5 gagal/37 lolos); **re-review final
+PASSED WITH NOTES** — B2 + N1 tertutup (bytecode `awaitAsOne`
+diverifikasi sendiri reviewer; rantai NotFound ujung-ke-ujung;
+harness 42/42 hijau). Catatan baru N2/N3 (bukan blocker, tindak
+lanjut Stage 7 yang tercatat di data-migrations-sync.md):
+`getEpisodeById`/`markEpisodeWatched` (`executeAsOne()` → NPE) +
+`ViewModel.setStatus()` tanpa pelindung — ketiganya + cermin drama
+`getShowById` wajib ditutup bersamaan di Stage 7.
+
+**Yang BELUM terverifikasi (CI yang memutuskan):** kompilasi Gradle
+penuh + Metro graph + codegen SQLDelight/MR + suite lengkap 445 +
+`AnimeWatchlistQueryTest`/`EpisodeRewatchTest`/`AnimeSeriesByIdTest`
+vs SQLDelight nyata + tampilan Compose di device. Gradle lokal tetap
+BLOKIR permanen (DECISIONS.md #20). Catatan infra: `/tmp` terhapus
+total saat runtime restart di tengah Batch 2 — harness + kotlinc +
+ktlint 1.8.0 kini di lokasi persisten (`~/workspace/f15-harness/`,
+`~/workspace/toolchain/kotlinc/`, `~/workspace/toolchain/ktlint/`).
+
+**Ditunda/didokumentasikan (bukan hilang):** m2/m3/m4 (WatchTracker,
+Batch 4); `WatchTrackerRegistry` (§6.3, Batch 4); F03 M2; F05 picker
+profil di detail manga + M2/M6; F04 M4/M3/M7/M8; F02/F08 TETAP
+DILARANG; ditahan F01, F07, F10 provider, F16/AniList/Jikan/
+mal-lookup/video player; N2/N3 + `getShowById` (Stage 7).
+
+**Langkah berikut:** keputusan push owner (kartu persetujuan
+connector, prosedur snapshot seperti Batch 1/Stage 5) → monitor CI
+di SHA penuh → bila hijau, APK universal baru → baru Batch 3
+(F11 lokal + F13 lokal). JANGAN push tanpa perintah owner.
