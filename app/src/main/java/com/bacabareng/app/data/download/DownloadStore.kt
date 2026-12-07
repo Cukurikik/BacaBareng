@@ -54,9 +54,11 @@ class DownloadStore(
      * @param download the download to remove.
      */
     fun remove(download: Download) {
+        // Read outside edit {}: its receiver is the Editor, which has no
+        // getStringSet, so the paused set must be read from preferences.
+        val paused = preferences.getStringSet(PAUSED_CHAPTER_IDS_KEY, emptySet()).orEmpty()
         preferences.edit {
             remove(getKey(download))
-            val paused = getStringSet(PAUSED_CHAPTER_IDS_KEY, emptySet()).orEmpty()
             if (download.chapter.id.toString() in paused) {
                 putStringSet(PAUSED_CHAPTER_IDS_KEY, paused - download.chapter.id.toString())
             }
@@ -69,12 +71,14 @@ class DownloadStore(
      * @param downloads the download to remove.
      */
     fun removeAll(downloads: List<Download>) {
+        // Read outside edit {}: its receiver is the Editor, which has no
+        // getStringSet, so the paused set must be read from preferences.
+        val removedIds = downloads.map { it.chapter.id.toString() }.toSet()
+        val paused = preferences.getStringSet(PAUSED_CHAPTER_IDS_KEY, emptySet()).orEmpty()
         preferences.edit {
             downloads.forEach { remove(getKey(it)) }
             // A canceled chapter must not come back paused on restart: its pause is gone with
             // the queue entry, as in remove()
-            val removedIds = downloads.map { it.chapter.id.toString() }.toSet()
-            val paused = getStringSet(PAUSED_CHAPTER_IDS_KEY, emptySet()).orEmpty()
             if (paused.any { it in removedIds }) {
                 putStringSet(PAUSED_CHAPTER_IDS_KEY, paused - removedIds)
             }

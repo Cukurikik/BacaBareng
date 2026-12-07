@@ -206,7 +206,9 @@ private fun <T> DropdownSelector(
     label: String,
     selected: T,
     options: List<T>,
-    optionLabel: (T) -> String,
+    // @Composable: labels are resolved with stringResource at the call
+    // sites, which a plain (T) -> String lambda cannot do.
+    optionLabel: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {

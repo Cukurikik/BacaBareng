@@ -329,7 +329,10 @@ class MigrationTestFixture {
                 mangaId = favoriteMangaId,
                 remoteUrl = "https://example.com/manga-fav/1",
                 remoteName = "Chapter 1",
-                remoteScanlator = "Scanlator X",
+                // Not the excluded scanlator (F-11): this is the one read
+                // chapter libraryView counts. Only Chapter 2 below is from
+                // "Scanlator X", so the favorite has 2 countable chapters.
+                remoteScanlator = "Scanlator A",
                 remoteChapterNumber = 1.0,
                 remoteDateUpload = base,
                 remoteOrder = 1,

@@ -121,7 +121,7 @@ private fun ReadingProfileListItem(
                 } else if (settings.isEmpty) {
                     stringResource(MR.strings.reading_profile_use_global)
                 } else {
-                    settings.summaryLabels().joinToString(" · ") { stringResource(it) }
+                    settings.summaryLabels().map { stringResource(it) }.joinToString(" · ")
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (settings == null) {
