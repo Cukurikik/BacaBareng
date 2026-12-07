@@ -272,10 +272,25 @@ class UpdatesViewModel(
                     if (items.any { it.downloadStateProvider() == Download.State.ERROR }) {
                         downloadManager.startDownloads()
                     }
+                    items.filter { it.downloadStateProvider() == Download.State.PAUSED }
+                        .forEach { item ->
+                            downloadManager.getQueuedDownloadOrNull(item.update.chapterId)
+                                ?.let { downloadManager.resumeDownload(it) }
+                        }
                 }
                 ChapterDownloadAction.START_NOW -> {
                     val chapterId = items.singleOrNull()?.update?.chapterId ?: return@launch
                     startDownloadingNow(chapterId)
+                }
+                ChapterDownloadAction.PAUSE -> {
+                    val chapterId = items.singleOrNull()?.update?.chapterId ?: return@launch
+                    downloadManager.getQueuedDownloadOrNull(chapterId)
+                        ?.let { downloadManager.pauseDownload(it) }
+                }
+                ChapterDownloadAction.RESUME -> {
+                    val chapterId = items.singleOrNull()?.update?.chapterId ?: return@launch
+                    downloadManager.getQueuedDownloadOrNull(chapterId)
+                        ?.let { downloadManager.resumeDownload(it) }
                 }
                 ChapterDownloadAction.CANCEL -> {
                     val chapterId = items.singleOrNull()?.update?.chapterId ?: return@launch

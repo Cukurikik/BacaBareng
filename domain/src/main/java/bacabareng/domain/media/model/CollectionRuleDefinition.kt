@@ -2,11 +2,15 @@ package bacabareng.domain.media.model
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /**
  * Structured, versioned form of a `collection_rule.rule_json` (F03, 05 §4.8).
@@ -56,7 +60,60 @@ data class CollectionRuleDefinition(
     val version: Int,
     val all: List<CollectionRulePredicate>,
     val any: List<CollectionRulePredicate>,
-)
+) {
+
+    /**
+     * Serializes back to the v1 rule JSON the parser accepts, so a rule built
+     * by the editor round-trips through [CollectionRuleParser.parse] exactly.
+     * The version is always written as the current one, so a definition
+     * carrying any other version still serializes to a rule the parser
+     * accepts instead of one it rejects.
+     */
+    fun toJson(): String {
+        return buildJsonObject {
+            put("v", CollectionRuleParser.CURRENT_VERSION)
+            putJsonArray("all") {
+                all.forEach { add(it.toJsonObject()) }
+            }
+            putJsonArray("any") {
+                any.forEach { add(it.toJsonObject()) }
+            }
+        }.toString()
+    }
+}
+
+private fun CollectionRulePredicate.toJsonObject(): JsonObject {
+    return buildJsonObject {
+        put("field", field.jsonName)
+        put("op", op.jsonName)
+        put("value", value.toJsonElement())
+    }
+}
+
+private val RuleField.jsonName: String
+    get() = when (this) {
+        RuleField.STATUS -> "status"
+        RuleField.SOURCE -> "source"
+        RuleField.GENRE -> "genre"
+        RuleField.FAVORITE -> "favorite"
+        RuleField.UNREAD -> "unread"
+        RuleField.UPDATED_RECENTLY -> "updated_recently"
+    }
+
+private val RuleOperator.jsonName: String
+    get() = when (this) {
+        RuleOperator.EQ -> "="
+        RuleOperator.GT -> ">"
+        RuleOperator.LE -> "<="
+    }
+
+private fun RuleValue.toJsonElement(): JsonPrimitive {
+    return when (this) {
+        is RuleValue.NumberValue -> JsonPrimitive(value)
+        is RuleValue.TextValue -> JsonPrimitive(value)
+        is RuleValue.BooleanValue -> JsonPrimitive(value)
+    }
+}
 
 object CollectionRuleParser {
 
@@ -112,7 +169,10 @@ object CollectionRuleParser {
             }
             RuleField.GENRE -> {
                 if (op != RuleOperator.EQ) return null
-                val text = primitive.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+                // Trimmed like the editor trims, so a rule with spaces
+                // around the genre evaluates the same from any source.
+                val text = primitive.takeIf { it.isString }?.content?.trim()
+                    ?.takeIf { it.isNotBlank() }
                     ?: return null
                 RuleValue.TextValue(text)
             }

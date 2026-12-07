@@ -67,5 +67,31 @@ data class Download(
         DOWNLOADING(2),
         DOWNLOADED(3),
         ERROR(4),
+        PAUSED(5),
     }
+
+    // The last failure of this download, if any. Set when a page or the chapter itself fails, so
+    // the queue can show why it stopped instead of only that it stopped.
+    @Transient
+    private val _errorFlow = MutableStateFlow<String?>(null)
+
+    @Transient
+    val errorFlow = _errorFlow.asStateFlow()
+    var errorMessage: String?
+        get() = _errorFlow.value
+        set(message) {
+            _errorFlow.value = message
+        }
+
+    // How many times a page download of this chapter was retried; reset when the chapter restarts.
+    @Transient
+    private val _retryAttemptsFlow = MutableStateFlow(0)
+
+    @Transient
+    val retryAttemptsFlow = _retryAttemptsFlow.asStateFlow()
+    var retryAttempts: Int
+        get() = _retryAttemptsFlow.value
+        set(attempts) {
+            _retryAttemptsFlow.value = attempts
+        }
 }

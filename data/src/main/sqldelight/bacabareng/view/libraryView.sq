@@ -60,3 +60,17 @@ SELECT
     state_cover_last_modified, state_initialized, totalCount, readCount, latestUpload,
     chapterFetchedAt, lastRead, bookmarkCount, categories
 FROM libraryView;
+
+-- F03: the manga rows for the ids a smart-collection rule matched in SQL.
+-- The caller passes only evaluated ids, so the library is never filtered
+-- in memory.
+libraryByIds:
+SELECT
+    id, source_id, remote_url, remote_title, remote_author, remote_artist, remote_description,
+    remote_genre, remote_status, remote_cover, remote_update_strategy, remote_memo,
+    user_favorite_at, user_notes, user_reader_flags, user_chapter_flags,
+    state_chapter_last_update, state_chapter_next_update, state_chapter_fetch_interval,
+    state_cover_last_modified, state_initialized, totalCount, readCount, latestUpload,
+    chapterFetchedAt, lastRead, bookmarkCount, categories
+FROM libraryView
+WHERE id IN :ids;

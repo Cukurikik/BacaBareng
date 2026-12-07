@@ -3,6 +3,13 @@ package com.bacabareng.app.ui.reader.setting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import bacabareng.core.common.preference.Preference
+import bacabareng.domain.media.interactor.AssignReadingProfile
+import bacabareng.domain.media.interactor.GetAssignedReadingProfile
+import bacabareng.domain.media.interactor.GetReadingProfiles
+import bacabareng.domain.media.interactor.UnassignReadingProfile
+import bacabareng.domain.media.model.ReadingProfile
+import bacabareng.domain.media.model.ReadingProfileSettings
+import bacabareng.domain.media.model.ReadingProfileSettingsParser
 import com.bacabareng.app.ui.reader.ReaderViewModel
 import com.bacabareng.app.ui.reader.viewer.LongStripSettings
 import com.bacabareng.app.ui.reader.viewer.NavigationSettings
@@ -19,6 +26,7 @@ import com.bacabareng.domain.base.BasePreferences
 import com.bacabareng.domain.manga.model.readingMode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +38,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -40,6 +49,10 @@ class ReaderSettingsViewModel(
     private val readerViewModel: ReaderViewModel,
     val preferences: ReaderPreferences,
     private val basePreferences: BasePreferences,
+    private val getAssignedReadingProfile: GetAssignedReadingProfile,
+    private val getReadingProfiles: GetReadingProfiles,
+    private val assignReadingProfile: AssignReadingProfile,
+    private val unassignReadingProfile: UnassignReadingProfile,
 ) : ViewModel() {
 
     val mangaFlow = readerViewModel.state
@@ -48,11 +61,75 @@ class ReaderSettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     /**
-     * The reading mode the viewer is made for, with the default resolved.
+     * The settings of the profile assigned to the open title, null when the
+     * title has none or its stored JSON does not parse. A field the profile
+     * leaves unset follows the global preference; a corrupt profile is the
+     * same as no profile.
      */
-    val readingMode = combine(mangaFlow, preferences.defaultReadingMode.changes()) { manga, default ->
+    private val assignedProfileSettings = MutableStateFlow<ReadingProfileSettings?>(null)
+
+    private val assignedProfileId = MutableStateFlow<Long?>(null)
+
+    private val availableProfiles = MutableStateFlow<List<ReadingProfile>>(emptyList())
+
+    /** Profiles the user can assign to the open title. */
+    val profiles: StateFlow<List<ReadingProfile>> = availableProfiles
+
+    /** Id of the profile assigned to the open title, null for the globals. */
+    val assignedProfile: StateFlow<Long?> = assignedProfileId
+
+    init {
+        viewModelScope.launch {
+            availableProfiles.value = runCatching { getReadingProfiles.await() }.getOrDefault(emptyList())
+        }
+        viewModelScope.launch {
+            mangaFlow.collect { manga ->
+                refreshAssignedProfile(manga?.id)
+            }
+        }
+    }
+
+    /**
+     * Assigns a profile to the open title, or removes its profile when
+     * [profileId] is null. The title then reads with the global preferences
+     * again; nothing about the title itself changes.
+     */
+    fun assignProfile(profileId: Long?) {
+        val mangaId = mangaFlow.value?.id ?: return
+        viewModelScope.launch {
+            if (profileId == null) {
+                unassignReadingProfile.await("manga", mangaId)
+            } else {
+                assignReadingProfile.await("manga", mangaId, profileId)
+            }
+            refreshAssignedProfile(mangaId)
+        }
+    }
+
+    private suspend fun refreshAssignedProfile(mangaId: Long?) {
+        if (mangaId == null) {
+            assignedProfileId.value = null
+            assignedProfileSettings.value = null
+            return
+        }
+        val profile = getAssignedReadingProfile.await("manga", mangaId)
+        assignedProfileId.value = profile?.id
+        assignedProfileSettings.value = profile?.let { ReadingProfileSettingsParser.parse(it.settingsJson) }
+    }
+
+    /**
+     * The reading mode the viewer is made for, with the default resolved.
+     * A per-manga reading mode wins over the assigned profile, which wins
+     * over the global default.
+     */
+    val readingMode = combine(
+        mangaFlow,
+        preferences.defaultReadingMode.changes(),
+        assignedProfileSettings,
+    ) { manga, default, profile ->
         ReadingMode.fromPreference(manga?.readingMode?.toInt())
             .takeIf { it != ReadingMode.DEFAULT }
+            ?: profile?.readingMode?.let { ReadingMode.fromPreference(it) }
             ?: ReadingMode.fromPreference(default)
     }
         .stateIn(
@@ -113,7 +190,8 @@ class ReaderSettingsViewModel(
         )
 
     /**
-     * Settings every paged viewer uses.
+     * Settings every paged viewer uses. A field the title's profile sets
+     * wins over the global preference; a field it leaves unset follows it.
      */
     val paged = settings(
         preferences.imageScaleType,
@@ -123,31 +201,41 @@ class ReaderSettingsViewModel(
         preferences.navigateToPan,
         preferences.navigationModePager,
         preferences.pagerNavInverted,
+        extraSources = listOf(assignedProfileSettings),
     ) {
         PagedSettings(
             page = PagedSettings.Page(
-                imageScaleType = ReaderPreferences.ScaleType.fromValue(imageScaleType.get()),
-                zoomStart = ReaderPreferences.ZoomStartType.fromValue(zoomStart.get()),
-                cropBorders = cropBorders.get(),
+                imageScaleType = ReaderPreferences.ScaleType.fromValue(
+                    assignedProfileSettings.value?.imageScaleType ?: imageScaleType.get(),
+                ),
+                zoomStart = ReaderPreferences.ZoomStartType.fromValue(
+                    assignedProfileSettings.value?.zoomStart ?: zoomStart.get(),
+                ),
+                cropBorders = assignedProfileSettings.value?.cropBorders ?: cropBorders.get(),
                 landscapeZoom = landscapeZoom.get(),
             ),
             navigateToPan = navigateToPan.get(),
             navigation = NavigationSettings(
-                ReaderPreferences.NavigationMode.fromValue(navigationModePager.get()),
+                ReaderPreferences.NavigationMode.fromValue(
+                    assignedProfileSettings.value?.navigationModePager ?: navigationModePager.get(),
+                ),
                 pagerNavInverted.get(),
             ),
         )
     }
 
     /**
-     * Settings every long strip viewer uses.
+     * Settings every long strip viewer uses. A field the title's profile
+     * sets wins over the global preference; a field it leaves unset follows
+     * it.
      */
     val longStrip = settings(
         preferences.cropBordersWebtoon,
         preferences.webtoonDisableZoomOut,
+        extraSources = listOf(assignedProfileSettings),
     ) {
         LongStripSettings(
-            cropBorders = cropBordersWebtoon.get(),
+            cropBorders = assignedProfileSettings.value?.cropBordersWebtoon ?: cropBordersWebtoon.get(),
             zoomOutDisabled = webtoonDisableZoomOut.get(),
         )
     }
@@ -170,7 +258,9 @@ class ReaderSettingsViewModel(
     }
 
     /**
-     * Settings only the webtoon viewers use.
+     * Settings only the webtoon viewers use. A field the title's profile
+     * sets wins over the global preference; a field it leaves unset follows
+     * it.
      */
     val simpleLongStrip = settings(
         preferences.webtoonSidePadding,
@@ -181,10 +271,11 @@ class ReaderSettingsViewModel(
         preferences.webtoonDoubleTapZoomEnabled,
         preferences.navigationModeWebtoon,
         preferences.webtoonNavInverted,
+        extraSources = listOf(assignedProfileSettings),
     ) {
         SimpleLongStripSettings(
             page = SimpleLongStripSettings.Page(
-                sidePadding = webtoonSidePadding.get(),
+                sidePadding = assignedProfileSettings.value?.webtoonSidePadding ?: webtoonSidePadding.get(),
                 dualPageSplit = dualPageSplitWebtoon.get(),
                 dualPageInvert = dualPageInvertWebtoon.get(),
                 dualPageRotateToFit = dualPageRotateToFitWebtoon.get(),
@@ -192,7 +283,9 @@ class ReaderSettingsViewModel(
             ),
             doubleTapZoom = webtoonDoubleTapZoomEnabled.get(),
             navigation = NavigationSettings(
-                ReaderPreferences.NavigationMode.fromValue(navigationModeWebtoon.get()),
+                ReaderPreferences.NavigationMode.fromValue(
+                    assignedProfileSettings.value?.navigationModeWebtoon ?: navigationModeWebtoon.get(),
+                ),
                 webtoonNavInverted.get(),
             ),
         )
@@ -320,10 +413,15 @@ class ReaderSettingsViewModel(
 
     /**
      * A value [read] from [sources], kept current as any of them changes. Started eagerly, so a viewer reading it
-     * before collecting gets what the preferences hold now.
+     * before collecting gets what the preferences hold now. [extraSources] are extra flows that re-read the value
+     * too, such as the assigned profile changing for the open title.
      */
-    private fun <T> settings(vararg sources: Preference<*>, read: ReaderPreferences.() -> T): StateFlow<T> {
-        return sources.map { it.changes() }
+    private fun <T> settings(
+        vararg sources: Preference<*>,
+        extraSources: List<Flow<*>> = emptyList(),
+        read: ReaderPreferences.() -> T,
+    ): StateFlow<T> {
+        return (sources.map { it.changes() } + extraSources)
             .merge()
             .map { preferences.read() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, preferences.read())

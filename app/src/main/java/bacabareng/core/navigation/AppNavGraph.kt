@@ -16,6 +16,8 @@ import com.bacabareng.app.ui.browse.source.SourcesFilterScreen
 import com.bacabareng.app.ui.browse.source.browse.BrowseSourceScreen
 import com.bacabareng.app.ui.browse.source.globalsearch.GlobalSearchScreen
 import com.bacabareng.app.ui.category.CategoryScreen
+import com.bacabareng.app.ui.collection.SmartCollectionScreen
+import com.bacabareng.app.ui.collection.SmartCollectionsScreen
 import com.bacabareng.app.ui.deeplink.DeepLinkScreen
 import com.bacabareng.app.ui.download.DownloadQueueScreen
 import com.bacabareng.app.ui.home.HomeScreen
@@ -24,6 +26,7 @@ import com.bacabareng.app.ui.manga.notes.MangaNotesScreen
 import com.bacabareng.app.ui.manga.track.TrackInfoDialog
 import com.bacabareng.app.ui.more.NewUpdateScreen
 import com.bacabareng.app.ui.more.OnboardingScreen
+import com.bacabareng.app.ui.reader.profile.ReadingProfilesScreen
 import com.bacabareng.app.ui.stats.StatsScreen
 import com.bacabareng.app.ui.webview.WebViewScreen
 import com.bacabareng.presentation.more.settings.screen.SettingsAdvancedScreen
@@ -123,6 +126,15 @@ fun EntryProviderScope<NavKey>.appEntries() {
 
     entry<CategoryRoute> {
         CategoryScreen()
+    }
+    entry<SmartCollectionsRoute> {
+        SmartCollectionsScreen()
+    }
+    entry<SmartCollectionRoute> { route ->
+        SmartCollectionScreen(route.ruleId)
+    }
+    entry<ReadingProfilesRoute> {
+        ReadingProfilesScreen()
     }
     entry<DownloadQueueRoute> {
         DownloadQueueScreen()

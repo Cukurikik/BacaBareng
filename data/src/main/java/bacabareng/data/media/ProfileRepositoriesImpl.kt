@@ -185,33 +185,23 @@ class ReadingProfileRepositoryImpl(
 ) : ReadingProfileRepository {
 
     override suspend fun getAll(): List<ReadingProfile> {
-        return database.reading_profileQueries.getAll {
-                id,
-                name,
-                settingsJson,
-                isDefault,
-                createdAt,
-                updatedAt,
-                rowVersion,
-                updatedBy,
-            ->
-            ReadingProfile(
-                id = id,
-                name = name,
-                settingsJson = settingsJson,
-                isDefault = isDefault,
-                createdAt = createdAt,
-                updatedAt = updatedAt,
-                rowVersion = rowVersion,
-                updatedBy = updatedBy,
-            )
-        }.awaitAsList()
+        return database.reading_profileQueries.getAll(::mapProfile).awaitAsList()
+    }
+
+    override suspend fun getById(id: Long): ReadingProfile? {
+        return database.reading_profileQueries.getById(id, ::mapProfile).awaitAsOneOrNull()
     }
 
     override suspend fun getAssignments(profileId: Long): List<MediaProfileAssignment> {
         return database.media_profileQueries.getByProfileId(profileId) { mediaKind, localId ->
             MediaProfileAssignment(mediaKind, localId, profileId)
         }.awaitAsList()
+    }
+
+    override suspend fun getAssignmentFor(mediaKind: String, localId: Long): MediaProfileAssignment? {
+        val profileId = database.media_profileQueries.getByEntity(mediaKind, localId).awaitAsOneOrNull()
+            ?: return null
+        return MediaProfileAssignment(mediaKind, localId, profileId)
     }
 
     override suspend fun insert(
@@ -230,11 +220,54 @@ class ReadingProfileRepositoryImpl(
         ).executeAsOne()
     }
 
+    override suspend fun update(
+        id: Long,
+        name: String,
+        settingsJson: String,
+        updatedAt: Instant,
+    ) {
+        // updated_by stays null: the data module cannot see installationId
+        // (Stage 3 precedent, still open as M2).
+        database.reading_profileQueries.updateProfile(
+            name = name,
+            settingsJson = settingsJson,
+            updatedAt = updatedAt,
+            updatedBy = null,
+            id = id,
+        )
+    }
+
     override suspend fun assign(mediaKind: String, localId: Long, profileId: Long) {
         database.media_profileQueries.upsert(mediaKind, localId, profileId)
     }
 
+    override suspend fun unassign(mediaKind: String, localId: Long) {
+        database.media_profileQueries.deleteByEntity(mediaKind, localId)
+    }
+
     override suspend fun delete(id: Long) {
         database.reading_profileQueries.deleteById(id)
+    }
+
+    private fun mapProfile(
+        id: Long,
+        name: String,
+        settingsJson: String,
+        isDefault: Boolean,
+        createdAt: Instant,
+        updatedAt: Instant?,
+        rowVersion: Long,
+        updatedBy: String?,
+    ): ReadingProfile {
+        return ReadingProfile(
+            id = id,
+            name = name,
+            settingsJson = settingsJson,
+            isDefault = isDefault,
+            createdAt = createdAt,
+            updatedAt = updatedAt,
+            rowVersion = rowVersion,
+            updatedBy = updatedBy,
+        )
     }
 }

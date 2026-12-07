@@ -362,6 +362,7 @@ class ReaderViewModel(
                     chapterCache,
                     appScope,
                     ::canLoadAhead,
+                    ::preloadPagesAhead,
                     { it === activeChapter },
                     manga,
                     source,
@@ -488,6 +489,11 @@ class ReaderViewModel(
      */
     private fun canLoadAhead(): Boolean =
         !readerPreferences.loadAheadOnlyOverWifi.get() || context.activeNetworkState().isWifi
+
+    /**
+     * How many pages ahead of the one being read may load in the background.
+     */
+    private fun preloadPagesAhead(): Int = readerPreferences.preloadPagesAhead.get()
 
     /**
      * Called when the viewers decide it's a good time to preload a [chapter] and improve the UX so

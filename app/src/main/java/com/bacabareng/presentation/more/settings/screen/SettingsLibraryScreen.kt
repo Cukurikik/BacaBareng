@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import bacabareng.app.di.appGraph
 import bacabareng.core.navigation.CategoryRoute
 import bacabareng.core.navigation.LocalNavigator
+import bacabareng.core.navigation.SmartCollectionsRoute
 import bacabareng.domain.category.model.Category
 import bacabareng.domain.library.service.LibraryPreferences
 import bacabareng.domain.library.service.LibraryPreferences.Companion.DEVICE_CHARGING
@@ -85,6 +86,11 @@ data object SettingsLibraryScreen : SearchableSettings {
                         userCategoriesCount,
                     ),
                     onClick = { navigator.push(CategoryRoute) },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.smart_collections),
+                    subtitle = stringResource(MR.strings.smart_collection_condition_hint),
+                    onClick = { navigator.push(SmartCollectionsRoute) },
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = libraryPreferences.defaultCategory,

@@ -167,7 +167,7 @@ Pesan utama: **fondasi manga kuat (F02–F10 sebagian besar partial, bukan missi
 - **Performance constraints:** batasi jumlah halaman + memori (Coil cache); batalkan saat `onCleared`/ganti chapter; jangan preload di metered tanpa izin.
 - **Migration/backward compatibility:** tanpa migrasi.
 - **Unit/integration/UI tests:** preload dibatalkan saat ganti chapter; tidak preload di metered bila toggle mati; halaman berikutnya dari cache.
-- **Acceptance criteria:** (1) baca maju 3 halaman → halaman ke-4 sudah di cache; (2) keluar chapter → job preload batal; (3) mode metered + toggle WiFi-only → tidak ada preload jaringan.
+- **Acceptance criteria:** (1) baca maju 3 halaman → halaman ke-4 sudah di cache; (2) keluar chapter → job preload batal; (3) mode metered + toggle WiFi-only → hanya halaman berdekatan (≤4 ke depan + 1 ke belakang), tanpa preload jauh. — *Diluruskan Batch 2 (review Agent 12, temuan minor 1): kriteria lama "tidak ada preload jaringan" bertentangan dengan perilaku lama yang didokumentasikan string `pref_load_ahead_only_over_wifi_summary` ("hanya memuat halaman yang berdekatan") dan window `(index-1)..(index+4)` di `HttpPageLoader` parent; mengubah ke nol-preload harfiah akan menjadi regresi.*
 - **Risk and rollback strategy:** risiko: boros kuota/memori bila batas salah. Rollback: kembalikan ke preload chapter-berikutnya saja.
 - **Changelog/documentation:** entri CHANGELOG bila ada toggle baru.
 

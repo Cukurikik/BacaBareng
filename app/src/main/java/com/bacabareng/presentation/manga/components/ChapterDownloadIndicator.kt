@@ -35,6 +35,7 @@ import bacabareng.icons.custommaterialsymbols.rounded.DownloadCircle
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.rounded.Error
 import bacabareng.icons.materialsymbols.roundedfilled.CheckCircle
+import bacabareng.icons.materialsymbols.roundedfilled.Pause
 import bacabareng.presentation.core.components.material.IconButtonTokens
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.util.secondaryItemAlpha
@@ -44,6 +45,8 @@ import com.bacabareng.presentation.components.DropdownMenu
 enum class ChapterDownloadAction {
     START,
     START_NOW,
+    PAUSE,
+    RESUME,
     CANCEL,
     DELETE,
 }
@@ -70,6 +73,11 @@ fun ChapterDownloadIndicator(
             onClick = onClick,
         )
         Download.State.DOWNLOADED -> DownloadedIndicator(
+            enabled = enabled,
+            modifier = modifier,
+            onClick = onClick,
+        )
+        Download.State.PAUSED -> PausedIndicator(
             enabled = enabled,
             modifier = modifier,
             onClick = onClick,
@@ -172,6 +180,13 @@ private fun DownloadingIndicator(
                 },
             )
             DropdownMenuItem(
+                text = { Text(text = stringResource(MR.strings.action_pause)) },
+                onClick = {
+                    onClick(ChapterDownloadAction.PAUSE)
+                    isMenuExpanded = false
+                },
+            )
+            DropdownMenuItem(
                 text = { Text(text = stringResource(MR.strings.action_cancel)) },
                 onClick = {
                     onClick(ChapterDownloadAction.CANCEL)
@@ -217,6 +232,50 @@ private fun DownloadedIndicator(
                 text = { Text(text = stringResource(MR.strings.action_delete)) },
                 onClick = {
                     onClick(ChapterDownloadAction.DELETE)
+                    isMenuExpanded = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun PausedIndicator(
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: (ChapterDownloadAction) -> Unit,
+) {
+    var isMenuExpanded by remember { mutableStateOf(false) }
+    Box(
+        modifier = modifier
+            .size(IconButtonTokens.StateLayerSize)
+            .commonClickable(
+                enabled = enabled,
+                hapticFeedback = LocalHapticFeedback.current,
+                onLongClick = { onClick(ChapterDownloadAction.RESUME) },
+                onClick = { isMenuExpanded = true },
+            )
+            .secondaryItemAlpha(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = MaterialSymbols.RoundedFilled.Pause,
+            contentDescription = stringResource(MR.strings.download_notifier_download_paused),
+            modifier = Modifier.size(IndicatorSize),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
+            DropdownMenuItem(
+                text = { Text(text = stringResource(MR.strings.action_resume)) },
+                onClick = {
+                    onClick(ChapterDownloadAction.RESUME)
+                    isMenuExpanded = false
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(text = stringResource(MR.strings.action_cancel)) },
+                onClick = {
+                    onClick(ChapterDownloadAction.CANCEL)
                     isMenuExpanded = false
                 },
             )

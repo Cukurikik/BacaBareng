@@ -68,7 +68,6 @@ import nl.adaptivity.xmlutil.serialization.XML
 import okhttp3.Response
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * This class is the one in charge of downloading chapters.
@@ -120,6 +119,14 @@ class Downloader(
     init {
         scope.launch(Dispatchers.Main, CoroutineStart.UNDISPATCHED) {
             addAllToQueue(withContext(Dispatchers.IO) { store.restore() })
+            // Pauses are per chapter, so they survive the restart that rebuilds the queue
+            val pausedIds = withContext(Dispatchers.IO) { store.getPausedChapterIds() }
+            val queuedIds = queueState.value.mapTo(HashSet()) { it.chapter.id }
+            queueState.value
+                .filter { it.chapter.id in pausedIds }
+                .forEach { it.status = Download.State.PAUSED }
+            // Drop pauses for chapters that left the queue while the app was away
+            withContext(Dispatchers.IO) { store.setPausedIds(pausedIds.intersect(queuedIds)) }
         }
     }
 
@@ -155,12 +162,42 @@ class Downloader(
     }
 
     /**
+     * Pauses one download, leaving the others running. The running job is stopped and restarted
+     * without the paused chapter; the chapter keeps its partial files, so resuming continues it.
+     */
+    suspend fun pauseDownload(download: Download) = editQueue {
+        if (download in queueState.value && download.status != Download.State.DOWNLOADED) {
+            download.status = Download.State.PAUSED
+            store.setPaused(download.chapter.id, true)
+        }
+    }
+
+    /**
+     * Resumes a paused download, returning true when the downloader should be started for it.
+     */
+    suspend fun resumeDownload(download: Download): Boolean = lock.withLock {
+        if (download !in queueState.value || download.status != Download.State.PAUSED) return false
+        download.status = Download.State.QUEUE
+        download.errorMessage = null
+        download.retryAttempts = 0
+        store.setPaused(download.chapter.id, false)
+        // A status change alone doesn't emit the queue, so nudge it for a running downloader
+        touchQueue()
+        true
+    }
+
+    private fun touchQueue() {
+        _queueState.update { it.toList() }
+    }
+
+    /**
      * Removes everything from the queue.
      */
     suspend fun clearQueue() = lock.withLock {
         cancelDownloaderJob()
 
         internalClearQueue()
+        store.clearPaused()
         notifier.dismissProgress()
     }
 
@@ -170,7 +207,14 @@ class Downloader(
         }
 
         val pending = queueState.value.filter { it.status != Download.State.DOWNLOADED }
-        pending.forEach { if (it.status != Download.State.QUEUE) it.status = Download.State.QUEUE }
+        pending.forEach {
+            // A chapter the user paused stays paused; anything else restarts cleanly
+            if (it.status != Download.State.QUEUE && it.status != Download.State.PAUSED) {
+                it.status = Download.State.QUEUE
+                it.errorMessage = null
+                it.retryAttempts = 0
+            }
+        }
 
         isPaused = false
 
@@ -183,7 +227,16 @@ class Downloader(
         cancelDownloaderJob()
         queueState.value
             .filter { it.status == Download.State.DOWNLOADING }
-            .forEach { it.status = Download.State.ERROR }
+            .forEach {
+                it.status = Download.State.ERROR
+                // The stop reason (no network, WiFi-only) is the failure reason the queue shows
+                if (reason != null) {
+                    it.errorMessage = reason
+                    // The stop is a fresh failure, not a continuation of the retries that ran
+                    // before it, so the queue never shows a stale "(dicoba ulang N×)" next to it
+                    it.retryAttempts = 0
+                }
+            }
 
         if (reason != null) {
             notifier.onWarning(reason)
@@ -285,16 +338,17 @@ class Downloader(
         owner: Job,
     ) = launch(Dispatchers.IO) {
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
+        val perSourceLimit = downloadPreferences.perSourceChapterLimit.get().coerceAtLeast(1)
         while (true) {
             // A canceled job can mark a chapter as downloading after it's been reset, so that counts as waiting too
+            val activeForSource = downloadJobs.keys.filter { it.source == source }
+            if (activeForSource.size >= perSourceLimit) {
+                // Wait for one of this source's chapters to finish before starting another
+                activeForSource.firstNotNullOfOrNull { downloadJobs[it] }?.join()
+                continue
+            }
             val download = queueState
-                .map { queue ->
-                    queue.firstOrNull {
-                        it.source == source &&
-                            (it.status == Download.State.QUEUE || it.status == Download.State.DOWNLOADING) &&
-                            it !in downloadJobs
-                    }
-                }
+                .map { queue -> selectNextDownload(queue, source, downloadJobs.keys, perSourceLimit) }
                 .filterNotNull()
                 .first()
             val pagesStarted = CompletableDeferred<Unit>()
@@ -412,14 +466,14 @@ class Downloader(
      */
     private suspend fun downloadChapter(download: Download, slots: Semaphore, pagesStarted: CompletableDeferred<Unit>) {
         val mangaDir = provider.getMangaDir(download.manga.title, download.source).getOrElse { e ->
-            download.status = Download.State.ERROR
+            download.markError(e.message)
             notifier.onError(e.message, download.chapter.name, download.manga.title, download.manga.id)
             return
         }
 
         val availSpace = DiskUtil.getAvailableStorageSpace(mangaDir)
         if (availSpace != -1L && availSpace < MIN_DISK_SPACE) {
-            download.status = Download.State.ERROR
+            download.markError(context.stringResource(MR.strings.download_insufficient_space))
             notifier.onError(
                 context.stringResource(MR.strings.download_insufficient_space),
                 download.chapter.name,
@@ -461,6 +515,8 @@ class Downloader(
                 reIndexedPages
             }
 
+            download.errorMessage = null
+            download.retryAttempts = 0
             download.status = Download.State.DOWNLOADING
 
             // Start downloading images, consider we can have downloaded images already
@@ -489,7 +545,7 @@ class Downloader(
             // Do after download completes
 
             if (!isDownloadSuccessful(download, tmpDir)) {
-                download.status = Download.State.ERROR
+                download.markError(firstPageErrorMessage(download))
                 return
             }
 
@@ -515,9 +571,28 @@ class Downloader(
             if (error is CancellationException) throw error
             // If the page list threw, it will resume here
             logcat(LogPriority.ERROR, error)
-            download.status = Download.State.ERROR
+            download.markError(error.message)
             notifier.onError(error.message, download.chapter.name, download.manga.title, download.manga.id)
         }
+    }
+
+    /**
+     * Marks [download] failed with [message], falling back to a generic message when the failure
+     * carries none, so the queue always has a reason to show.
+     */
+    private fun Download.markError(message: String?) {
+        status = Download.State.ERROR
+        errorMessage = message?.takeIf { it.isNotBlank() }
+            ?: context.stringResource(MR.strings.download_notifier_unknown_error)
+    }
+
+    /**
+     * The message of the first page that failed, if any page of [download] did.
+     */
+    private fun firstPageErrorMessage(download: Download): String? {
+        return download.pages.orEmpty()
+            .mapNotNull { (it.status as? Page.State.Error)?.error?.message }
+            .firstOrNull()
     }
 
     /**
@@ -546,7 +621,7 @@ class Downloader(
             val file = when {
                 imageFile != null -> imageFile
                 else -> copyImageFromCache(page.imageUrl!!, tmpDir, filename)
-                    ?: downloadImage(page, download.source, tmpDir, filename)
+                    ?: downloadImage(page, download, tmpDir, filename)
             }
 
             // When the page is ready, set page path, progress (just in case) and status
@@ -560,6 +635,8 @@ class Downloader(
             // Mark this page as error and allow to download the remaining
             page.progress = 0
             page.status = Page.State.Error(e)
+            // The last page failure is the reason the queue shows for the chapter
+            if (!e.message.isNullOrBlank()) download.errorMessage = e.message
             notifier.onError(e.message, download.chapter.name, download.manga.title, download.manga.id)
         }
     }
@@ -568,11 +645,11 @@ class Downloader(
      * Downloads the image from network to a file in tmpDir.
      *
      * @param page the page to download.
-     * @param source the source of the page.
+     * @param download the download of the page.
      * @param tmpDir the temporary directory of the download.
      * @param filename the filename of the image.
      */
-    private suspend fun downloadImage(page: Page, source: HttpSource, tmpDir: UniFile, filename: String): UniFile {
+    private suspend fun downloadImage(page: Page, download: Download, tmpDir: UniFile, filename: String): UniFile {
         page.status = Page.State.DownloadImage
         page.progress = 0
         return flow {
@@ -580,7 +657,7 @@ class Downloader(
                 ?: tmpDir.createFile("$filename.tmp")!!
 
             try {
-                source.getImage(page, file.length()).use {
+                download.source.getImage(page, file.length()).use {
                     it.body.source().saveTo(
                         // If the server supports partial downloads (HTTP 206),
                         // append to the existing file.
@@ -600,8 +677,10 @@ class Downloader(
         }
             // Retry 3 times, waiting 2, 4 and 8 seconds between attempts.
             .retryWhen { _, attempt ->
-                if (attempt < 3) {
-                    delay((2L shl attempt.toInt()).seconds)
+                val delay = DownloadRetryPolicy.delayBeforeAttempt(attempt)
+                if (delay != null) {
+                    download.retryAttempts = attempt.toInt() + 1
+                    delay(delay)
                     true
                 } else {
                     false
@@ -820,9 +899,13 @@ class Downloader(
                     download.status = Download.State.NOT_DOWNLOADED
                 }
             }
-            downloads.forEach { it.status = Download.State.QUEUE }
+            downloads.forEach { if (it.status != Download.State.PAUSED) it.status = Download.State.QUEUE }
             store.clear()
             store.addAll(downloads)
+            // Chapters dropped by the transform leave the queue, so their pauses go with them
+            // instead of bringing a chapter back paused on the next restart
+            val keptIds = downloads.mapTo(HashSet()) { it.chapter.id }
+            store.setPausedIds(store.getPausedChapterIds().intersect(keptIds))
             downloads
         }
     }
@@ -859,3 +942,22 @@ class Downloader(
 
 // Arbitrary minimum required space to start a download: 200 MB
 private const val MIN_DISK_SPACE = 200L * 1024 * 1024
+
+/**
+ * The next chapter of [source] to start: the first queued or downloading one that is not already
+ * running, unless [perSourceLimit] chapters of the source are already running. Pure, so the
+ * per-source limit is testable without a downloader.
+ */
+internal fun selectNextDownload(
+    queue: List<Download>,
+    source: HttpSource,
+    activeDownloads: Set<Download>,
+    perSourceLimit: Int,
+): Download? {
+    if (activeDownloads.count { it.source == source } >= perSourceLimit.coerceAtLeast(1)) return null
+    return queue.firstOrNull {
+        it.source == source &&
+            (it.status == Download.State.QUEUE || it.status == Download.State.DOWNLOADING) &&
+            it !in activeDownloads
+    }
+}

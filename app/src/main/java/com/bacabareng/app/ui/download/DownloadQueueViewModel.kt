@@ -3,6 +3,7 @@ package com.bacabareng.app.ui.download
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bacabareng.app.data.download.DownloadEstimate
 import com.bacabareng.app.data.download.DownloadManager
 import com.bacabareng.app.data.download.model.Download
 import dev.zacsweers.metro.AppScope
@@ -10,9 +11,11 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -37,6 +40,26 @@ class DownloadQueueViewModel(
 
     val isDownloaderRunning = downloadManager.isDownloaderRunning
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), false)
+
+    private val _estimate = MutableStateFlow<DownloadEstimate?>(null)
+    val estimate = _estimate.asStateFlow()
+
+    /**
+     * Recomputes the size estimate for the queued downloads from what is on disk.
+     */
+    fun refreshEstimate() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _estimate.value = downloadManager.estimateDownloads(downloadManager.queueState.value)
+        }
+    }
+
+    fun pause(download: Download) {
+        viewModelScope.launch { downloadManager.pauseDownload(download) }
+    }
+
+    fun resume(download: Download) {
+        viewModelScope.launch { downloadManager.resumeDownload(download) }
+    }
 
     fun startDownloads() {
         downloadManager.startDownloads()

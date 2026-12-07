@@ -49,6 +49,17 @@ SET settings_json = :settingsJson,
     updated_by = :updatedBy
 WHERE id = :id;
 
+-- Rename + settings edit in one statement, so the editor never leaves a
+-- profile half-updated (F05).
+updateProfile:
+UPDATE reading_profile
+SET name = :name,
+    settings_json = :settingsJson,
+    updated_at = :updatedAt,
+    row_version = row_version + 1,
+    updated_by = :updatedBy
+WHERE id = :id;
+
 setDefault:
 UPDATE reading_profile
 SET is_default = CASE WHEN id = :id THEN 1 ELSE 0 END;

@@ -141,6 +141,7 @@ class ActivityRestorerTest {
         override suspend fun getFavorites(): List<Manga> = TODO("not needed")
         override suspend fun getReadMangaNotInLibrary(): List<Manga> = TODO("not needed")
         override suspend fun getLibraryManga(): List<LibraryManga> = TODO("not needed")
+        override suspend fun getLibraryMangaByIds(ids: List<Long>): List<LibraryManga> = TODO("not needed")
         override fun getLibraryMangaAsFlow(): Flow<List<LibraryManga>> = TODO("not needed")
         override fun getFavoritesBySourceId(sourceId: Long): Flow<List<Manga>> = TODO("not needed")
         override suspend fun getDuplicateLibraryManga(id: Long, title: String): List<MangaWithChapterCount> =

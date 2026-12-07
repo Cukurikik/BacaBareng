@@ -55,7 +55,15 @@ interface ReadingProfileRepository {
 
     suspend fun getAll(): List<ReadingProfile>
 
+    suspend fun getById(id: Long): ReadingProfile?
+
     suspend fun getAssignments(profileId: Long): List<MediaProfileAssignment>
+
+    /**
+     * The profile assigned to one title, if any. A title has at most one
+     * profile (UNIQUE(media_kind, local_id)).
+     */
+    suspend fun getAssignmentFor(mediaKind: String, localId: Long): MediaProfileAssignment?
 
     suspend fun insert(
         name: String,
@@ -64,7 +72,20 @@ interface ReadingProfileRepository {
         createdAt: Instant,
     ): Long
 
+    suspend fun update(
+        id: Long,
+        name: String,
+        settingsJson: String,
+        updatedAt: Instant,
+    )
+
     suspend fun assign(mediaKind: String, localId: Long, profileId: Long)
+
+    /**
+     * Removes the title's profile assignment. The title then reads with
+     * the global preferences again; nothing about the title itself changes.
+     */
+    suspend fun unassign(mediaKind: String, localId: Long)
 
     suspend fun delete(id: Long)
 }

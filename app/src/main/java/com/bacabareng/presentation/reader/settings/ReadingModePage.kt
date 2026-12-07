@@ -34,11 +34,11 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
 
     HeadingItem(MR.strings.pref_category_for_this_series)
     val manga by viewModel.mangaFlow.collectAsState()
-    val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
+    val resolvedReadingMode by viewModel.readingMode.collectAsState()
     SettingsChipRow(MR.strings.pref_category_reading_mode) {
         ReadingMode.entries.forEach {
             FilterChip(
-                selected = it == readingMode,
+                selected = it == resolvedReadingMode,
                 onClick = { viewModel.setReadingMode(it) },
                 label = { Text(stringResource(it.stringRes)) },
             )
@@ -56,7 +56,29 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
         }
     }
 
-    val resolvedReadingMode by viewModel.readingMode.collectAsState()
+    val profiles by viewModel.profiles.collectAsState()
+    val assignedProfileId by viewModel.assignedProfile.collectAsState()
+    SettingsChipRow(MR.strings.reading_profile_for_this_title) {
+        FilterChip(
+            selected = assignedProfileId == null,
+            onClick = { viewModel.assignProfile(null) },
+            label = { Text(stringResource(MR.strings.reading_profile_no_profile)) },
+        )
+        profiles.forEach { profile ->
+            FilterChip(
+                selected = assignedProfileId == profile.id,
+                onClick = { viewModel.assignProfile(profile.id) },
+                label = { Text(profile.name) },
+            )
+        }
+    }
+    if (assignedProfileId != null) {
+        Text(
+            text = stringResource(MR.strings.reading_profile_reader_hint),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+
     if (resolvedReadingMode.type is ReadingMode.ViewerType.Webtoon) {
         WebtoonViewerSettings(viewModel)
     } else {

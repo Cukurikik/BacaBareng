@@ -623,3 +623,243 @@ owner.
 
 **Batch 2 (F03 domain/UI di atas v25 + F06 + F05 + F04) BELUM dimulai —
 menunggu keputusan parent** atas penghentian F02/F08 di atas.
+
+### Batch 1 — SELESAI + TERVERIFIKASI CI (2026-12-07 ~09:17 WIB)
+
+**Dinyatakan SELESAI oleh parent.** Rangkaian penutup: push Batch 1
+`0308cdf0`, CI run #23 (47724349702) SUCCESS ~10m 11s — 274 PASSED tercetak
+(:domain 119, :data 19, :app 136; :core:common 23 FROM-CACHE), 0 FAILED —
+**tapi APK run #23 RUSAK (crash launch, JANGAN disampaikan).** Dua cacat
+ditemukan sesudahnya dan diperbaiki di disk: (1) crash WorkManager —
+`App.onCreate` → `BackfillWorker.enqueue` → `getInstance()` throw karena
+`App` tidak implement `Configuration.Provider` (auto-init hanya di proses
+utama; aplikasi punya proses kedua `:error_handler`); fix commit lokal
+`a77076b448` (App implement Configuration.Provider + test regresi
+AppWorkManagerTest + CHANGELOG). (2) 13 test tidak pernah jalan di run #23
+(11 `SmartCollectionEvaluationTest` + 2 `SeriesStatusTest`): korelasi 100%
+— semua test :data yang jalan pakai `runTest`, kedua file yang hilang pakai
+`runBlocking`; perbaikan: konversi 13 metode `runBlocking`→`runTest`,
+commit lokal `a1634d8393` (2 file test saja, 0 kode produksi).
+Keputusan owner 08:28 WIB: tunggu perbaikan 13 test, push bareng dengan
+fix WorkManager. **Push gabungan BERHASIL ~09:10 WIB:** snapshot remote
+`41ffe43dd6bdb946b5907dbc2cd17ad1b19bf240` (parent 0308cdf0, 5/5 blob
+MATCH). **CI run #24 (47731772145) SUCCESS 9m 38s** — semua step hijau;
+log via browser: 169 baris PASSED tercetak, 0 FAILED (:data 32, :app 137;
+:core:common 23 + :domain 119 FROM-CACHE; total 311) — **13/13 test yang
+dikonversi MUNCUL dan PASSED** (:data 19→32, korelasi runBlocking
+TERBUKTI). **APK universal baru terverifikasi + diganti 09:17 WIB:**
+`com.bacabareng.app` v1.0.0/1, minSdk 26, targetSdk 36, 4 ABI × 10 lib,
+SHA-256 `fd4eb6666530c990197654c154efed46e18260bebc6039c1568a9ddb364bdbfb`
+— di `~/workspace/your_files/BacaBareng-v1.0.0-universal-release.apk`.
+Branch lokal diselaraskan ke `41ffe43d` (bersih, 0 diff).
+
+### Batch 2 — DIMULAI 2026-12-07 ~09:19 WIB
+
+Koordinator Agent 00 (baru). Urutan slice: F06 → F03 UI → F05 → F04
+(nilai tertinggi + risiko terendah dulu; F06 tanpa migrasi, F03 di atas
+fondasi v25). **F02/F08 TETAP DILARANG disentuh dalam bentuk apa pun.**
+Ditahan: F01, F07, F10 provider, M1/M2, F16/AniList/Jikan/mal-lookup/
+video player. Tiap slice: implementasi → review independen → fix round →
+commit lokal, tanpa push (menunggu perintah owner).
+
+**F06 Smart Page Preloading — SELESAI + REVIEW LOLOS (2026-12-07 ~09:38 WIB).**
+Implementor Agent 02, commit lokal `9e7ae3e4a0` (11 file +387/−19):
+`PagePreloadPlanner` murni (arah baca, batas pref `preloadPagesAhead`
+default 5 range 1–10, jendela metered 4 halaman) dipakai
+`HttpPageLoader.loadByRollingChunked`; `canLoadAhead()` + WiFi-only tetap
+dihormati; tanpa migrasi/dependensi baru. @Test 295→**309 (+14)**,
+0 `runBlocking`; koordinator verifikasi dari disk: ktlint 1.8.0 0 temuan,
+secret-grep bersih. **Review independen Agent 12: PASSED WITH NOTES,
+0 blocker** — planner disimulasikan ulang dan cocok dengan 11 ekspektasi
++ edge case; wiring `ReaderViewModel`→`ChapterLoader`→`HttpPageLoader`
+benar; kriteria (1)+(2) terpenuhi; kriteria (3) diluruskan (bukan nol
+preload saat metered, melainkan hanya halaman berdekatan — sesuai
+perilaku lama + string summary yang ada). Minor 1 (kata-kata kriteria (3)
+di 02) DIPERBAIKI koordinator di commit ini; minor 2 (test loader pakai
+waktu nyata di `runTest` — risiko flake rendah) + minor 3 (celah cakupan
+test wiring arah/limit) dicatat, tidak menghalangi. Belum terverifikasi:
+kompilasi penuh + eksekusi `HttpPageLoaderTest` + uji perangkat (CI yang
+memutuskan).
+
+**F03 Smart Collections domain+UI — SELESAI + REVIEW LOLOS (2026-12-07 ~09:51 WIB).**
+Implementor Agent 02, commit lokal `ebf27dd256` (29 file +1922/−1):
+domain `SmartCollectionContents` (Populated/Empty/InvalidRule — rule rusak
+tampil sebagai error jujur) + 5 interactor + `CollectionRuleDefinition.toJson()`,
+query `libraryByIds` baru di `libraryView.sq` (tanpa perubahan skema),
+rute `SmartCollectionsRoute`/`SmartCollectionRoute` + layar daftar/isi/editor
+predikat 6 field (tanpa `score`) + titik masuk "Koleksi pintar" di
+`SettingsLibraryScreen` (tanpa tab ke-6), 21 string + 1 plural ID+EN.
+@Test 309→**325 (+16)**, 0 `runBlocking`; koordinator verifikasi dari disk:
+ktlint 1.8.0 0 temuan, secret-grep bersih, `score` hanya di komentar
+penjelas. **Review independen Agent 12: PASSED WITH NOTES, 0 blocker** —
+domain jujur (InvalidRule tanpa pemanggilan manga), editor hanya 6 field,
+`libraryByIds` benar (scope pustaka + guard empty), navigasi benar,
+test menguji klaimnya, backup Proto 109 utuh tanpa nomor baru.
+Temuan minor: M1 (Populated kosong → blank) + M3 (SOURCE kosong tanpa
+penjelasan) + M4 (toJson tak normalkan versi) + M5 (parser tak trim genre)
++ M6 (cast tak-terperiksa) — diperbaiki di fix round (agen dikerahkan);
+M2 (isi tidak reaktif live — refresh hanya saat dibuka ulang) DITUNDA
+dengan alasan tertulis (evaluasi-on-read adalah desain Batch 1 yang
+disahkan; langganan flow pustaka = perubahan arsitektur di luar scope
+slice). Belum terverifikasi: kompilasi penuh + codegen SQLDelight/Metro/MR
++ UI perangkat (CI yang memutuskan).
+
+**F03 fix round — SELESAI (2026-12-07 ~09:54 WIB).** Commit lokal
+`691403b5af` (8 file +105/−53): M1 (load kosong → `Empty`, + test), M3
+(penjelasan saat kondisi SOURCE tak bisa dibuat, +1 string ID+EN), M4
+(`toJson()` selalu tulis `CURRENT_VERSION`, + test), M5 (parser trim
+genre, + test), M6 (`when` exhaustive ganti cast). @Test total 341
+(+3 fix round + 13 dari commit F05 yang mendarat paralel). Koordinator
+verifikasi dari disk: ktlint 1.8.0 0 temuan, secret-grep bersih. M2 tetap
+ditunda (alasan di atas).
+
+**F05 Reading Profiles — SELESAI (2026-12-07 ~10:15 WIB).** Implementor
+Agent 02, 6 commit lokal (`016ca74d53` → `2513ee1e9e`, 28 file unik
++1598/−39): skema `settings_json` v1 berversi (parser tidak pernah throw;
+8 field masuk v1 — readingMode, imageScaleType, zoomStart, cropBorders,
+cropBordersWebtoon, webtoonSidePadding, navigationModePager,
+navigationModeWebtoon — semua punya jalur apply per-judul yang jujur;
+tema/kecerahan/color filter/dll KELUAR v1 dan didokumentasikan, bukan
+dipura-pura); resolver precedence `viewerFlags` > profil > global; hapus
+profil → kembali ke global (bukan default pabrik); profil tidak pernah
+menulis `viewerFlags`; repo ditambah lookup/update/unassign + query
+`updateProfile`; UI daftar+editor profil di Settings → Reader + picker
+di sheet reader (chip mode efektif); `is_default` tidak dipakai v1
+(didokumentasikan); `ReaderPreferences.kt` tidak diubah; tanpa perubahan
+skema, tanpa nomor Proto baru (Proto 111 sudah mencakup). @Test 325→
+**355 (+27 F05)**, 27/27 PASS dieksekusi lokal (kotlinc 2.5.0 + JUnit
+Platform 6.1.3); koordinator verifikasi dari disk: ktlint 1.8.0
+0 temuan, secret-grep bersih, 0 `runBlocking`. Catatan: pemilih profil
+di detail manga BELUM dibangun (brief membolehkan "dan/atau di reader")
+— tindak lanjut kecil bila diinginkan. Review independen Agent 12
+sedang berjalan. Belum terverifikasi: kompilasi penuh (khususnya wiring
+Metro + codegen SQLDelight `updateProfile` + Compose UI baru) + uji
+perangkat (CI yang memutuskan).
+
+**F05 review independen Agent 12: PASSED WITH NOTES, 0 blocker
+(2026-12-07 ~10:18 WIB).** Skema v1 jujur dan konsisten (8 field, jalur
+apply terverifikasi per field, rentang parser cocok sumber kebenaran UI);
+invarian precedence benar di dua implementasi; hapus profil → global
+(FK cascade + test anti-default-pabrik); repository konsisten; UI sesuai
+brief; test 27 semua `runTest`; string 15/15 selaras; backup Proto 111
+utuh; pemilih profil di detail manga dinilai tindak lanjut yang sah
+(bukan celah penerimaan). Temuan minor: M1 (klaim "parse never throws"
+SALAH untuk nilai objek/array/null — jalur crash di layar daftar) +
+M3 (hint tak menyebut baris lain mengedit global) + M4 (InvalidSettings
+→ toast nama-salah) + M5 (update/delete id asing diam-diam sukses) —
+diperbaiki di fix round (agen dikerahkan); M2 (precedence diduplikasi,
+interactor resolver tak dipakai produksi) + M6 (daftar dimuat sekali
+saat init) — TIDAK di-refactor, didokumentasikan sebagai batasan di
+data-migrations-sync.md (resolver = API publik untuk pemakai mendatang,
+mis. picker detail manga). M7 hanya catatan lingkup. Klaim "27/27 PASS
+lokal" tidak diverifikasi reviewer dari disk (hanya jumlah/bentuk test)
+— eksekusi urusan CI.
+
+**F05 fix round — SELESAI (2026-12-07 ~10:21 WIB).** Commit lokal
+`5dffff3c33` (11 file +130/−57): M1 (seluruh badan `parse` dibungkus
+try/catch — `parse` kini benar-benar tidak pernah throw, + test nilai
+objek/array/null), M3 (string hint baru khusus reader sheet —
+`reading_profile_reader_hint` — string bersama tidak diubah karena juga
+dipakai dialog editor; klaim dokumen diperbaiki), M4 (InvalidSettings →
+toast sendiri memakai string yang sudah ada), M5 (update/delete id asing
+→ `NotFound`, + test). M2 + M6 didokumentasikan sebagai batasan di
+data-migrations-sync.md (bukan di-refactor). @Test total **358 (+3)**;
+koordinator verifikasi dari disk: ktlint 1.8.0 0 temuan, secret-grep
+bersih; konstruksi `return try` + non-local `return null` di `parse`
+diperiksa dan sah di Kotlin (`let` inline). Belum terverifikasi:
+kompilasi penuh + suite domain + `MR.strings` string baru (CI yang
+memutuskan).
+
+**F04 Advanced Download Manager — SELESAI (2026-12-07 ~10:33 WIB).**
+Implementor Agent 02, 8 commit lokal (`e84b94b9f3` → `02a44183eb`, 23 file
++1009/−38): estimasi penyimpanan jujur (`DownloadEstimator` murni —
+halaman diketahui hanya bila daftar halaman sudah diambil, rata-rata
+byte/halaman disampel dari chapter sama di disk, byte parsial
+dikurangkan, tak diketahui = null + `unknownChapterCount`, tanpa
+menyentuh jaringan); retry yang ada kini terlihat (`DownloadRetryPolicy`
+— retry 3× 2/4/8 detik yang sudah ada di `downloadImage` kini dinamai +
+`retryAttempts`/`errorMessage` ditulis di semua jalur gagal dan tampil
+di antrean); kontrol per-sumber (`perSourceChapterLimit`, default 2,
+slider 1–5; batas global 5/5 tidak berubah); pause/lanjut per-item
+(state baru `Download.State.PAUSED(5)` — nilai 5 menjaga perbandingan
+status yang ada; pause bertahan restart via `DownloadStore`
+SharedPreferences `paused_chapter_ids`, BUKAN Room); WiFi gate murni
+(`networkBlock()` di `DownloadWorker`); banner estimasi + indikator
+PAUSED + aksi pause/resume di antrean dan daftar chapter; 8 string baru
+ID+EN. @Test 358→**379 (+21 F04)**; koordinator verifikasi dari disk:
+ktlint 1.8.0 0 temuan, secret-grep bersih (satu false positive
+`IconButtonTokens`), 0 `runBlocking`. Koreksi gap doc terbukti dari
+kode: klaim "tidak ada retry" SALAH (retry sudah ada di level gambar
+halaman — yang hilang adalah keterlihatannya); estimasi 0 hit BENAR;
+kontrol per-sumber + pause per-item BENAR hilang. Tanpa perubahan
+skema, tanpa dependensi baru. Belum terverifikasi: kompilasi penuh +
+eksekusi 21 test + UI perangkat + `selectNextDownload`/join-wait
+per-sumber + pemulihan pause saat restart (CI + device yang memutuskan).
+Review independen Agent 12 sedang berjalan.
+
+**F04 review independen Agent 12: PASSED WITH NOTES, 0 blocker
+(2026-12-07 ~10:36 WIB).** Estimasi jujur (murni, tanpa jaringan,
+keempat keadaan banner benar); koreksi gap doc soal retry benar
+(`DownloadRetryPolicy` dipakai di satu-satunya tempat, tanpa duplikat);
+pause per-item benar (PAUSED(5) dikecualikan kedua perbandingan status,
+persistensi SharedPreferences, pemangkasan entri basi); kontrol
+per-sumber benar (logika join-wait ditelaah statis — belum terbukti
+runtime, tanpa test cabang itu); WiFi gate murni; `when` exhaustive
+(kecuali satu `else` — M5); test 21/21 tanpa `runBlocking`; string 8/8
+selaras; kriteria penerimaan (1)–(4) terpenuhi. Temuan minor: M1 (id
+pause basi di `removeAll`) + M2 (`remainingBytes` kurang hitung) + M5
+(`else` menelan cabang) + M6 (`retryAttempts` basi saat stop jaringan)
++ M8 (`startLocked` true sia-sia bila hanya PAUSED) + M4 (banner bisa
+basi — bila tanpa restrukturisasi) — diperbaiki di fix round (agen
+dikerahkan); M3 (bias sampel estimasi) + M7 (limit dibaca sekali per
+source job) — didokumentasikan sebagai batasan (M3/M7 mengikuti pola
+yang sudah ada).
+
+**F04 fix round — SELESAI (2026-12-07 ~10:47 WIB).** Commit lokal
+`1053702006` (5 file +61/−4): M1 (prune id pause di `removeAll` +
+`updateQueue`), M2 (sisa dijumlah per chapter estimable, clamp ≥ 0),
+M5 (`statusText` exhaustive tanpa `else`), M6 (reset `retryAttempts`
+di `stopLocked`). @Test total **381 (+2)**; 9/9 test estimator
+dieksekusi lokal (kotlinc + JUnit Platform Console); koordinator
+verifikasi dari disk: ktlint 1.8.0 0 temuan, secret-grep bersih. M4
+(banner bisa basi) TIDAK diperbaiki — dibuktikan butuh restrukturisasi
+emisi state (StateFlow tidak mengemisikan list baru berisi sama;
+`touchQueue()` tidak efektif untuk alasan yang sama — temuan sampingan:
+nudge `resumeDownload` juga tidak efektif, tidak diubah); M8 TIDAK
+diubah (satu-satunya pemanggil `start()` adalah `DownloadWorker.doWork`,
+`false` → `Result.failure()` — antrean paused-only bukan kegagalan);
+M3 + M7 didokumentasikan sebagai batasan.
+
+### Batch 2 — SELESAI DI DISK (2026-12-07 ~10:47 WIB), BELUM PUSH
+
+**Dinyatakan SELESAI oleh koordinator.** Head lokal `1053702006`
+(parent `41ffe43d` = remote main; Batch 2 = 26 commit lokal di atasnya:
+4 slice + 3 fix round + 6 commit pencatatan koordinator §15). Tree
+bersih. **@Test 295 → 381 (+86)** — F06 +14, F03 +16, F03 fix round +3,
+F05 +27, F05 fix round +3, F04 +21, F04 fix round +2. ktlint 1.8.0
+0 temuan di setiap slice + fix round (dijalankan ulang koordinator dari
+disk); secret-grep 0 di semua diff; 0 `runBlocking` di test baru;
+0 test dilemahkan/dihapus; 0 perubahan `.sqm` (skema v26 tidak berubah);
+0 modul/dependensi baru; 0 sentuhan F02/F08, SEC-01, kontrak frozen.
+Review independen Agent 12: F06, F03, F05, F04 semua PASSED WITH
+NOTES, 0 blocker; semua temuan minor diperbaiki atau didokumentasikan
+dengan alasan tertulis.
+
+**Yang BELUM terverifikasi (CI yang memutuskan):** kompilasi Gradle
+penuh + Metro graph + codegen SQLDelight/MR.strings + suite lengkap
+(termasuk 86 test baru) + spotless + lint + verifySqlDelightMigration
++ APK universal. Gradle lokal tetap BLOKIR permanen (DECISIONS.md #20).
+
+**Ditunda/didokumentasikan (bukan hilang):** F03 M2 (isi koleksi tidak
+reaktif live); F05 picker profil di detail manga (tindak lanjut kecil);
+F05 M2 (resolver sebagai API publik; ViewModel precedence inline) + M6
+(daftar dimuat sekali per sesi reader); F04 M4 (banner bisa basi +
+`touchQueue()` tidak efektif) + M3 (bias sampel estimasi) + M7 (limit
+dibaca sekali per source job) + M8 (worker dimulai sia-sia bila hanya
+PAUSED); F02/F08 TETAP DILARANG disentuh; ditahan F01, F07, F10
+provider, M1/M2 Stage 4, F16/AniList/Jikan/mal-lookup/video player.
+
+**Langkah berikut:** keputusan push owner (kartu persetujuan connector,
+prosedur snapshot seperti Batch 1) → monitor CI di SHA penuh → bila
+hijau, APK universal baru → baru Batch 3/Stage 6. JANGAN push tanpa
+perintah owner.

@@ -56,6 +56,12 @@ data object SettingsDownloadScreen : SearchableSettings {
                 title = stringResource(MR.strings.pref_download_concurrent_pages),
                 subtitle = stringResource(MR.strings.pref_download_concurrent_pages_summary),
             ),
+            Preference.PreferenceItem.SliderPreference(
+                preference = downloadPreferences.perSourceChapterLimit,
+                valueRange = 1..5,
+                title = stringResource(MR.strings.pref_download_per_source_chapters),
+                subtitle = stringResource(MR.strings.pref_download_per_source_chapters_summary),
+            ),
             getDeleteChaptersGroup(
                 downloadPreferences = downloadPreferences,
                 categories = allCategories,

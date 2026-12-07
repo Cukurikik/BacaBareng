@@ -645,6 +645,7 @@ class MangaViewModel(
                     Download.State.QUEUE,
                     Download.State.DOWNLOADING,
                     -> ChapterDownloadAction.CANCEL
+                    Download.State.PAUSED -> ChapterDownloadAction.RESUME
                     Download.State.DOWNLOADED -> ChapterDownloadAction.DELETE
                 }
                 runChapterDownloadActions(
@@ -722,6 +723,8 @@ class MangaViewModel(
     ) {
         when (action) {
             ChapterDownloadAction.START -> {
+                items.filter { it.downloadState == Download.State.PAUSED }
+                    .forEach { resumeDownload(it.id) }
                 startDownload(items.map { it.chapter }, false)
                 if (items.any { it.downloadState == Download.State.ERROR }) {
                     downloadManager.startDownloads()
@@ -730,6 +733,14 @@ class MangaViewModel(
             ChapterDownloadAction.START_NOW -> {
                 val chapter = items.singleOrNull()?.chapter ?: return
                 startDownload(listOf(chapter), true)
+            }
+            ChapterDownloadAction.PAUSE -> {
+                val chapterId = items.singleOrNull()?.id ?: return
+                pauseDownload(chapterId)
+            }
+            ChapterDownloadAction.RESUME -> {
+                val chapterId = items.singleOrNull()?.id ?: return
+                resumeDownload(chapterId)
             }
             ChapterDownloadAction.CANCEL -> {
                 val chapterId = items.singleOrNull()?.id ?: return
@@ -760,6 +771,22 @@ class MangaViewModel(
         viewModelScope.launch {
             downloadManager.cancelQueuedDownloads(listOf(activeDownload))
             updateDownloadState(activeDownload.apply { status = Download.State.NOT_DOWNLOADED })
+        }
+    }
+
+    private fun pauseDownload(chapterId: Long) {
+        val activeDownload = downloadManager.getQueuedDownloadOrNull(chapterId) ?: return
+        viewModelScope.launch {
+            downloadManager.pauseDownload(activeDownload)
+            updateDownloadState(activeDownload)
+        }
+    }
+
+    private fun resumeDownload(chapterId: Long) {
+        val activeDownload = downloadManager.getQueuedDownloadOrNull(chapterId) ?: return
+        viewModelScope.launch {
+            downloadManager.resumeDownload(activeDownload)
+            updateDownloadState(activeDownload)
         }
     }
 

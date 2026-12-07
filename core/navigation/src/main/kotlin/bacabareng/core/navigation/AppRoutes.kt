@@ -87,6 +87,15 @@ data class SourcePreferencesRoute(val sourceId: Long) : NavKey
 data object CategoryRoute : NavKey
 
 @Serializable
+data object SmartCollectionsRoute : NavKey
+
+@Serializable
+data class SmartCollectionRoute(val ruleId: Long) : NavKey
+
+@Serializable
+data object ReadingProfilesRoute : NavKey
+
+@Serializable
 data object DownloadQueueRoute : NavKey
 
 @Serializable

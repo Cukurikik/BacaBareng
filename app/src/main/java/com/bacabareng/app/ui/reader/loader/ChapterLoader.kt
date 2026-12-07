@@ -31,6 +31,7 @@ class ChapterLoader(
     private val chapterCache: ChapterCache,
     private val appScope: CoroutineScope,
     private val canLoadAhead: () -> Boolean,
+    private val preloadPagesAhead: () -> Int,
     private val isBeingRead: (ReaderChapter) -> Boolean,
     private val manga: Manga,
     private val source: Source,
@@ -108,7 +109,14 @@ class ChapterLoader(
                     is Format.Epub -> EpubPageLoader(format.file.epubReader(context))
                 }
             }
-            source is HttpSource -> HttpPageLoader(chapter, source, chapterCache, appScope, canLoadAhead) {
+            source is HttpSource -> HttpPageLoader(
+                chapter,
+                source,
+                chapterCache,
+                appScope,
+                canLoadAhead,
+                preloadPagesAhead,
+            ) {
                 isBeingRead(chapter)
             }
             source is StubSource -> error(context.stringResource(MR.strings.source_not_installed, source.toString()))

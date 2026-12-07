@@ -7,6 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import bacabareng.app.di.appGraph
+import bacabareng.core.navigation.LocalNavigator
+import bacabareng.core.navigation.ReadingProfilesRoute
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.i18n.pluralStringResource
 import bacabareng.presentation.core.i18n.stringResource
@@ -66,6 +68,14 @@ data object SettingsReaderScreen : SearchableSettings {
                 title = stringResource(MR.strings.pref_load_ahead_only_over_wifi),
                 subtitle = stringResource(MR.strings.pref_load_ahead_only_over_wifi_summary),
             ),
+            Preference.PreferenceItem.SliderPreference(
+                preference = readerPref.preloadPagesAhead,
+                valueRange = ReaderPreferences.PRELOAD_PAGES_AHEAD_RANGE,
+                title = stringResource(MR.strings.pref_preload_pages_ahead),
+                subtitle = stringResource(MR.strings.pref_preload_pages_ahead_summary),
+                valueText = { pluralStringResource(MR.plurals.pref_pages, it, it) },
+            ),
+            getProfilesGroup(),
             getDisplayGroup(readerPreferences = readerPref),
             getEInkGroup(readerPreferences = readerPref),
             getReadingGroup(readerPreferences = readerPref),
@@ -74,6 +84,21 @@ data object SettingsReaderScreen : SearchableSettings {
             getWebtoonGroup(readerPreferences = readerPref),
             getNavigationGroup(readerPreferences = readerPref),
             getActionsGroup(readerPreferences = readerPref),
+        )
+    }
+
+    @Composable
+    private fun getProfilesGroup(): Preference.PreferenceGroup {
+        val navigator = LocalNavigator.current
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.reading_profiles),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.reading_profiles),
+                    subtitle = stringResource(MR.strings.reading_profile_settings_summary),
+                    onClick = { navigator.push(ReadingProfilesRoute) },
+                ),
+            ),
         )
     }
 

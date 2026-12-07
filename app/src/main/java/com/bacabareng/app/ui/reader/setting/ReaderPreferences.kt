@@ -29,6 +29,11 @@ class ReaderPreferences(
         true,
     )
 
+    val preloadPagesAhead: Preference<Int> = preferenceStore.getInt(
+        "pref_reader_preload_pages_ahead",
+        PRELOAD_PAGES_AHEAD_DEFAULT,
+    )
+
     val flashOnPageChange: Preference<Boolean> = preferenceStore.getBoolean("pref_reader_flash", false)
 
     val flashDurationMillis: Preference<Int> = preferenceStore.getInt("pref_reader_flash_duration", MILLI_CONVERSION)
@@ -405,6 +410,10 @@ class ReaderPreferences(
         const val WEBTOON_PADDING_MAX = 25
 
         const val MILLI_CONVERSION = 100
+
+        const val PRELOAD_PAGES_AHEAD_DEFAULT = 5
+
+        val PRELOAD_PAGES_AHEAD_RANGE = 1..10
 
         val AUTO_SCROLL_INTERVALS = 1..30
 

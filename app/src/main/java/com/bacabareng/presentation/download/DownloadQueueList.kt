@@ -72,6 +72,8 @@ fun DownloadQueueList(
     onMoveSeries: (Download, toTop: Boolean) -> Unit,
     onCancel: (Download) -> Unit,
     onCancelSeries: (Download) -> Unit,
+    onPause: (Download) -> Unit,
+    onResume: (Download) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val sectionsState = remember { sections.toMutableStateList() }
@@ -190,6 +192,8 @@ fun DownloadQueueList(
                             onMoveSeries = { toTop -> onMoveSeries(download, toTop) },
                             onCancel = { onCancel(download) },
                             onCancelSeries = { onCancelSeries(download) },
+                            onPause = { onPause(download) },
+                            onResume = { onResume(download) },
                         )
                     }
                 }
@@ -307,10 +311,32 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
     onMoveSeries: (toTop: Boolean) -> Unit,
     onCancel: () -> Unit,
     onCancelSeries: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val progress by remember(download) { download.pagesProgressFlow() }.collectAsState(null)
     val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
+    val status by download.statusFlow.collectAsState()
+    val errorMessage by download.errorFlow.collectAsState()
+    val retryAttempts by download.retryAttemptsFlow.collectAsState()
+    // Why this download stopped, or that it is paused; nothing is shown while it runs or waits.
+    val statusText = when (status) {
+        Download.State.PAUSED -> stringResource(MR.strings.download_notifier_download_paused)
+        Download.State.ERROR -> {
+            val message = errorMessage ?: stringResource(MR.strings.download_notifier_unknown_error)
+            if (retryAttempts > 0) {
+                message + stringResource(MR.strings.download_retries_suffix, retryAttempts)
+            } else {
+                message
+            }
+        }
+        Download.State.NOT_DOWNLOADED,
+        Download.State.QUEUE,
+        Download.State.DOWNLOADING,
+        Download.State.DOWNLOADED,
+        -> null
+    }
 
     Surface(
         modifier = modifier,
@@ -353,6 +379,19 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                 )
+                statusText?.let {
+                    Text(
+                        text = it,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (status == Download.State.ERROR) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 LinearProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier
@@ -363,10 +402,13 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
             DownloadQueueItemMenu(
                 canMoveToTop = canMoveToTop,
                 canMoveToBottom = canMoveToBottom,
+                isPaused = status == Download.State.PAUSED,
                 onMove = onMove,
                 onMoveSeries = onMoveSeries,
                 onCancel = onCancel,
                 onCancelSeries = onCancelSeries,
+                onPause = onPause,
+                onResume = onResume,
             )
         }
     }
@@ -390,10 +432,13 @@ private fun ReorderableCollectionItemScope.DragHandle(onDragStarted: () -> Unit,
 private fun DownloadQueueItemMenu(
     canMoveToTop: Boolean,
     canMoveToBottom: Boolean,
+    isPaused: Boolean,
     onMove: (toTop: Boolean) -> Unit,
     onMoveSeries: (toTop: Boolean) -> Unit,
     onCancel: () -> Unit,
     onCancelSeries: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val closeMenu = { expanded = false }
@@ -437,6 +482,23 @@ private fun DownloadQueueItemMenu(
                     onMoveSeries(false)
                 },
             )
+            if (isPaused) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(MR.strings.action_resume)) },
+                    onClick = {
+                        closeMenu()
+                        onResume()
+                    },
+                )
+            } else {
+                DropdownMenuItem(
+                    text = { Text(stringResource(MR.strings.action_pause)) },
+                    onClick = {
+                        closeMenu()
+                        onPause()
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(MR.strings.action_cancel)) },
                 onClick = {

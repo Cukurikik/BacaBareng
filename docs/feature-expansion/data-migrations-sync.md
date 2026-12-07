@@ -155,6 +155,91 @@ is what v25 delivers:
   (`BackupCollectionRule`) since v24; v25 adds no backup-relevant
   column, so no new Proto number was allocated.
 
+## v25 — F05 Reading Profiles (Stage 5, Batch 2, Agent 02)
+
+No schema change and no new Proto number. The v24 tables
+`reading_profile` / `media_profile` already exist (05 §4.8/§5.4), the
+backup already covers them under Proto 111 (`BackupReadingProfile` +
+`ReadingProfileRestorer`), and v25 adds no backup-relevant column — so
+nothing new was allocated. What F05 still lacked was the meaning of
+`settings_json`, the apply logic, and the UI, and that is what this
+slice delivers:
+
+- **Settings JSON schema v1** (`ReadingProfileSettings`, domain, pure):
+  `{"v":1,"readingMode":2,"imageScaleType":1,"zoomStart":1,
+  "cropBorders":false,"cropBordersWebtoon":false,"webtoonSidePadding":0,
+  "navigationModePager":0,"navigationModeWebtoon":0}`. Every field is
+  optional; a missing field means "follow the global reader
+  preference", and only set fields are stored, so a profile never
+  freezes the global value a field happened to have when it was saved.
+  Ranges: readingMode 1..5 (0 is DEFAULT = "no override", never
+  stored), imageScaleType 1..6, zoomStart 1..4, webtoonSidePadding
+  0..25, navigation modes 0..5. Parsing never throws: malformed JSON, a
+  wrong version, an unknown field, a wrong value type, an object, array,
+  or null where a primitive is expected, or an out-of-range value parses
+  to null, and the caller treats that as "no profile" — the title reads
+  with the globals, never a crash.
+- **In v1 (honest per-title path exists):** reading mode, image scale
+  type, zoom start, crop borders (paged + webtoon), webtoon side
+  padding, tap-zone navigation mode (pager + webtoon). All are resolved
+  per open manga in `ReaderSettingsViewModel` (`paged` /
+  `simpleLongStrip` / `longStrip` / `readingMode` flows) and offered for
+  pick/unpick in the reader settings sheet.
+- **Out of v1 (no honest per-title path — documented, not faked):**
+  reader theme, custom brightness, color filter (+ value/mode),
+  grayscale, inverted colors, fullscreen, keep-screen-on, draw-under-
+  cutout, page transitions, double-tap animation speed, long-tap /
+  volume-key reading, auto-scroll (+ interval), dual-page split /
+  invert / rotate, landscape zoom, navigate-to-pan, webtoon double-tap
+  zoom, webtoon disable-zoom-out, tap-zone invert modes, preload /
+  load-ahead, and everything WebGPU-only (the WebGPU viewers read their
+  own settings flows, which v1 does not overlay). Per-manga orientation
+  stays a `viewerFlags` override only, outside profiles.
+- **Precedence (binding invariant):** per-manga reading mode
+  (`viewerFlags`, non-zero) wins over the profile, which wins over the
+  globals; every other field is profile-over-global. Deleting a profile
+  drops its assignments with it (FK cascade on
+  `media_profile.profile_id`), so its titles fall back to the user's
+  global preferences — never to a factory default the user did not ask
+  for. A profile never writes `viewerFlags` and never overwrites a
+  per-manga override silently.
+- **Repository completed:** `getById`, `update` (new `updateProfile`
+  query in `reading_profile.sq` — rename + settings in one statement;
+  the old `updateSettings` query is untouched), `getAssignmentFor`
+  (existing `getByEntity`), `unassign` (existing `deleteByEntity`).
+  `updated_by` stays null (M2, same as F03). `is_default` /
+  `getDefault` / `setDefault` exist in the schema but v1 does not use
+  them: a title with no assignment reads with the globals, and wiring a
+  default profile is a later decision, not a silent one here.
+- **UI:** profiles list + editor (name + the eight v1 fields, each with
+  a "follow global" choice) under Settings → Reader → Reading
+  profiles, and a profile picker in the reader settings sheet (Reading
+  mode tab). No new tab. The settings rows in the reader sheet still
+  edit the globals; the hint under the picker says so when a profile is
+  assigned — the other rows on that page change the global settings,
+  and tapping a reading mode makes a per-title setting — and the
+  per-title editing of profile fields from the reader is out of v1
+  (edit via the Profiles screen).
+- **Resolution API vs reader wiring (known split, not a bug):**
+  `GetEffectiveReadingSettings`, `GetAssignedProfileSettings`, and
+  `ReadingProfileSettingsResolver` are the public resolution API, fully
+  tested, but no production code calls them yet: the reader
+  (`ReaderSettingsViewModel`) implements the same precedence inline
+  (assigned-profile flow + per-manga reading mode in the `readingMode`
+  flow). The two paths are locked to each other by test
+  (`ReadingProfileSettingsTest` proves the resolver's precedence;
+  `ReadingProfileInteractorsTest` proves the interactors resolve the
+  same way through the repository). Unifying the reader onto the
+  resolver is deliberately deferred — touching the ViewModel is out of
+  scope for this fix round — and the interactors stay as the API the
+  future manga-detail profile picker will use.
+- **Known limitation:** the profile list and the assignment shown in
+  the reader are loaded once when the reader starts, so a profile
+  edited or deleted from Settings while the reader is open only shows
+  up when another title is opened.
+- **Backup:** unchanged (Proto 111 already covers profiles +
+  assignments; the restorer resolves assignments by `identityKey`).
+
 ## Tests
 
 | Test | What it proves |
@@ -171,6 +256,8 @@ is what v25 delivers:
 | `SeriesStatusTest` | §4.5a: the status_change audit event is actually written (B2), and a fresh series is promoted when its first episode is watched (M4); M-N1: WATCHING→COMPLETED also writes its event (3 events total) |
 | `ActivityRestorerTest` | M-N2: restoring the same local (syncOpId=null) event twice stores it once — content dedup on (eventType, occurredAt, detailJson); distinct events are both kept; a synced event twice is still one row |
 | `BackupRoundTripTest` | New backup fields survive ProtoBuf encode/decode; old backups decode with empty new lists |
+| `ReadingProfileSettingsTest` | Settings JSON v1 round-trips; version-only JSON is empty; partial settings keep unset fields null; malformed JSON, wrong version, unknown field, out-of-range value, wrong value type, and object/array/null values where a primitive is expected all parse to null without throwing; resolution precedence (profile over global, per-manga mode over profile, flag 0 = no override, no profile = global) |
+| `ReadingProfileInteractorsTest` | Create/update/assign/unassign/delete with a fake repository (`runTest`): blank name refused, duplicate name is an internal error, unknown profile is NotFound for assign, update, and delete, reassign moves the title, unassign and delete return titles to the globals, corrupt stored JSON falls back to global without a crash, deleting a profile never invents a factory default |
 
 ## Follow-up debt (recorded in the fix round, not worked here)
 

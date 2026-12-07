@@ -434,6 +434,8 @@
     <string name="pref_page_transitions">Animate page transitions</string>
     <string name="pref_load_ahead_only_over_wifi">Load ahead only on Wi-Fi</string>
     <string name="pref_load_ahead_only_over_wifi_summary">Saves mobile data by loading only the pages near the one you\'re reading</string>
+    <string name="pref_preload_pages_ahead">Pages preloaded ahead</string>
+    <string name="pref_preload_pages_ahead_summary">How many pages ahead are prepared early while you read</string>
     <string name="pref_flash_page">Flash on page change</string>
     <string name="pref_flash_page_summ">Reduces ghosting on e-ink displays</string>
     <string name="pref_flash_duration">Flash duration</string>
@@ -610,6 +612,8 @@
     <string name="pref_download_concurrent_sources">Concurrent source downloads</string>
     <string name="pref_download_concurrent_pages">Concurrent page downloads</string>
     <string name="pref_download_concurrent_pages_summary">Pages downloaded simultaneously per source</string>
+    <string name="pref_download_per_source_chapters">Chapters downloaded at the same time per source</string>
+    <string name="pref_download_per_source_chapters_summary">Limits how many chapters from one source run at the same time; the limit on sources still applies</string>
 
     <!-- Tracking section -->
     <string name="tracking_guide">Tracking guide</string>
@@ -976,6 +980,12 @@
 
     <!-- Downloads activity and service -->
     <string name="download_insufficient_space">Couldn\'t download chapters due to low storage space</string>
+    <string name="download_estimate_known">Estimate: %1$s for %2$d chapters • Free space: %3$s</string>
+    <string name="download_estimate_partial">At least %1$s + %2$d chapters of unknown size • Free space: %3$s</string>
+    <string name="download_estimate_unknown">Size of %1$d chapters unknown • Free space: %2$s</string>
+    <string name="download_estimate_no_space">Not enough free space for the estimated %1$s (free space %2$s)</string>
+    <string name="download_estimate_free_unknown">unknown</string>
+    <string name="download_retries_suffix"> (retried %1$d×)</string>
     <string name="download_queue_size_warning">Warning: large bulk downloads may lead to sources becoming slower and/or blocking %s. Tap to learn more.</string>
 
     <!-- Library update service notifications -->
@@ -1118,4 +1128,42 @@
     <string name="donationCampaign.dismiss">Dismiss</string>
     <string name="supportUsScreen.githubRepository">GitHub — BacaBareng repository</string>
     <string name="supportUsScreen.githubIssues">GitHub — Report an issue</string>
+    <string name="smart_collections">Smart collections</string>
+    <string name="smart_collection_create">Create smart collection</string>
+    <string name="smart_collection_edit">Edit smart collection</string>
+    <string name="smart_collection_delete">Delete smart collection</string>
+    <string name="smart_collection_delete_confirm">Delete the collection \"%s\"?</string>
+    <string name="smart_collection_empty">No smart collections yet. Create one to show library titles matching your rules.</string>
+    <string name="smart_collection_contents_empty">No library title matches this collection's rules.</string>
+    <string name="smart_collection_rule_invalid">The rules of the collection \"%s\" are broken, so its contents can't be shown. Edit the rules to fix them.</string>
+    <string name="smart_collection_rule_invalid_short">Broken rules</string>
+    <string name="smart_collection_field_source">Source</string>
+    <string name="smart_collection_field_genre">Genre</string>
+    <string name="smart_collection_field_favorite">Favorite</string>
+    <string name="smart_collection_field_updated_recently">Updated within</string>
+    <string name="smart_collection_group_all">All of these conditions</string>
+    <string name="smart_collection_group_any">Any of these conditions</string>
+    <string name="smart_collection_add_condition">Add condition</string>
+    <string name="smart_collection_condition_hint">Conditions decide which titles belong to the collection. With no conditions, the collection holds the whole library.</string>
+    <string name="smart_collection_yes">Yes</string>
+    <string name="smart_collection_no">No</string>
+    <string name="smart_collection_no_sources">No sources are enabled, so a source condition can't be saved.</string>
+    <string name="smart_collection_days">days</string>
+    <string name="smart_collection_whole_library">Whole library</string>
+    <string name="reading_profiles">Reading profiles</string>
+    <string name="reading_profile_create">Create reading profile</string>
+    <string name="reading_profile_edit">Edit reading profile</string>
+    <string name="reading_profile_delete">Delete reading profile</string>
+    <string name="reading_profile_delete_confirm">Delete the profile \"%s\"? Titles using it will go back to the global settings.</string>
+    <string name="reading_profile_empty">No reading profiles yet. Create one to save reading settings you can reuse for each title.</string>
+    <string name="reading_profile_name_invalid">The profile name cannot be empty.</string>
+    <string name="reading_profile_hint">Settings left unset follow the global settings. A per-title reading mode still wins over the profile.</string>
+    <string name="reading_profile_reader_hint">Settings left unset follow the global settings. A per-title reading mode still wins over the profile. The other settings on this page change the global settings; tapping a reading mode makes a per-title setting.</string>
+    <string name="reading_profile_settings_invalid">Broken settings</string>
+    <string name="reading_profile_no_profile">No profile</string>
+    <string name="reading_profile_for_this_title">Reading profile for this title</string>
+    <string name="reading_profile_use_global">Follow global</string>
+    <string name="reading_profile_settings_summary">Reading mode, scale, and navigation per title</string>
+    <string name="reading_profile_crop_borders_webtoon">Crop borders (webtoon)</string>
+    <string name="reading_profile_viewer_nav_webtoon">Tap zones (webtoon)</string>
 </resources>

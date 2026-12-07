@@ -38,6 +38,7 @@ import bacabareng.icons.materialsymbols.rounded.FileDownloadOff
 import bacabareng.icons.materialsymbols.rounded.RemoveDone
 import bacabareng.icons.materialsymbols.roundedfilled.Bookmark
 import bacabareng.icons.materialsymbols.roundedfilled.Circle
+import bacabareng.icons.materialsymbols.roundedfilled.PlayArrow
 import bacabareng.presentation.core.components.material.DISABLED_ALPHA
 import bacabareng.presentation.core.components.material.SECONDARY_ALPHA
 import bacabareng.presentation.core.i18n.stringResource
@@ -207,6 +208,7 @@ private fun getSwipeAction(
             icon = when (downloadState) {
                 Download.State.NOT_DOWNLOADED, Download.State.ERROR -> MaterialSymbols.Rounded.Download
                 Download.State.QUEUE, Download.State.DOWNLOADING -> MaterialSymbols.Rounded.FileDownloadOff
+                Download.State.PAUSED -> MaterialSymbols.RoundedFilled.PlayArrow
                 Download.State.DOWNLOADED -> MaterialSymbols.Rounded.Delete
             },
             background = background,

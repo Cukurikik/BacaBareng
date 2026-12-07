@@ -12,11 +12,14 @@ import bacabareng.domain.download.service.DownloadPreferences
 import bacabareng.domain.manga.interactor.GetManga
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.source.service.SourceManager
+import bacabareng.domain.storage.service.StorageManager
 import bacabareng.i18n.MR
 import com.bacabareng.app.data.download.model.Download
 import com.bacabareng.app.source.Source
 import com.bacabareng.app.source.model.Page
 import com.bacabareng.app.source.online.HttpSource
+import com.bacabareng.app.util.storage.DiskUtil
+import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -32,6 +35,8 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import java.io.File
+import java.util.zip.ZipFile
 
 /**
  * This class is used to manage chapter downloads in the application. It must be instantiated once
@@ -43,6 +48,7 @@ import logcat.LogPriority
 class DownloadManager(
     private val context: Context,
     private val provider: DownloadProvider,
+    private val storageManager: StorageManager,
     private val cache: DownloadCache,
     private val getCategories: GetCategories,
     private val getManga: GetManga,
@@ -73,6 +79,99 @@ class DownloadManager(
      */
     suspend fun pauseDownloads() {
         downloader.pause()
+    }
+
+    /**
+     * Pauses one download, leaving the others running.
+     */
+    suspend fun pauseDownload(download: Download) {
+        downloader.pauseDownload(download)
+    }
+
+    /**
+     * Resumes a paused download, starting the downloader for it when needed.
+     */
+    suspend fun resumeDownload(download: Download) {
+        if (downloader.resumeDownload(download)) {
+            startDownloads()
+        }
+    }
+
+    /**
+     * Estimates the size of [downloads] against the free space on the download volume, from what
+     * is known on disk: page counts already fetched, bytes of partial downloads, and the mean page
+     * size of chapters of the same manga already downloaded. Chapters with nothing known are
+     * reported unknown, never guessed at.
+     */
+    suspend fun estimateDownloads(downloads: List<Download>): DownloadEstimate {
+        return withContext(Dispatchers.IO) {
+            val freeBytes = storageManager.getDownloadsDirectory()
+                ?.let { DiskUtil.getAvailableStorageSpace(it) }
+                ?.takeIf { it >= 0 }
+            val sizes = downloads.groupBy { it.manga.id }.flatMap { (_, mangaDownloads) ->
+                val first = mangaDownloads.first()
+                val mangaDir = provider.findMangaDir(first.manga.title, first.source)
+                val average = mangaDir?.let { sampleAveragePageBytes(it) }
+                mangaDownloads.map { download ->
+                    ChapterDownloadSize(
+                        pageCount = download.pages?.size,
+                        downloadedBytes = mangaDir?.let { dir ->
+                            val tmpName = provider.getChapterDirName(
+                                download.chapter.name,
+                                download.chapter.scanlator,
+                                download.chapter.url,
+                            ) + Downloader.TMP_DIR_SUFFIX
+                            dir.findFile(tmpName)?.let { totalBytes(it) } ?: 0
+                        } ?: 0,
+                        averagePageBytes = average,
+                    )
+                }
+            }
+            DownloadEstimator.estimate(sizes, freeBytes)
+        }
+    }
+
+    /**
+     * Mean size of one page of a manga, sampled from chapters already on disk: loose chapter
+     * directories contribute their image files, CBZ files their image entries. Null when nothing
+     * usable is on disk. Best effort: any read failure means "unknown", never a crash.
+     */
+    private fun sampleAveragePageBytes(mangaDir: UniFile): Long? {
+        return try {
+            var bytes = 0L
+            var pages = 0
+            for (entry in mangaDir.listFiles().orEmpty()) {
+                when {
+                    entry.isDirectory -> {
+                        for (file in entry.listFiles().orEmpty()) {
+                            if (file.isFile && ImageUtil.isImage(file.name)) {
+                                bytes += file.length()
+                                pages++
+                            }
+                        }
+                    }
+                    entry.isFile && entry.name?.endsWith(".cbz", ignoreCase = true) == true -> {
+                        val file = entry.uri.path?.let(::File)?.takeIf { it.isFile } ?: continue
+                        ZipFile(file).use { zip ->
+                            val imageEntries = zip.entries().asSequence()
+                                .count { ImageUtil.isImage(it.name) }
+                            if (imageEntries > 0) {
+                                bytes += file.length()
+                                pages += imageEntries
+                            }
+                        }
+                    }
+                }
+            }
+            if (pages > 0) bytes / pages else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun totalBytes(file: UniFile): Long {
+        if (file.isFile) return file.length()
+        return file.listFiles().orEmpty().sumOf { totalBytes(it) }
     }
 
     /**

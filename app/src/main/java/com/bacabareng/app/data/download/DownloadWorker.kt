@@ -87,11 +87,16 @@ class DownloadWorker(context: Context, workerParams: WorkerParameters) : Corouti
 
     private fun networkIssue(): String? {
         val state = applicationContext.activeNetworkState()
-        return when {
-            !state.isOnline -> applicationContext.getString(R.string.download_notifier_no_network)
-            downloadPreferences.downloadOnlyOverWifi.get() && !state.isWifi ->
-                applicationContext.getString(R.string.download_notifier_text_only_wifi)
-            else -> null
+        return when (
+            networkBlock(
+                isOnline = state.isOnline,
+                isWifi = state.isWifi,
+                downloadOnlyOverWifi = downloadPreferences.downloadOnlyOverWifi.get(),
+            )
+        ) {
+            NetworkBlock.NO_NETWORK -> applicationContext.getString(R.string.download_notifier_no_network)
+            NetworkBlock.WIFI_ONLY -> applicationContext.getString(R.string.download_notifier_text_only_wifi)
+            null -> null
         }
     }
 
@@ -112,5 +117,25 @@ class DownloadWorker(context: Context, workerParams: WorkerParameters) : Corouti
                 .asFlow()
                 .map { list -> list.count { it.state == WorkInfo.State.RUNNING } == 1 }
         }
+    }
+}
+
+/**
+ * Why a download cannot start on the current network, or null when it can.
+ */
+internal enum class NetworkBlock {
+    NO_NETWORK,
+    WIFI_ONLY,
+}
+
+/**
+ * The WiFi-only rule, pure so it is testable without Android: offline always blocks, and a
+ * metered connection blocks only when downloads are limited to WiFi.
+ */
+internal fun networkBlock(isOnline: Boolean, isWifi: Boolean, downloadOnlyOverWifi: Boolean): NetworkBlock? {
+    return when {
+        !isOnline -> NetworkBlock.NO_NETWORK
+        downloadOnlyOverWifi && !isWifi -> NetworkBlock.WIFI_ONLY
+        else -> null
     }
 }

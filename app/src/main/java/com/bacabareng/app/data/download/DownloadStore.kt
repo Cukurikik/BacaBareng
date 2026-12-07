@@ -56,6 +56,10 @@ class DownloadStore(
     fun remove(download: Download) {
         preferences.edit {
             remove(getKey(download))
+            val paused = getStringSet(PAUSED_CHAPTER_IDS_KEY, emptySet()).orEmpty()
+            if (download.chapter.id.toString() in paused) {
+                putStringSet(PAUSED_CHAPTER_IDS_KEY, paused - download.chapter.id.toString())
+            }
         }
     }
 
@@ -67,15 +71,52 @@ class DownloadStore(
     fun removeAll(downloads: List<Download>) {
         preferences.edit {
             downloads.forEach { remove(getKey(it)) }
+            // A canceled chapter must not come back paused on restart: its pause is gone with
+            // the queue entry, as in remove()
+            val removedIds = downloads.map { it.chapter.id.toString() }.toSet()
+            val paused = getStringSet(PAUSED_CHAPTER_IDS_KEY, emptySet()).orEmpty()
+            if (paused.any { it in removedIds }) {
+                putStringSet(PAUSED_CHAPTER_IDS_KEY, paused - removedIds)
+            }
         }
     }
 
     /**
-     * Removes all the downloads from the store.
+     * Removes all the downloads from the store. Paused chapter ids are kept: they describe
+     * chapters, not stored downloads, and are pruned when the queue is restored.
      */
     fun clear() {
+        val keys = preferences.all.keys.filter { it != PAUSED_CHAPTER_IDS_KEY }
         preferences.edit {
-            clear()
+            keys.forEach { remove(it) }
+        }
+    }
+
+    /**
+     * Marks [chapterId] as paused or resumed by the user. Kept in the same preferences file as
+     * the queue (not a database table), so a paused download survives an app restart.
+     */
+    fun setPaused(chapterId: Long, paused: Boolean) {
+        setPausedIds(
+            getPausedChapterIds().let { if (paused) it + chapterId else it - chapterId },
+        )
+    }
+
+    fun setPausedIds(chapterIds: Set<Long>) {
+        preferences.edit {
+            putStringSet(PAUSED_CHAPTER_IDS_KEY, chapterIds.map { it.toString() }.toSet())
+        }
+    }
+
+    fun getPausedChapterIds(): Set<Long> {
+        return preferences.getStringSet(PAUSED_CHAPTER_IDS_KEY, emptySet()).orEmpty()
+            .mapNotNull { it.toLongOrNull() }
+            .toSet()
+    }
+
+    fun clearPaused() {
+        preferences.edit {
+            remove(PAUSED_CHAPTER_IDS_KEY)
         }
     }
 
@@ -136,6 +177,10 @@ class DownloadStore(
         } catch (e: Exception) {
             null
         }
+    }
+
+    companion object {
+        private const val PAUSED_CHAPTER_IDS_KEY = "paused_chapter_ids"
     }
 }
 

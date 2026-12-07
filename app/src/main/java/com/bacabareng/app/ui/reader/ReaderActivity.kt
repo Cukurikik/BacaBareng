@@ -73,6 +73,10 @@ import bacabareng.core.common.i18n.pluralStringResource
 import bacabareng.core.common.i18n.stringResource
 import bacabareng.core.common.util.system.logcat
 import bacabareng.core.metro.metroGraph
+import bacabareng.domain.media.interactor.AssignReadingProfile
+import bacabareng.domain.media.interactor.GetAssignedReadingProfile
+import bacabareng.domain.media.interactor.GetReadingProfiles
+import bacabareng.domain.media.interactor.UnassignReadingProfile
 import bacabareng.i18n.MR
 import bacabareng.icons.custommaterialsymbols.CustomMaterialSymbols
 import bacabareng.icons.custommaterialsymbols.rounded.ReaderLeftToRight
@@ -152,9 +156,29 @@ class ReaderActivity : BaseActivity() {
 
     @Inject private lateinit var preferences: BasePreferences
 
+    @Inject private lateinit var getAssignedReadingProfile: GetAssignedReadingProfile
+
+    @Inject private lateinit var getReadingProfiles: GetReadingProfiles
+
+    @Inject private lateinit var assignReadingProfile: AssignReadingProfile
+
+    @Inject private lateinit var unassignReadingProfile: UnassignReadingProfile
+
     val viewModel by viewModels<ReaderViewModel> { graph.viewModelFactory }
     val settingsViewModel by viewModels<ReaderSettingsViewModel> {
-        viewModelFactory { initializer { ReaderSettingsViewModel(viewModel, readerPreferences, preferences) } }
+        viewModelFactory {
+            initializer {
+                ReaderSettingsViewModel(
+                    viewModel,
+                    readerPreferences,
+                    preferences,
+                    getAssignedReadingProfile,
+                    getReadingProfiles,
+                    assignReadingProfile,
+                    unassignReadingProfile,
+                )
+            }
+        }
     }
     private var assistUrl: String? = null
 

@@ -23,6 +23,12 @@ interface MangaRepository {
 
     suspend fun getLibraryManga(): List<LibraryManga>
 
+    /**
+     * The library rows for exactly [ids] (F03: the ids a smart-collection
+     * rule matched in SQL). An empty [ids] returns an empty list.
+     */
+    suspend fun getLibraryMangaByIds(ids: List<Long>): List<LibraryManga>
+
     fun getLibraryMangaAsFlow(): Flow<List<LibraryManga>>
 
     fun getFavoritesBySourceId(sourceId: Long): Flow<List<Manga>>

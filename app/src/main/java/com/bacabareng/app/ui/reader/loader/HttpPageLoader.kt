@@ -31,6 +31,7 @@ internal class HttpPageLoader(
     private val chapterCache: ChapterCache,
     private val appScope: CoroutineScope,
     private val canLoadAhead: () -> Boolean,
+    private val preloadPagesAhead: () -> Int,
     private val isBeingRead: () -> Boolean,
 ) : PageLoader() {
 
@@ -42,6 +43,10 @@ internal class HttpPageLoader(
     /** The page being read, which downloads are planned around. */
     @Volatile
     private var selectedIndex = -1
+
+    /** Whether the user is moving forward through the chapter; the preload order follows it. */
+    @Volatile
+    private var readingForward = true
 
     override var isLocal: Boolean = false
 
@@ -77,6 +82,9 @@ internal class HttpPageLoader(
     }
 
     override fun onPageSelected(page: ReaderPage) {
+        if (page.index != selectedIndex) {
+            readingForward = page.index > selectedIndex
+        }
         selectedIndex = page.index
         scope.launch {
             requeueIfNeeded(page)
@@ -204,22 +212,15 @@ internal class HttpPageLoader(
         onNewChunks: (List<List<ReaderPage>>) -> Unit = {},
     ) {
         val items = this
-        // When loading ahead isn't allowed, only the pages around the one being read load
-        val window = if (canLoadAhead()) items.indices else (index - 1)..(index + LIMITED_PAGES_AHEAD)
-        val chunks = buildList {
-            items.getOrNull(index)?.let(::add)
-            // Next before previous, as reading goes forward
-            items.getOrNull(index + 1)?.let(::add)
-            items.getOrNull(index - 1)?.let(::add)
-            // `items.lastIndex`, not the list being built, whose lastIndex is at most 2 here
-            if (index < items.lastIndex - 1) {
-                items.subList(index + 2, items.size).let(::addAll)
-            }
-            if (index > 1) {
-                items.subList(0, index - 1).reversed().let(::addAll)
-            }
-        }
-            .filter { it.index in window }
+        // The plan follows the reading direction and caps how far ahead pages load
+        val chunks = PagePreloadPlanner.plan(
+            pageCount = items.size,
+            selectedIndex = index,
+            forward = readingForward,
+            canLoadAhead = canLoadAhead(),
+            preloadPagesAhead = preloadPagesAhead(),
+        )
+            .mapNotNull { items.getOrNull(it) }
             .rollingChunked(chunkStartSize, chunkEndSize)
             .also(onNewChunks)
 
@@ -314,5 +315,3 @@ internal class HttpPageLoader(
         }
     }
 }
-
-private const val LIMITED_PAGES_AHEAD = 4

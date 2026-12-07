@@ -1,7 +1,11 @@
 package com.bacabareng.app.ui.download
 
+import android.text.format.Formatter
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenuItem
@@ -13,6 +17,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -37,8 +43,10 @@ import bacabareng.icons.materialsymbols.roundedfilled.Pause
 import bacabareng.icons.materialsymbols.roundedfilled.PlayArrow
 import bacabareng.presentation.core.components.Pill
 import bacabareng.presentation.core.components.material.Scaffold
+import bacabareng.presentation.core.components.material.padding
 import bacabareng.presentation.core.i18n.stringResource
 import bacabareng.presentation.core.screens.EmptyScreen
+import com.bacabareng.app.data.download.DownloadEstimate
 import com.bacabareng.presentation.components.AppBar
 import com.bacabareng.presentation.components.AppBarActions
 import com.bacabareng.presentation.components.DropdownMenu
@@ -53,6 +61,11 @@ fun DownloadQueueScreen() {
     val downloadList by viewModel.state.collectAsStateWithLifecycle()
     val downloadCount by remember {
         derivedStateOf { downloadList.sumOf { it.downloads.size } }
+    }
+    val estimate by viewModel.estimate.collectAsStateWithLifecycle()
+
+    LaunchedEffect(downloadList) {
+        viewModel.refreshEstimate()
     }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
@@ -223,16 +236,71 @@ fun DownloadQueueScreen() {
             return@Scaffold
         }
 
-        DownloadQueueList(
-            sections = downloadList,
-            lazyListState = rememberLazyListState(),
-            contentPadding = contentPadding,
-            onReorder = viewModel::reorder,
-            onMove = viewModel::move,
-            onMoveSeries = viewModel::moveSeries,
-            onCancel = { viewModel.cancel(listOf(it)) },
-            onCancelSeries = viewModel::cancelSeries,
-            modifier = Modifier.nestedScroll(nestedScrollConnection),
+        Column(modifier = Modifier.padding(contentPadding)) {
+            estimate?.let { DownloadEstimateBanner(it) }
+
+            DownloadQueueList(
+                sections = downloadList,
+                lazyListState = rememberLazyListState(),
+                contentPadding = PaddingValues(0.dp),
+                onReorder = viewModel::reorder,
+                onMove = viewModel::move,
+                onMoveSeries = viewModel::moveSeries,
+                onCancel = { viewModel.cancel(listOf(it)) },
+                onCancelSeries = viewModel::cancelSeries,
+                onPause = viewModel::pause,
+                onResume = viewModel::resume,
+                modifier = Modifier
+                    .weight(1f)
+                    .nestedScroll(nestedScrollConnection),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DownloadEstimateBanner(estimate: DownloadEstimate) {
+    val context = LocalContext.current
+    val freeText = estimate.freeBytes?.let { Formatter.formatFileSize(context, it) }
+        ?: stringResource(MR.strings.download_estimate_free_unknown)
+    val text = when {
+        estimate.fits == false && estimate.estimatedBytes != null -> stringResource(
+            MR.strings.download_estimate_no_space,
+            Formatter.formatFileSize(context, estimate.estimatedBytes),
+            freeText,
+        )
+        estimate.estimatedBytes != null && estimate.unknownChapterCount == 0 -> stringResource(
+            MR.strings.download_estimate_known,
+            Formatter.formatFileSize(context, estimate.estimatedBytes),
+            estimate.chapterCount,
+            freeText,
+        )
+        estimate.estimatedBytes != null -> stringResource(
+            MR.strings.download_estimate_partial,
+            Formatter.formatFileSize(context, estimate.estimatedBytes),
+            estimate.unknownChapterCount,
+            freeText,
+        )
+        else -> stringResource(
+            MR.strings.download_estimate_unknown,
+            estimate.chapterCount,
+            freeText,
         )
     }
+    Text(
+        text = text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = MaterialTheme.padding.small,
+                end = MaterialTheme.padding.small,
+                top = MaterialTheme.padding.small,
+            ),
+        color = if (estimate.fits == false) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        style = MaterialTheme.typography.bodySmall,
+    )
 }

@@ -32,6 +32,11 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - The Library now shows a "Continue Reading" card for the title you read most recently, and each title shows a reading progress bar.
 - Comic details show a reading progress card and chapter range chips (for example 151–200) for long series.
 - Updates can be filtered with chips at the top of the screen, and each update is now a card with a button to read it right away.
+- Smart Collections are here: build a collection from rules — status, source, genre, favorite, unread count, or how recently a title updated — and it always shows the matching titles from your library. A collection whose rules are broken says so instead of showing an empty list.
+- Reading Profiles are here: save a set of reading settings under a name — for example webtoon mode with wide margins for manhwa — and apply it to a title from the reader settings or from Settings → Reader → Reading profiles. A title's own reading mode still wins over its profile, and removing a profile (or the profile itself) returns the title to your global settings.
+- Downloads can now be paused and resumed one chapter at a time from the download queue or the chapter list, and a paused download stays paused after the app restarts.
+- The download queue now shows an estimated size and how much free space is left before a bulk download, and says so plainly when a chapter's size can't be known yet instead of guessing. A failed download now shows why it failed, including how many times it was retried.
+- Settings → Downloads has a new limit for how many chapters from one source download at the same time; the existing limits on sources and pages still apply.
 - History entries are now cards with a resume button.
 - The reader has quick controls for reading direction, brightness, and night mode above the bottom bar.
 - Settings are grouped (Display & Reader, Library & Content, Browse & Data, Security & Advanced, About) with a storage summary card at the top.
@@ -66,6 +71,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - The night reading look now follows the BacaBareng design, with matching violet and gold colours.
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Load ahead only in the chapter being read so it loads sooner, and download an adjacent chapter's pages only near it ([@AntsyLich](https://github.com/AntsyLich))
+- The reader now prepares the next pages in the direction you're reading, and you can choose how many pages ahead it prepares in Settings → Reader.
 - Scroll smoothly with the mouse wheel in long strip, instead of jumping with each notch ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll smoothly with the volume and arrow keys in long strip, and keep scrolling while one is held ([@AntsyLich](https://github.com/AntsyLich))
 
@@ -90,6 +96,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Fix Komga tracker not finding entries when the Komga source uses an API key ([@hazptr](https://github.com/hazptr)) ([#4314](https://github.com/mihonapp/mihon/pull/4314))
 - Fix Komga tracking breaking after the Komga server address changes ([@hazptr](https://github.com/hazptr)) ([#4314](https://github.com/mihonapp/mihon/pull/4314))
 - Fix the app crashing on launch instead of opening.
+- Fix a reading profile with damaged settings crashing the profile list and the editor; it now falls back to the global settings instead. Saving a profile with damaged settings now says the settings are broken instead of saying the name is empty.
 
 ## [v0.21.3] - 2026-10-26
 ### Added

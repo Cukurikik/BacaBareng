@@ -116,6 +116,25 @@ class CollectionRuleDefinitionTest {
     }
 
     @Test
+    fun `a genre value with surrounding spaces parses trimmed like the editor`() {
+        CollectionRuleParser.parse(
+            """{"v":1,"all":[{"field":"genre","op":"=","value":"  Action  "}]}""",
+        )?.all shouldBe listOf(
+            CollectionRulePredicate(RuleField.GENRE, RuleOperator.EQ, RuleValue.TextValue("Action")),
+        )
+    }
+
+    @Test
+    fun `toJson always writes the current version`() {
+        val definition = CollectionRuleDefinition(version = 99, all = emptyList(), any = emptyList())
+        CollectionRuleParser.parse(definition.toJson()) shouldBe CollectionRuleDefinition(
+            version = CollectionRuleParser.CURRENT_VERSION,
+            all = emptyList(),
+            any = emptyList(),
+        )
+    }
+
+    @Test
     fun `parser version is 1`() {
         CollectionRuleParser.CURRENT_VERSION shouldBe 1
     }

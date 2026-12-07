@@ -77,4 +77,7 @@
         <item quantity="one">%1$d detik per layar</item>
         <item quantity="other">%1$d detik per layar</item>
     </plurals>
+    <plurals name="num_smart_collection_conditions">
+        <item quantity="other">%d kondisi</item>
+    </plurals>
 </resources>
