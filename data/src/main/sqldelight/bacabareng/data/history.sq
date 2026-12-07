@@ -43,7 +43,7 @@ SET read_at = NULL,
     row_version = row_version + 1,
     updated_at = :updatedAt,
     updated_by = :updatedBy
-WHERE manga_id = :mangaId;
+WHERE manga_id = :mangaId AND read_at IS NOT NULL;
 
 removeAllHistory:
 DELETE FROM history;
@@ -67,3 +67,21 @@ ON CONFLICT(chapter_id) DO UPDATE SET
 getReadDuration:
 SELECT coalesce(sum(read_duration), 0)
 FROM history;
+
+-- F07: read the history row + version before an upsert/reset, so the
+-- repository can skip a no-op write (m5) and mint the outbox op_id from
+-- the real new version.
+getByChapterId:
+SELECT id, read_at, read_duration, row_version
+FROM history
+WHERE chapter_id = :chapterId;
+
+getStateById:
+SELECT chapter_id, read_at, row_version
+FROM history
+WHERE id = :id;
+
+getResettableByMangaId:
+SELECT id, chapter_id, row_version
+FROM history
+WHERE manga_id = :mangaId AND read_at IS NOT NULL;

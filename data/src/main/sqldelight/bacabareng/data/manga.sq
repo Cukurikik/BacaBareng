@@ -275,10 +275,15 @@ UPDATE manga SET
     remote_artist = coalesce(:remoteArtist, remote_artist),
     remote_description = coalesce(:remoteDescription, remote_description),
     remote_genre = coalesce(:remoteGenre, remote_genre),
-    remote_status = :remoteStatus,
+    -- 0 is SManga.UNKNOWN ("the source does not know"), not a status the
+    -- source asserted: it must never wipe a status the library already has
+    -- (F10: an empty/unknown source field is not a deletion).
+    remote_status = coalesce(nullif(:remoteStatus, 0), remote_status),
     remote_cover = coalesce(:remoteCover, remote_cover),
     remote_update_strategy = :remoteUpdateStrategy,
-    remote_memo = :remoteMemo,
+    -- An empty memo means "the source said nothing", not "forget what the
+    -- previous refresh recorded": only a non-empty memo replaces the stored one.
+    remote_memo = CASE WHEN :updateMemo THEN :remoteMemo ELSE remote_memo END,
     state_cover_last_modified = coalesce(:stateCoverLastModified, state_cover_last_modified),
     state_initialized = :stateInitialized
 WHERE id = :id;
@@ -359,3 +364,19 @@ WHERE remote_genre IS NOT NULL AND remote_genre != ''
 AND id NOT IN (SELECT manga_id FROM manga_genre)
 ORDER BY id
 LIMIT :limit;
+
+-- F07: read the user-state + version before a partial update, so the
+-- repository can skip a no-op write (m5: a write that changes nothing
+-- bumps nothing and writes no outbox row).
+getUserStateById:
+SELECT user_favorite_at, user_notes, user_reader_flags, user_chapter_flags, row_version
+FROM manga
+WHERE id = :id;
+
+-- F07: ids (with versions) for the bulk viewer-flags reset, so each reset
+-- row gets its outbox row with the new version. Same predicate as
+-- resetViewerFlags, read in the same transaction.
+getIdsWithViewerFlags:
+SELECT id, row_version
+FROM manga
+WHERE user_reader_flags != 0;

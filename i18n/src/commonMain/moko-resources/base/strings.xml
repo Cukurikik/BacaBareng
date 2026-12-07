@@ -133,6 +133,17 @@
     <string name="pref_remove_after_marked_as_read">Setelah secara manual ditandai telah dibaca</string>
     <string name="pref_remove_after_read">Otomatis hapus setelah dibaca</string>
     <string name="disabled">Tidak Aktif</string>
+    <string name="discover">Discover</string>
+    <string name="discover_reason_genre">Karena kamu membaca %1$s</string>
+    <string name="discover_shared_genres">Genre sama: %1$s</string>
+    <string name="discover_reason_popular">Baru diperbarui di %1$s</string>
+    <string name="discover_fallback_note">Tanpa riwayat baca, yang ditampilkan adalah judul yang baru diperbarui dari tiap sumber — bukan peringkat popularitas.</string>
+    <string name="discover_empty">Belum ada rekomendasi. Tambahkan judul ke pustaka atau baca beberapa chapter dulu.</string>
+    <string name="discover_disabled">Discover dimatikan. Nyalakan lagi untuk melihat rekomendasi dari riwayat bacamu.</string>
+    <string name="discover_turn_off">Matikan Discover</string>
+    <string name="discover_turn_on">Nyalakan Discover</string>
+    <string name="pref_discover_enabled">Tampilkan Discover</string>
+    <string name="pref_discover_enabled_summary">Rekomendasi dari riwayat baca, dihitung di perangkat</string>
     <string name="last_read_chapter">Bab terakhir yang dibaca</string>
     <string name="second_to_last">Bab kedua dari terakhir dibaca</string>
     <string name="third_to_last">Chapter ketiga dari terakhir dibaca</string>

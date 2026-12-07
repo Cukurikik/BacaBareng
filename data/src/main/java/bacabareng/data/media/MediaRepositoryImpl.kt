@@ -174,6 +174,28 @@ class MediaRepositoryImpl(
             }
     }
 
+    override suspend fun getLinkedMedia(id: MediaId): List<MediaId> {
+        // Same filter as isSameWork: the relation type must be
+        // same_work and the link must be verified. Both directions are
+        // read — LinkMangaToSeries stores manga -> series, but a link
+        // written the other way round is the same link.
+        val outgoing = database.media_relationQueries
+            .getFromEntity(id.kind.code, id.localId)
+            .awaitAsList()
+            .filter { it.relation_type == "same_work" && it.verified_at != null }
+            .mapNotNull { row ->
+                MediaKind.fromCode(row.to_kind)?.let { MediaId(it, row.to_local_id) }
+            }
+        val incoming = database.media_relationQueries
+            .getToEntity(id.kind.code, id.localId)
+            .awaitAsList()
+            .filter { it.relation_type == "same_work" && it.verified_at != null }
+            .mapNotNull { row ->
+                MediaKind.fromCode(row.from_kind)?.let { MediaId(it, row.from_local_id) }
+            }
+        return (outgoing + incoming).distinct()
+    }
+
     override suspend fun isSameWork(first: MediaId, second: MediaId): Boolean {
         if (MediaMerger.isSameWorkByMapping(getExternalIds(first), getExternalIds(second))) {
             return true

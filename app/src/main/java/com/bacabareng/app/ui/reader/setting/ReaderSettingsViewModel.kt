@@ -80,9 +80,6 @@ class ReaderSettingsViewModel(
 
     init {
         viewModelScope.launch {
-            availableProfiles.value = runCatching { getReadingProfiles.await() }.getOrDefault(emptyList())
-        }
-        viewModelScope.launch {
             mangaFlow.collect { manga ->
                 refreshAssignedProfile(manga?.id)
             }
@@ -106,7 +103,22 @@ class ReaderSettingsViewModel(
         }
     }
 
+    /**
+     * Re-reads the profile list and the open title's assignment, for a
+     * return to the reader after profiles were edited or deleted in
+     * Settings (F05 M6). Both were previously loaded once per reader
+     * session, so an edit made while the reader was open only showed up
+     * when another title was opened.
+     */
+    fun refreshProfiles() {
+        viewModelScope.launch { refreshAssignedProfile(mangaFlow.value?.id) }
+    }
+
     private suspend fun refreshAssignedProfile(mangaId: Long?) {
+        // The list is re-read together with the assignment, so a profile
+        // created or deleted while the reader is open is there the next
+        // time a title opens or the reader comes back to the foreground.
+        availableProfiles.value = runCatching { getReadingProfiles.await() }.getOrDefault(emptyList())
         if (mangaId == null) {
             assignedProfileId.value = null
             assignedProfileSettings.value = null

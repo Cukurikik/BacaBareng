@@ -14,6 +14,17 @@ object SensitiveHeaders {
 }
 
 /**
+ * Query parameters whose values must never reach a log (S6). TMDB v3 sends
+ * its API key as `?api_key=` — the key is in the URL by the provider's own
+ * design, so the logger strips it here instead of trusting every caller.
+ */
+private val sensitiveQueryParamRegex =
+    Regex("([?&](?:api_key|access_token)=)[^&]*")
+
+fun redactSensitiveQueryParams(url: String): String =
+    sensitiveQueryParamRegex.replace(url, "$1[REDACTED]")
+
+/**
  * Logs one line per request and one per response, with sensitive header values redacted.
  * No body is ever logged: bodies may carry tokens, and request URLs must stay secret-free (S6).
  */
@@ -23,9 +34,9 @@ class ProviderLoggingInterceptor(private val log: (String) -> Unit) : Intercepto
         val headers = request.headers.joinToString(", ") { (name, value) ->
             "$name: ${SensitiveHeaders.redactedValue(name, value)}"
         }
-        log("${request.method} ${request.url} [$headers]")
+        log("${request.method} ${redactSensitiveQueryParams(request.url.toString())} [$headers]")
         val response = chain.proceed(request)
-        log("${request.method} ${request.url} -> ${response.code}")
+        log("${request.method} ${redactSensitiveQueryParams(request.url.toString())} -> ${response.code}")
         return response
     }
 }

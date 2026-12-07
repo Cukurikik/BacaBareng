@@ -39,6 +39,11 @@ import bacabareng.domain.manga.interactor.SetMangaChapterFlags
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaWithChapterCount
 import bacabareng.domain.manga.model.applyFilter
+import bacabareng.domain.media.interactor.AssignReadingProfile
+import bacabareng.domain.media.interactor.GetAssignedReadingProfile
+import bacabareng.domain.media.interactor.GetReadingProfiles
+import bacabareng.domain.media.interactor.UnassignReadingProfile
+import bacabareng.domain.media.model.ReadingProfile
 import bacabareng.domain.source.interactor.UpdateMangaFromRemote
 import bacabareng.domain.source.service.SourceManager
 import bacabareng.domain.track.interactor.GetTracks
@@ -137,6 +142,10 @@ class MangaViewModel(
     private val updateManga: UpdateManga,
     private val getCategories: GetCategories,
     private val getTracks: GetTracks,
+    private val getReadingProfiles: GetReadingProfiles,
+    private val getAssignedReadingProfile: GetAssignedReadingProfile,
+    private val assignReadingProfile: AssignReadingProfile,
+    private val unassignReadingProfile: UnassignReadingProfile,
     private val addTracks: AddTracks,
     private val setMangaCategories: SetMangaCategories,
     private val filterChaptersForDownload: FilterChaptersForDownload,
@@ -1093,6 +1102,15 @@ class MangaViewModel(
         data object RemoveFromLibrary : Dialog
         data object SettingsSheet : Dialog
         data object FullCover : Dialog
+
+        /**
+         * The reading-profile picker for this title: the profiles that
+         * exist now and the id assigned to this title, if any.
+         */
+        data class ReadingProfilePicker(
+            val profiles: List<ReadingProfile>,
+            val assignedProfileId: Long?,
+        ) : Dialog
     }
 
     fun dismissDialog() {
@@ -1105,6 +1123,36 @@ class MangaViewModel(
 
     fun showSettingsDialog() {
         dialog.value = Dialog.SettingsSheet
+    }
+
+    /**
+     * Opens the reading-profile picker for this title, with the profiles
+     * and the assignment as they are now — not as they were when the
+     * screen opened, so a profile created in Settings meanwhile is there.
+     */
+    fun showReadingProfileDialog() {
+        viewModelScope.launch {
+            val profiles = runCatching { getReadingProfiles.await() }.getOrDefault(emptyList())
+            val assignedProfileId = getAssignedReadingProfile.await("manga", mangaId)?.id
+            dialog.value = Dialog.ReadingProfilePicker(profiles, assignedProfileId)
+        }
+    }
+
+    /**
+     * Assigns a profile to this title, or removes its profile when
+     * [profileId] is null. The dialog closes only on success: a failed
+     * pick (the profile was deleted meanwhile) leaves it open instead of
+     * pretending the title now reads with that profile.
+     */
+    fun assignReadingProfile(profileId: Long?) {
+        viewModelScope.launch {
+            val succeeded = if (profileId == null) {
+                unassignReadingProfile.await("manga", mangaId) is UnassignReadingProfile.Result.Success
+            } else {
+                assignReadingProfile.await("manga", mangaId, profileId) is AssignReadingProfile.Result.Success
+            }
+            if (succeeded) dialog.value = null
+        }
     }
 
     fun showCoverDialog() {

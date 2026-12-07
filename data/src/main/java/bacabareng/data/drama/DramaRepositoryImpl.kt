@@ -5,6 +5,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import bacabareng.data.Database
 import bacabareng.data.subscribeToOne
+import bacabareng.data.sync.SyncOutboxPayload
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.drama.model.DramaEpisode
 import bacabareng.domain.drama.model.DramaSeason
 import bacabareng.domain.drama.model.DramaShow
@@ -27,6 +29,7 @@ import kotlin.time.Instant
 @ContributesBinding(AppScope::class)
 class DramaRepositoryImpl(
     private val database: Database,
+    private val writer: SyncOutboxWriter,
 ) : DramaRepository {
 
     override suspend fun getShowById(id: Long): DramaShow {
@@ -99,7 +102,7 @@ class DramaRepositoryImpl(
                 stateInitialized = true,
                 updatedAt = now,
                 rowVersion = 1,
-                updatedBy = null,
+                updatedBy = writer.deviceId,
             ).executeAsOne()
             // §4.3.2a: every show gets an implicit season in the same transaction.
             database.drama_seasonQueries.insertReturningId(
@@ -113,7 +116,7 @@ class DramaRepositoryImpl(
                 remoteMemo = remoteMemo,
                 updatedAt = now,
                 rowVersion = 1,
-                updatedBy = null,
+                updatedBy = writer.deviceId,
             ).executeAsOne()
             // The main title is mirrored into media_title (§3.5).
             database.media_titleQueries.upsert(
@@ -152,7 +155,7 @@ class DramaRepositoryImpl(
             remoteMemo = remoteMemo,
             updatedAt = Clock.System.now(),
             rowVersion = 1,
-            updatedBy = null,
+            updatedBy = writer.deviceId,
         ).executeAsOne()
     }
 
@@ -197,72 +200,96 @@ class DramaRepositoryImpl(
             userRewatchCount = rewatchCount.toLong(),
             updatedAt = Clock.System.now(),
             rowVersion = 1,
-            updatedBy = null,
+            updatedBy = writer.deviceId,
         ).executeAsOne()
     }
 
     override suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?) {
         val now = Clock.System.now()
         database.transaction {
+            val episode = database.drama_episodeQueries.getById(episodeId, DramaMapper::mapEpisode)
+                .executeAsOne()
+            if (episode.watched == watched && episode.watchedAt == watchedAt) return@transaction
             database.drama_episodeQueries.markWatched(
                 userWatched = watched,
                 userWatchedAt = watchedAt,
                 updatedAt = now,
-                updatedBy = null,
+                updatedBy = writer.deviceId,
                 id = episodeId,
             )
-            val showId = database.drama_episodeQueries.getById(episodeId, DramaMapper::mapEpisode)
-                .executeAsOne().seriesId
-            reevaluateStatus(showId, now)
+            writer.record(
+                entityKind = "drama_episode",
+                entityId = episodeId,
+                opType = "upsert",
+                payloadJson = SyncOutboxPayload.episodeWatched(
+                    watched = watched,
+                    watchedAt = if (watchedAt != episode.watchedAt) watchedAt else null,
+                    watchedAtChanged = watchedAt != episode.watchedAt,
+                ),
+                newRowVersion = episode.rowVersion + 1,
+                now = now,
+            )
+            reevaluateStatus(episode.seriesId, now)
         }
     }
 
     override suspend fun setUserStatus(showId: Long, status: WatchStatus): WatchStatus {
         val now = Clock.System.now()
-        val show = getShowById(showId)
-        if (status == WatchStatus.COMPLETED) {
-            val watched = database.drama_episodeQueries.countRegularWatched(showId).awaitAsOne()
-            if (!CompletionRule.isCompleted(show.remoteEpisodeCount, watched)) {
-                return show.status
+        // The snapshot is read inside the transaction (M1): two writers
+        // reading the same row_version outside it would mint the same
+        // op_id and the second insertOp would fail UNIQUE.
+        return database.transactionWithResult {
+            val show = getShowById(showId)
+            if (status == WatchStatus.COMPLETED) {
+                val watched = database.drama_episodeQueries.countRegularWatched(showId).awaitAsOne()
+                if (!CompletionRule.isCompleted(show.remoteEpisodeCount, watched)) {
+                    return@transactionWithResult show.status
+                }
             }
+            val finishedAt = when (status) {
+                WatchStatus.COMPLETED -> now
+                WatchStatus.WATCHING -> if (show.status == WatchStatus.COMPLETED) null else show.finishedAt
+                else -> show.finishedAt
+            }
+            if (status == show.status && finishedAt == show.finishedAt) {
+                return@transactionWithResult show.status
+            }
+            updateShowStatus(show, status, finishedAt, now)
+            status
         }
-        val finishedAt = when (status) {
-            WatchStatus.COMPLETED -> now
-            WatchStatus.WATCHING -> if (show.status == WatchStatus.COMPLETED) null else show.finishedAt
-            else -> show.finishedAt
-        }
-        database.drama_showQueries.updateUserState(
-            userFavoriteAt = show.favoriteAt,
-            userNotes = show.notes,
-            userStatus = status.value.toLong(),
-            userScore = show.score,
-            userStartedAt = show.startedAt,
-            userFinishedAt = finishedAt,
-            userRewatchCount = show.rewatchCount.toLong(),
-            userNotifyAiring = show.notifyAiring,
-            updatedAt = now,
-            updatedBy = null,
-            id = showId,
-        )
-        return status
     }
 
     override suspend fun setFavorite(showId: Long, favoriteAt: Instant?) {
         val now = Clock.System.now()
-        val show = getShowById(showId)
-        database.drama_showQueries.updateUserState(
-            userFavoriteAt = favoriteAt,
-            userNotes = show.notes,
-            userStatus = show.status.value.toLong(),
-            userScore = show.score,
-            userStartedAt = show.startedAt,
-            userFinishedAt = show.finishedAt,
-            userRewatchCount = show.rewatchCount.toLong(),
-            userNotifyAiring = show.notifyAiring,
-            updatedAt = now,
-            updatedBy = null,
-            id = showId,
-        )
+        // Same M1 read-inside-transaction as setUserStatus above.
+        database.transaction {
+            val show = getShowById(showId)
+            if (favoriteAt == show.favoriteAt) return@transaction
+            database.drama_showQueries.updateUserState(
+                userFavoriteAt = favoriteAt,
+                userNotes = show.notes,
+                userStatus = show.status.value.toLong(),
+                userScore = show.score,
+                userStartedAt = show.startedAt,
+                userFinishedAt = show.finishedAt,
+                userRewatchCount = show.rewatchCount.toLong(),
+                userNotifyAiring = show.notifyAiring,
+                updatedAt = now,
+                updatedBy = writer.deviceId,
+                id = showId,
+            )
+            writer.record(
+                entityKind = "drama_show",
+                entityId = showId,
+                opType = "upsert",
+                payloadJson = SyncOutboxPayload.seriesFavorite(
+                    favoriteAt = favoriteAt,
+                    favoriteAtChanged = true,
+                ),
+                newRowVersion = show.rowVersion + 1,
+                now = now,
+            )
+        }
     }
 
     override suspend fun getLibrary(): List<DramaShow> {
@@ -274,23 +301,58 @@ class DramaRepositoryImpl(
     }
 
     override suspend fun upsertTrack(track: DramaTrack) {
-        database.drama_trackQueries.upsert(
-            seriesId = track.seriesId,
-            trackerId = track.trackerId,
-            remoteId = track.remoteId,
-            remoteUrl = track.remoteUrl,
-            libraryId = track.libraryId,
-            title = track.title,
-            status = track.status.toLong(),
-            score = track.score,
-            lastEpisodeText = track.lastEpisodeText,
-            episodesWatched = track.episodesWatched.toLong(),
-            startDate = track.startDate,
-            finishDate = track.finishDate,
-            private = track.private,
-            updatedAt = Clock.System.now(),
-            updatedBy = null,
-        )
+        val now = Clock.System.now()
+        database.transaction {
+            val current = database.drama_trackQueries.getBySeriesId(track.seriesId, DramaMapper::mapTrack)
+                .awaitAsList().singleOrNull { it.trackerId == track.trackerId }
+            // The upsert overwrites every user-state field, so an identical
+            // re-upsert is a no-op (m5).
+            if (current != null && sameTrackState(current, track)) return@transaction
+            database.drama_trackQueries.upsert(
+                seriesId = track.seriesId,
+                trackerId = track.trackerId,
+                remoteId = track.remoteId,
+                remoteUrl = track.remoteUrl,
+                libraryId = track.libraryId,
+                title = track.title,
+                status = track.status.toLong(),
+                score = track.score,
+                lastEpisodeText = track.lastEpisodeText,
+                episodesWatched = track.episodesWatched.toLong(),
+                startDate = track.startDate,
+                finishDate = track.finishDate,
+                private = track.private,
+                updatedAt = now,
+                updatedBy = writer.deviceId,
+            )
+            val stored = database.drama_trackQueries.getBySeriesId(track.seriesId, DramaMapper::mapTrack)
+                .awaitAsList().single { it.trackerId == track.trackerId }
+            writer.record(
+                entityKind = "drama_track",
+                // The surrogate row id: op_ids only need to be unique per
+                // writing device. The receiver resolves the row by the
+                // natural key (series_id, tracker_id) in the payload.
+                entityId = stored.id,
+                opType = "upsert",
+                payloadJson = SyncOutboxPayload.mediaTrack(
+                    seriesId = track.seriesId,
+                    trackerId = track.trackerId,
+                    remoteId = track.remoteId,
+                    remoteUrl = track.remoteUrl,
+                    libraryId = track.libraryId,
+                    title = track.title,
+                    status = track.status.toLong(),
+                    score = track.score,
+                    lastEpisodeText = track.lastEpisodeText,
+                    episodesWatched = track.episodesWatched.toLong(),
+                    startDate = track.startDate,
+                    finishDate = track.finishDate,
+                    private = track.private,
+                ),
+                newRowVersion = stored.rowVersion,
+                now = now,
+            )
+        }
     }
 
     override suspend fun deleteShow(showId: Long) {
@@ -305,35 +367,11 @@ class DramaRepositoryImpl(
         val completedNow = CompletionRule.isCompleted(show.remoteEpisodeCount, watched)
         when {
             effective != show.status -> {
-                database.drama_showQueries.updateUserState(
-                    userFavoriteAt = show.favoriteAt,
-                    userNotes = show.notes,
-                    userStatus = effective.value.toLong(),
-                    userScore = show.score,
-                    userStartedAt = show.startedAt,
-                    userFinishedAt = null,
-                    userRewatchCount = show.rewatchCount.toLong(),
-                    userNotifyAiring = show.notifyAiring,
-                    updatedAt = now,
-                    updatedBy = null,
-                    id = showId,
-                )
+                updateShowStatus(show, effective, null, now)
                 insertStatusChangeEvent(showId, show.status, effective, "episode_count_corrected", now)
             }
             completedNow && show.status == WatchStatus.WATCHING -> {
-                database.drama_showQueries.updateUserState(
-                    userFavoriteAt = show.favoriteAt,
-                    userNotes = show.notes,
-                    userStatus = WatchStatus.COMPLETED.value.toLong(),
-                    userScore = show.score,
-                    userStartedAt = show.startedAt,
-                    userFinishedAt = now,
-                    userRewatchCount = show.rewatchCount.toLong(),
-                    userNotifyAiring = show.notifyAiring,
-                    updatedAt = now,
-                    updatedBy = null,
-                    id = showId,
-                )
+                updateShowStatus(show, WatchStatus.COMPLETED, now, now)
                 insertStatusChangeEvent(showId, show.status, WatchStatus.COMPLETED, "all_episodes_watched", now)
             }
             // §4.5: the first watched episode promotes a fresh show to
@@ -341,22 +379,69 @@ class DramaRepositoryImpl(
             // completes outright instead of stopping at WATCHING.
             watched > 0 && (show.status == WatchStatus.NONE || show.status == WatchStatus.PLAN_TO_WATCH) -> {
                 val target = if (completedNow) WatchStatus.COMPLETED else WatchStatus.WATCHING
-                database.drama_showQueries.updateUserState(
-                    userFavoriteAt = show.favoriteAt,
-                    userNotes = show.notes,
-                    userStatus = target.value.toLong(),
-                    userScore = show.score,
-                    userStartedAt = show.startedAt,
-                    userFinishedAt = if (target == WatchStatus.COMPLETED) now else show.finishedAt,
-                    userRewatchCount = show.rewatchCount.toLong(),
-                    userNotifyAiring = show.notifyAiring,
-                    updatedAt = now,
-                    updatedBy = null,
-                    id = showId,
+                updateShowStatus(
+                    show,
+                    target,
+                    if (target == WatchStatus.COMPLETED) now else show.finishedAt,
+                    now,
                 )
                 insertStatusChangeEvent(showId, show.status, target, "first_episode_watched", now)
             }
         }
+    }
+
+    /**
+     * Writes a show user-state change and its outbox row in the caller's
+     * transaction. The payload carries only the status (which always
+     * changes here) and the finished time when it moves. The show
+     * snapshot must be read inside the caller's transaction (M1): a
+     * pre-transaction snapshot can mint a duplicate op_id.
+     */
+    private suspend fun updateShowStatus(
+        show: DramaShow,
+        status: WatchStatus,
+        finishedAt: Instant?,
+        now: Instant,
+    ) {
+        database.drama_showQueries.updateUserState(
+            userFavoriteAt = show.favoriteAt,
+            userNotes = show.notes,
+            userStatus = status.value.toLong(),
+            userScore = show.score,
+            userStartedAt = show.startedAt,
+            userFinishedAt = finishedAt,
+            userRewatchCount = show.rewatchCount.toLong(),
+            userNotifyAiring = show.notifyAiring,
+            updatedAt = now,
+            updatedBy = writer.deviceId,
+            id = show.id,
+        )
+        writer.record(
+            entityKind = "drama_show",
+            entityId = show.id,
+            opType = "upsert",
+            payloadJson = SyncOutboxPayload.seriesStatus(
+                status = status.value.toLong(),
+                finishedAt = if (finishedAt != show.finishedAt) finishedAt else null,
+                finishedAtChanged = finishedAt != show.finishedAt,
+            ),
+            newRowVersion = show.rowVersion + 1,
+            now = now,
+        )
+    }
+
+    private fun sameTrackState(current: DramaTrack, track: DramaTrack): Boolean {
+        return current.remoteId == track.remoteId &&
+            current.remoteUrl == track.remoteUrl &&
+            current.libraryId == track.libraryId &&
+            current.title == track.title &&
+            current.status == track.status &&
+            current.score == track.score &&
+            current.lastEpisodeText == track.lastEpisodeText &&
+            current.episodesWatched == track.episodesWatched &&
+            current.startDate == track.startDate &&
+            current.finishDate == track.finishDate &&
+            current.private == track.private
     }
 
     /**
@@ -380,7 +465,7 @@ class DramaRepositoryImpl(
             localId = showId,
             detailJson = """{"from":"${from.name.lowercase()}","to":"${to.name.lowercase()}","reason":"$reason"}""",
             occurredAt = now,
-            deviceId = null,
+            deviceId = writer.deviceId,
             syncOpId = null,
         ).executeAsOneOrNull()
     }

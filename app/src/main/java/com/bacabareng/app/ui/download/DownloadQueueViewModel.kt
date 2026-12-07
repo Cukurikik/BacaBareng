@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -43,6 +44,23 @@ class DownloadQueueViewModel(
 
     private val _estimate = MutableStateFlow<DownloadEstimate?>(null)
     val estimate = _estimate.asStateFlow()
+
+    init {
+        // The banner is an estimate, and it goes stale while a download
+        // runs: page lists are fetched (page counts become known),
+        // chapters finish and leave the queue, and pauses and resumes
+        // change what is left. The screen already refreshes when the
+        // queue list itself changes; status changes are the other half —
+        // a pause, resume, error, or finish that leaves the list
+        // untouched. A page list fetched mid-download still does not
+        // refresh the banner until the next status change; that residual
+        // staleness is documented in stage5-completion-leftovers.md.
+        viewModelScope.launch {
+            downloadManager.statusFlow().collectLatest {
+                _estimate.value = downloadManager.estimateDownloads(downloadManager.queueState.value)
+            }
+        }
+    }
 
     /**
      * Recomputes the size estimate for the queued downloads from what is on disk.

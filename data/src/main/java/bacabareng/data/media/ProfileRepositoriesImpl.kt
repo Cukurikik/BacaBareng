@@ -4,6 +4,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import bacabareng.data.Database
+import bacabareng.data.sync.SyncOutboxPayload
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.media.model.CollectionRule
 import bacabareng.domain.media.model.CollectionRuleDefinition
 import bacabareng.domain.media.model.CollectionRuleParser
@@ -28,6 +30,7 @@ import kotlin.time.Instant
 @ContributesBinding(AppScope::class)
 class CollectionRuleRepositoryImpl(
     private val database: Database,
+    private val writer: SyncOutboxWriter,
 ) : CollectionRuleRepository {
 
     override suspend fun getAll(): List<CollectionRule> {
@@ -56,7 +59,7 @@ class CollectionRuleRepositoryImpl(
             sortOrder = sortOrder.toLong(),
             createdAt = createdAt,
             updatedAt = null,
-            updatedBy = null,
+            updatedBy = writer.deviceId,
         ).executeAsOne()
     }
 
@@ -70,18 +73,46 @@ class CollectionRuleRepositoryImpl(
         sortOrder: Int,
         updatedAt: Instant,
     ) {
-        // updated_by stays null: the data module cannot see installationId
-        // (Stage 3 precedent, still open as M2).
-        database.collection_ruleQueries.updateRule(
-            name = name,
-            ruleJson = ruleJson,
-            ruleVersion = ruleVersion.toLong(),
-            isDynamic = isDynamic,
-            sortOrder = sortOrder.toLong(),
-            updatedAt = updatedAt,
-            updatedBy = null,
-            id = id,
-        )
+        database.transaction {
+            val current = getById(id)
+            // The query bumps the version unconditionally, so an identical
+            // re-update is skipped here instead (m5).
+            if (current != null &&
+                current.name == name &&
+                current.ruleJson == ruleJson &&
+                current.ruleVersion == ruleVersion &&
+                current.isDynamic == isDynamic &&
+                current.sortOrder == sortOrder
+            ) {
+                return@transaction
+            }
+            database.collection_ruleQueries.updateRule(
+                name = name,
+                ruleJson = ruleJson,
+                ruleVersion = ruleVersion.toLong(),
+                isDynamic = isDynamic,
+                sortOrder = sortOrder.toLong(),
+                updatedAt = updatedAt,
+                updatedBy = writer.deviceId,
+                id = id,
+            )
+            if (current != null) {
+                writer.record(
+                    entityKind = "collection_rule",
+                    entityId = id,
+                    opType = "upsert",
+                    payloadJson = SyncOutboxPayload.collectionRule(
+                        name = name,
+                        ruleJson = ruleJson,
+                        ruleVersion = ruleVersion.toLong(),
+                        isDynamic = isDynamic,
+                        sortOrder = sortOrder.toLong(),
+                    ),
+                    newRowVersion = current.rowVersion + 1,
+                    now = updatedAt,
+                )
+            }
+        }
     }
 
     override suspend fun delete(id: Long) {
@@ -182,6 +213,7 @@ class CollectionRuleRepositoryImpl(
 @ContributesBinding(AppScope::class)
 class ReadingProfileRepositoryImpl(
     private val database: Database,
+    private val writer: SyncOutboxWriter,
 ) : ReadingProfileRepository {
 
     override suspend fun getAll(): List<ReadingProfile> {
@@ -216,7 +248,7 @@ class ReadingProfileRepositoryImpl(
             isDefault = isDefault,
             createdAt = createdAt,
             updatedAt = null,
-            updatedBy = null,
+            updatedBy = writer.deviceId,
         ).executeAsOne()
     }
 
@@ -226,15 +258,34 @@ class ReadingProfileRepositoryImpl(
         settingsJson: String,
         updatedAt: Instant,
     ) {
-        // updated_by stays null: the data module cannot see installationId
-        // (Stage 3 precedent, still open as M2).
-        database.reading_profileQueries.updateProfile(
-            name = name,
-            settingsJson = settingsJson,
-            updatedAt = updatedAt,
-            updatedBy = null,
-            id = id,
-        )
+        database.transaction {
+            val current = getById(id)
+            // The query bumps the version unconditionally, so an identical
+            // re-update is skipped here instead (m5).
+            if (current != null && current.name == name && current.settingsJson == settingsJson) {
+                return@transaction
+            }
+            database.reading_profileQueries.updateProfile(
+                name = name,
+                settingsJson = settingsJson,
+                updatedAt = updatedAt,
+                updatedBy = writer.deviceId,
+                id = id,
+            )
+            if (current != null) {
+                writer.record(
+                    entityKind = "reading_profile",
+                    entityId = id,
+                    opType = "upsert",
+                    payloadJson = SyncOutboxPayload.readingProfile(
+                        name = name,
+                        settingsJson = settingsJson,
+                    ),
+                    newRowVersion = current.rowVersion + 1,
+                    now = updatedAt,
+                )
+            }
+        }
     }
 
     override suspend fun assign(mediaKind: String, localId: Long, profileId: Long) {

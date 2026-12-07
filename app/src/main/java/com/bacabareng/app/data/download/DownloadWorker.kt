@@ -15,6 +15,7 @@ import bacabareng.app.di.AppGraph
 import bacabareng.core.metro.metroGraph
 import bacabareng.domain.download.service.DownloadPreferences
 import bacabareng.i18n.R
+import com.bacabareng.app.data.download.model.Download
 import com.bacabareng.app.data.notification.Notifications
 import com.bacabareng.app.util.system.activeNetworkState
 import com.bacabareng.app.util.system.notificationBuilder
@@ -65,6 +66,20 @@ class DownloadWorker(context: Context, workerParams: WorkerParameters) : Corouti
             downloader.stop(networkIssue)
             return Result.failure()
         }
+
+        // A queue of nothing but paused chapters has nothing to do: the
+        // downloader would start, find no runnable chapter, and stop
+        // again. That is not a failure — a failure would make WorkManager
+        // retry a queue the user deliberately paused — so return success
+        // without starting it. start() itself is untouched: it still
+        // returns true for a paused-only queue, because false means
+        // failure to its caller here. An empty queue keeps the old path
+        // (start() returns false, so failure) on purpose.
+        val queue = downloader.queueState.value
+        val hasRunnable = queue.any {
+            it.status != Download.State.DOWNLOADED && it.status != Download.State.PAUSED
+        }
+        if (queue.isNotEmpty() && !hasRunnable) return Result.success()
 
         if (!downloader.start()) return Result.failure()
 

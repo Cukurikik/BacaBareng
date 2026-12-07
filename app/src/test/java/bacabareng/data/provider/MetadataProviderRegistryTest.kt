@@ -2,6 +2,9 @@ package bacabareng.data.provider
 
 import android.content.Context
 import bacabareng.app.di.AppBindings
+import bacabareng.data.provider.tmdb.TmdbApi
+import bacabareng.data.provider.tmdb.TmdbAuth
+import bacabareng.data.provider.tmdb.TmdbProvider
 import bacabareng.data.provider.tvmaze.TvMazeApi
 import bacabareng.data.provider.tvmaze.TvMazeProvider
 import bacabareng.domain.media.MediaKind
@@ -19,8 +22,9 @@ import java.io.File
 import kotlin.time.Instant
 
 /**
- * Registry + DI wiring for the TVmaze provider (M2). No real network: the provider
- * here only answers registry lookups, and the cache test only touches temp dirs.
+ * Registry + DI wiring for the TVmaze and TMDB providers. No real network: the
+ * providers here only answer registry lookups, and the cache test only touches
+ * temp dirs. No real credential is used — the TMDB auth below is an obvious fake.
  */
 class MetadataProviderRegistryTest {
 
@@ -40,6 +44,26 @@ class MetadataProviderRegistryTest {
         return TvMazeProvider(client, cache)
     }
 
+    private fun TestScope.tmdbProvider(): TmdbProvider {
+        val canned = CannedInterceptor { request -> request.testResponse(200, "{}") }
+        val client = OkHttpClient.Builder().addInterceptor(canned).build()
+        val cache = ProviderCache(
+            directory = File(root, "tmdb-entries"),
+            indexFile = File(root, "tmdb-index/cache.index"),
+            ttl = TmdbApi.METADATA_TTL,
+            scope = backgroundScope,
+            ioDispatcher = StandardTestDispatcher(testScheduler),
+        )
+        return TmdbProvider(
+            client = client,
+            cache = cache,
+            auth = { TmdbAuth.BearerV4("fake-v4-token-for-tests") },
+        )
+    }
+
+    private fun TestScope.registry(): MetadataProviderRegistry =
+        MetadataProviderRegistry(tvMazeProvider(), tmdbProvider())
+
     private fun fakeContext(): Context = mockk {
         every { cacheDir } returns File(root, "cache")
         every { noBackupFilesDir } returns File(root, "no_backup")
@@ -49,29 +73,41 @@ class MetadataProviderRegistryTest {
         AppBindings.providesProviderCache(fakeContext(), Json { ignoreUnknownKeys = true }, backgroundScope)
 
     @Test
-    fun `registry lists exactly one provider, TVmaze`() = runTest {
-        val registry = MetadataProviderRegistry(tvMazeProvider())
+    fun `registry lists TVmaze first and TMDB second`() = runTest {
+        val registry = registry()
 
-        registry.providers.size shouldBe 1
-        registry.providers.single().providerId shouldBe TvMazeApi.PROVIDER_ID
+        registry.providers.map { it.providerId } shouldBe listOf(
+            TvMazeApi.PROVIDER_ID,
+            TmdbApi.PROVIDER_ID,
+        )
     }
 
     @Test
-    fun `registered provider supports DRAMA only`() = runTest {
-        val provider = tvMazeProvider()
+    fun `registered providers support DRAMA only`() = runTest {
+        val registry = registry()
 
-        provider.supportedTypes shouldBe setOf(MediaKind.DRAMA)
+        registry.providers.forEach { provider ->
+            provider.supportedTypes shouldBe setOf(MediaKind.DRAMA)
+        }
     }
 
     @Test
-    fun `providerFor returns TVmaze for DRAMA and nothing for ANIME or MANGA`() = runTest {
-        val provider = tvMazeProvider()
-        val registry = MetadataProviderRegistry(provider)
+    fun `providerFor returns TVmaze first for DRAMA and nothing for ANIME or MANGA`() = runTest {
+        val tvMaze = tvMazeProvider()
+        val registry = MetadataProviderRegistry(tvMaze, tmdbProvider())
 
-        registry.providerFor(MediaKind.DRAMA) shouldBe provider
+        registry.providerFor(MediaKind.DRAMA) shouldBe tvMaze
         // TVmaze is not an anime basis: an anime lookup must not return it in disguise.
         registry.providerFor(MediaKind.ANIME) shouldBe null
         registry.providerFor(MediaKind.MANGA) shouldBe null
+    }
+
+    @Test
+    fun `tmdb provider is reachable from the registry by id`() = runTest {
+        val registry = registry()
+
+        val tmdb = registry.providers.single { it.providerId == TmdbApi.PROVIDER_ID }
+        tmdb.supportedTypes shouldBe setOf(MediaKind.DRAMA)
     }
 
     @Test
@@ -92,6 +128,22 @@ class MetadataProviderRegistryTest {
         val provider = AppBindings.providesTvMazeProvider(diCache())
 
         provider.providerId shouldBe TvMazeApi.PROVIDER_ID
+        provider.supportedTypes shouldBe setOf(MediaKind.DRAMA)
+    }
+
+    @Test
+    fun `DI factory builds a TMDB provider backed by its own cache`() = runTest {
+        val store: com.bacabareng.app.data.security.CredentialStore = mockk {
+            every { get(any()) } returns null
+        }
+        val provider = AppBindings.providesTmdbProvider(
+            fakeContext(),
+            Json { ignoreUnknownKeys = true },
+            backgroundScope,
+            store,
+        )
+
+        provider.providerId shouldBe TmdbApi.PROVIDER_ID
         provider.supportedTypes shouldBe setOf(MediaKind.DRAMA)
     }
 }

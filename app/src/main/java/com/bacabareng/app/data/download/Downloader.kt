@@ -174,6 +174,15 @@ class Downloader(
 
     /**
      * Resumes a paused download, returning true when the downloader should be started for it.
+     *
+     * A running downloader picks the resumed chapter up on its next queue
+     * emission or loop iteration, not immediately: the queue list itself
+     * does not change here (only the download's own status flow does), so
+     * there is no emission to wake a downloader waiting on its active
+     * set. A previous `touchQueue()` nudge tried to force one by
+     * re-emitting the same list, but StateFlow drops equal values, so it
+     * never emitted anything and was removed rather than left pretending
+     * to work.
      */
     suspend fun resumeDownload(download: Download): Boolean = lock.withLock {
         if (download !in queueState.value || download.status != Download.State.PAUSED) return false
@@ -181,13 +190,7 @@ class Downloader(
         download.errorMessage = null
         download.retryAttempts = 0
         store.setPaused(download.chapter.id, false)
-        // A status change alone doesn't emit the queue, so nudge it for a running downloader
-        touchQueue()
         true
-    }
-
-    private fun touchQueue() {
-        _queueState.update { it.toList() }
     }
 
     /**
@@ -338,8 +341,12 @@ class Downloader(
         owner: Job,
     ) = launch(Dispatchers.IO) {
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
-        val perSourceLimit = downloadPreferences.perSourceChapterLimit.get().coerceAtLeast(1)
         while (true) {
+            // Re-read every round, not once per source job: the limit is
+            // a user preference, and a job started before the slider
+            // moved kept the old limit until the downloader restarted
+            // (F04 M7). selectNextDownload below takes the same value.
+            val perSourceLimit = downloadPreferences.perSourceChapterLimit.get().coerceAtLeast(1)
             // A canceled job can mark a chapter as downloading after it's been reset, so that counts as waiting too
             val activeForSource = downloadJobs.keys.filter { it.source == source }
             if (activeForSource.size >= perSourceLimit) {

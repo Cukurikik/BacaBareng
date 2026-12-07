@@ -6,6 +6,8 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import bacabareng.core.common.util.lang.toLong
 import bacabareng.data.Database
 import bacabareng.data.subscribeToList
+import bacabareng.data.sync.SyncOutboxPayload
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.chapter.model.Chapter
 import bacabareng.domain.chapter.model.ChapterRemoteUpdate
 import bacabareng.domain.chapter.model.ChapterSummary
@@ -25,6 +27,7 @@ import kotlin.time.Instant
 @ContributesBinding(AppScope::class)
 class ChapterRepositoryImpl(
     private val database: Database,
+    private val writer: SyncOutboxWriter,
 ) : ChapterRepository {
 
     override suspend fun update(chapterUpdate: ChapterUpdate) {
@@ -93,18 +96,40 @@ class ChapterRepositoryImpl(
     private suspend fun partialUpdate(vararg chapterUpdates: ChapterUpdate) {
         database.transaction {
             chapterUpdates.forEach { chapterUpdate ->
+                val now = Clock.System.now()
+                // A write that changes nothing is not a mutation (m5): only
+                // the fields that actually differ reach the query, so the
+                // query's version bump fires exactly on a change.
+                val current = database.chapterQueries.getUserStateById(chapterUpdate.id, ::mapChapterUserState)
+                    .awaitAsOneOrNull()
+                val readChanged = chapterUpdate.read != null && chapterUpdate.read != current?.read
+                val bookmarkChanged = chapterUpdate.bookmark != null && chapterUpdate.bookmark != current?.bookmark
+                val pageChanged = chapterUpdate.lastPageRead != null &&
+                    chapterUpdate.lastPageRead != current?.lastPageRead
+                val userChanged = readChanged || bookmarkChanged || pageChanged
                 database.chapterQueries.update(
-                    userRead = chapterUpdate.read,
-                    userBookmark = chapterUpdate.bookmark,
-                    userLastPageRead = chapterUpdate.lastPageRead,
+                    userRead = if (readChanged) chapterUpdate.read else null,
+                    userBookmark = if (bookmarkChanged) chapterUpdate.bookmark else null,
+                    userLastPageRead = if (pageChanged) chapterUpdate.lastPageRead else null,
                     stateDateFetch = chapterUpdate.dateFetch,
                     id = chapterUpdate.id,
-                    // Bumped only when a user-state field actually changes
-                    // (the query decides); updated_by stays NULL until the
-                    // device id is wired in (Stage 4).
-                    updatedAt = Clock.System.now(),
-                    updatedBy = null,
+                    updatedAt = now,
+                    updatedBy = writer.deviceId,
                 )
+                if (userChanged && current != null) {
+                    writer.record(
+                        entityKind = "chapter",
+                        entityId = chapterUpdate.id,
+                        opType = "upsert",
+                        payloadJson = SyncOutboxPayload.chapter(
+                            read = if (readChanged) chapterUpdate.read else null,
+                            bookmark = if (bookmarkChanged) chapterUpdate.bookmark else null,
+                            lastPageRead = if (pageChanged) chapterUpdate.lastPageRead else null,
+                        ),
+                        newRowVersion = current.rowVersion + 1,
+                        now = now,
+                    )
+                }
             }
         }
     }
@@ -204,3 +229,17 @@ class ChapterRepositoryImpl(
         memo = remoteMemo,
     )
 }
+
+private data class ChapterUserState(
+    val read: Boolean,
+    val bookmark: Boolean,
+    val lastPageRead: Int,
+    val rowVersion: Long,
+)
+
+private fun mapChapterUserState(
+    read: Boolean,
+    bookmark: Boolean,
+    lastPageRead: Int,
+    rowVersion: Long,
+): ChapterUserState = ChapterUserState(read, bookmark, lastPageRead, rowVersion)

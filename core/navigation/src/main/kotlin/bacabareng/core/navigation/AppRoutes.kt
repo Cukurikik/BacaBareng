@@ -47,6 +47,10 @@ data class BrowseSourceRoute(
     val listingQuery: String?,
 ) : NavKey
 
+/** Smart Discovery (F01): recommendations computed on-device from reading history. */
+@Serializable
+data object DiscoverRoute : NavKey
+
 @Serializable
 data class ExtensionDetailsRoute(val pkgName: String) : NavKey
 

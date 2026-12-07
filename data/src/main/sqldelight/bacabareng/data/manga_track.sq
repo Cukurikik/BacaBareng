@@ -106,3 +106,12 @@ SET
     updated_at = :updatedAt,
     updated_by = :updatedBy
 WHERE id = :id;
+
+-- F07: read the track row + version before an upsert, so the repository
+-- can skip a no-op write (m5) and mint the outbox op_id from the real
+-- new version.
+getByMangaAndTracker:
+SELECT id, remote_id, remote_url, library_id, title, last_chapter_read,
+    total_chapters, status, score, start_date, finish_date, private, row_version
+FROM manga_track
+WHERE manga_id = :mangaId AND tracker_id = :trackerId;

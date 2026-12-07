@@ -2,6 +2,8 @@ package bacabareng.data.anime
 
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture
+import bacabareng.data.sync.SyncDeviceIdProvider
+import bacabareng.data.sync.SyncOutboxWriter
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -22,6 +24,8 @@ class AnimeSeriesByIdTest {
 
     private val fixture = MigrationTestFixture()
 
+    private fun writer(database: Database) = SyncOutboxWriter(database, SyncDeviceIdProvider { "device-a" })
+
     private suspend fun v24Database(): Database {
         val built = fixture.buildV20()
         fixture.migrate(built.driver, 21, 25)
@@ -31,7 +35,7 @@ class AnimeSeriesByIdTest {
     @Test
     fun `getSeriesById on a missing id throws NoSuchElementException, not NullPointerException`() = runTest {
         val database = v24Database()
-        val anime = AnimeRepositoryImpl(database)
+        val anime = AnimeRepositoryImpl(database, writer(database))
 
         assertThrows<NoSuchElementException> { anime.getSeriesById(999L) }
     }

@@ -4,6 +4,7 @@ import bacabareng.domain.anime.model.AnimeEpisode
 import bacabareng.domain.anime.model.AnimeSeason
 import bacabareng.domain.anime.model.AnimeSeries
 import bacabareng.domain.anime.model.AnimeTrack
+import bacabareng.domain.anime.model.UpcomingAnimeEpisode
 import bacabareng.domain.anime.repository.AnimeRepository
 import bacabareng.domain.media.CompletionRule
 import bacabareng.domain.media.WatchStatus
@@ -72,6 +73,25 @@ internal class FakeAnimeRepository : AnimeRepository {
     override suspend fun getEpisodesBySeason(seasonId: Long): List<AnimeEpisode> {
         // Deliberately unsorted: the interactor owns the display order.
         return episodes.values.filter { it.seasonId == seasonId }
+    }
+
+    override suspend fun getUpcomingEpisodes(from: Instant, to: Instant): List<UpcomingAnimeEpisode> {
+        return episodes.values
+            .filter { it.airDate != null && it.airDate >= from && it.airDate < to }
+            .sortedWith(compareBy({ it.airDate }, { it.id }))
+            .map { UpcomingAnimeEpisode(it, series.getValue(it.seriesId).remoteTitle) }
+    }
+
+    override suspend fun getUndatedEpisodes(): List<UpcomingAnimeEpisode> {
+        return episodes.values
+            .filter { it.airDate == null }
+            .sortedWith(
+                compareBy<AnimeEpisode> {
+                    val s = series.getValue(it.seriesId)
+                    s.normalizedTitle ?: s.remoteTitle
+                }.thenBy { it.id },
+            )
+            .map { UpcomingAnimeEpisode(it, series.getValue(it.seriesId).remoteTitle) }
     }
 
     override suspend fun getEpisodeById(id: Long): AnimeEpisode = episodes.getValue(id)

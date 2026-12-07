@@ -38,6 +38,16 @@ data object SettingsBrowseScreen : SearchableSettings {
 
         return listOf(
             Preference.PreferenceGroup(
+                title = stringResource(MR.strings.discover),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.discoverEnabled,
+                        title = stringResource(MR.strings.pref_discover_enabled),
+                        subtitle = stringResource(MR.strings.pref_discover_enabled_summary),
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
                 title = stringResource(MR.strings.label_sources),
                 preferenceItems = listOf(
                     Preference.PreferenceItem.SwitchPreference(

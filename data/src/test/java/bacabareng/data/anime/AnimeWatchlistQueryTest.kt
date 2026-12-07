@@ -2,6 +2,8 @@ package bacabareng.data.anime
 
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture
+import bacabareng.data.sync.SyncDeviceIdProvider
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.media.WatchStatus
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -25,6 +27,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 class AnimeWatchlistQueryTest {
 
     private val fixture = MigrationTestFixture()
+
+    private fun writer(database: Database) = SyncOutboxWriter(database, SyncDeviceIdProvider { "device-a" })
 
     private suspend fun v24Database(): Database {
         val built = fixture.buildV20()
@@ -59,7 +63,7 @@ class AnimeWatchlistQueryTest {
     @Test
     fun `getWatchlist holds non-NONE statuses and excludes favorites without a status`() = runTest {
         val database = v24Database()
-        val anime = AnimeRepositoryImpl(database)
+        val anime = AnimeRepositoryImpl(database, writer(database))
         val watching = insertSeries(anime, "1", "Watching One")
         val planned = insertSeries(anime, "2", "Planned One")
         val none = insertSeries(anime, "3", "No Status")
@@ -77,7 +81,7 @@ class AnimeWatchlistQueryTest {
     @Test
     fun `removing the status removes the series from the watchlist`() = runTest {
         val database = v24Database()
-        val anime = AnimeRepositoryImpl(database)
+        val anime = AnimeRepositoryImpl(database, writer(database))
         val seriesId = insertSeries(anime, "1", "Watching One")
         anime.setUserStatus(seriesId, WatchStatus.WATCHING)
 
@@ -91,7 +95,7 @@ class AnimeWatchlistQueryTest {
     @Test
     fun `getWithoutStatus holds only series without a status and drops them once a status is set`() = runTest {
         val database = v24Database()
-        val anime = AnimeRepositoryImpl(database)
+        val anime = AnimeRepositoryImpl(database, writer(database))
         val noneOne = insertSeries(anime, "1", "No Status One")
         val noneTwo = insertSeries(anime, "2", "No Status Two")
         val watching = insertSeries(anime, "3", "Watching One")

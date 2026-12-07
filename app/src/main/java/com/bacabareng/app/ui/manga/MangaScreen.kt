@@ -53,6 +53,7 @@ import com.bacabareng.presentation.manga.ChapterSettingsDialog
 import com.bacabareng.presentation.manga.DuplicateMangaDialog
 import com.bacabareng.presentation.manga.EditCoverAction
 import com.bacabareng.presentation.manga.MangaScreen
+import com.bacabareng.presentation.manga.ReadingProfilePickerDialog
 import com.bacabareng.presentation.manga.components.DeleteChaptersDialog
 import com.bacabareng.presentation.manga.components.MangaCoverDialog
 import com.bacabareng.presentation.manga.components.ScanlatorFilterDialog
@@ -165,6 +166,7 @@ fun MangaScreen(
             navigator.push(MigrationConfigRoute(successState.manga.id))
         }.takeIf { successState.manga.favorite },
         onEditNotesClicked = { navigator.push(MangaNotesRoute(mangaId = successState.manga.id)) },
+        onReadingProfileClicked = viewModel::showReadingProfileDialog,
         onMultiBookmarkClicked = viewModel::bookmarkChapters,
         onMultiMarkAsReadClicked = viewModel::markChaptersRead,
         onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
@@ -216,6 +218,15 @@ fun MangaScreen(
                 onConfirm = { viewModel.toggleFavorite(onRemoved = {}, checkDuplicate = false) },
                 onOpenManga = { navigator.push(MangaRoute(it.id)) },
                 onMigrate = { viewModel.showMigrateDialog(it) },
+            )
+        }
+
+        is MangaViewModel.Dialog.ReadingProfilePicker -> {
+            ReadingProfilePickerDialog(
+                profiles = dialog.profiles,
+                assignedProfileId = dialog.assignedProfileId,
+                onProfileSelected = viewModel::assignReadingProfile,
+                onDismissRequest = onDismissRequest,
             )
         }
 

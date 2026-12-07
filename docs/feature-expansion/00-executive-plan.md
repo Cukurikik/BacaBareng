@@ -1148,3 +1148,50 @@ mal-lookup/video player; N2/N3 + `getShowById` (Stage 7).
 connector, prosedur snapshot seperti Batch 1/Stage 5) → monitor CI
 di SHA penuh → bila hijau, APK universal baru → baru Batch 3
 (F11 lokal + F13 lokal). JANGAN push tanpa perintah owner.
+
+### Batch 3 — DIMULAI 2026-12-07 ~20:54 WIB
+
+Perintah owner: "LANJUTKAN TUGAS BERIKUTNYA" 20:54 WIB (TASK_1.md
+di-upload ulang — file yang sama). Koordinator: Agent 00. Head awal
+`54f5de87` (Stage 6 Batch 1+2, tree bersih, CI run #27 HIJAU PENUH:
+461 PASSED, 0 FAILED di log).
+
+**@Test kanonik awal: 445** (metode kanonik §16 Batch 2: hanya
+direktori `src/test`).
+
+**Pembagian kerja (kepemilikan file eksklusif, tanpa tumpang tindih):**
+- Fase A — Agent 08 (F11 domain/data + F13 domain/data, tanpa UI):
+  interactor detail anime + jalur baca manga tertaut + query kalender
+  `getUpcomingEpisodes` + interactor kalender + test. Milik:
+  `domain/anime/**`, `data/anime/**`, `anime_episode.sq`,
+  `anime_series.sq` bila perlu, `media_relation.sq` bila perlu,
+  test anime. Alasan serial: F11 UI + F13 UI sama-sama butuh
+  interactor + AppNavGraph — dua agen paralel di file yang sama akan
+  mengontaminasi commit satu sama lain di satu working tree.
+- Fase B (setelah Fase A mendarat) — Agent 02 (F11 UI + F13 UI):
+  layar detail anime + layar kalender + titik masuk penautan Anoboy
+  + rute + string + CHANGELOG. Milik: seluruh UI anime +
+  AppNavGraph + AppRoutes.
+- Review independen Agent 12 atas tiap slice, lalu fix round.
+  JANGAN push tanpa perintah owner.
+
+**Yang ditahan Batch 3 (jangan dibangun diam-diam):** katalog anime
+live + kalender musiman provider (F11/F13 provider — TvMaze
+DRAMA-only; AniList/Jikan/TMDB/MangaBaka tertahan); F16; AniList;
+Jikan primer; kredensial owner TMDB/OAuth; mal-lookup; video player;
+F02/F08 DILARANG; SEC-01 DIBIARKAN; m2/m3/m4 (WatchTracker, Batch 4);
+`WatchTrackerRegistry` (§6.3, Batch 4); N2/N3 + `getShowById`
+(Stage 7 — kecuali Batch 3 menyentuh areanya, maka tangani atau
+catat tetap tertunda dengan alasan tertulis).
+
+**Kandidat opsional F13 — feed iCal pribadi TVmaze owner (dicatat
+2026-12-07 21:09 WIB, BUKAN scope Batch 3):** owner memiliki feed
+iCal pribadi TVmaze (`api.tvmaze.com/ical/followed`, token pribadi di
+query URL) — daftar serial yang ia follow, dalam format kalender.
+Kalender F13 nantinya BISA juga membaca feed follow pribadi ini bila
+owner menginginkannya — keputusan owner, bukan bagian F13 lokal
+Batch 3. Bila dipakai suatu saat, token-nya WAJIB masuk lewat Secure
+Vault / EncryptedCredentialStore, JANGAN PERNAH hardcode atau tulis
+nilai token itu ke file/log/commit. Nilai token TIDAK ada di catatan
+ini dan TIDAK BOLEH diminta — parent yang mengurus penyimpanannya
+bila owner memutuskan memakai feed ini.

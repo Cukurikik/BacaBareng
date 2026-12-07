@@ -5,10 +5,13 @@ import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import bacabareng.data.Database
 import bacabareng.data.subscribeToOne
+import bacabareng.data.sync.SyncOutboxPayload
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.anime.model.AnimeEpisode
 import bacabareng.domain.anime.model.AnimeSeason
 import bacabareng.domain.anime.model.AnimeSeries
 import bacabareng.domain.anime.model.AnimeTrack
+import bacabareng.domain.anime.model.UpcomingAnimeEpisode
 import bacabareng.domain.anime.repository.AnimeRepository
 import bacabareng.domain.media.CompletionRule
 import bacabareng.domain.media.TitleNormalizer
@@ -28,6 +31,7 @@ import kotlin.time.Instant
 @ContributesBinding(AppScope::class)
 class AnimeRepositoryImpl(
     private val database: Database,
+    private val writer: SyncOutboxWriter,
 ) : AnimeRepository {
 
     override suspend fun getSeriesById(id: Long): AnimeSeries {
@@ -98,7 +102,7 @@ class AnimeRepositoryImpl(
                 stateInitialized = true,
                 updatedAt = now,
                 rowVersion = 1,
-                updatedBy = null,
+                updatedBy = writer.deviceId,
             ).executeAsOne()
             // §4.2.2a: every series gets an implicit season in the same transaction.
             database.anime_seasonQueries.insertReturningId(
@@ -112,7 +116,7 @@ class AnimeRepositoryImpl(
                 remoteMemo = remoteMemo,
                 updatedAt = now,
                 rowVersion = 1,
-                updatedBy = null,
+                updatedBy = writer.deviceId,
             ).executeAsOne()
             // The main title is mirrored into media_title (§3.5).
             database.media_titleQueries.upsert(
@@ -151,12 +155,24 @@ class AnimeRepositoryImpl(
             remoteMemo = remoteMemo,
             updatedAt = Clock.System.now(),
             rowVersion = 1,
-            updatedBy = null,
+            updatedBy = writer.deviceId,
         ).executeAsOne()
     }
 
     override suspend fun getEpisodesBySeason(seasonId: Long): List<AnimeEpisode> {
         return database.anime_episodeQueries.getBySeasonId(seasonId, AnimeMapper::mapEpisode).awaitAsList()
+    }
+
+    override suspend fun getUpcomingEpisodes(from: Instant, to: Instant): List<UpcomingAnimeEpisode> {
+        return database.anime_episodeQueries
+            .getUpcomingEpisodes(from, to, ::mapUpcomingEpisode)
+            .awaitAsList()
+    }
+
+    override suspend fun getUndatedEpisodes(): List<UpcomingAnimeEpisode> {
+        return database.anime_episodeQueries
+            .getUndatedEpisodes(::mapUpcomingEpisode)
+            .awaitAsList()
     }
 
     override suspend fun getEpisodeById(id: Long): AnimeEpisode {
@@ -198,83 +214,125 @@ class AnimeRepositoryImpl(
             userRewatchCount = rewatchCount.toLong(),
             updatedAt = Clock.System.now(),
             rowVersion = 1,
-            updatedBy = null,
+            updatedBy = writer.deviceId,
         ).executeAsOne()
     }
 
     override suspend fun markEpisodeWatched(episodeId: Long, watched: Boolean, watchedAt: Instant?) {
         val now = Clock.System.now()
         database.transaction {
+            val episode = database.anime_episodeQueries.getById(episodeId, AnimeMapper::mapEpisode)
+                .executeAsOne()
+            if (episode.watched == watched && episode.watchedAt == watchedAt) return@transaction
             database.anime_episodeQueries.markWatched(
                 userWatched = watched,
                 userWatchedAt = watchedAt,
                 updatedAt = now,
-                updatedBy = null,
+                updatedBy = writer.deviceId,
                 id = episodeId,
             )
-            val seriesId = database.anime_episodeQueries.getById(episodeId, AnimeMapper::mapEpisode)
-                .executeAsOne().seriesId
-            reevaluateStatus(seriesId, now)
+            writer.record(
+                entityKind = "anime_episode",
+                entityId = episodeId,
+                opType = "upsert",
+                payloadJson = SyncOutboxPayload.episodeWatched(
+                    watched = watched,
+                    watchedAt = if (watchedAt != episode.watchedAt) watchedAt else null,
+                    watchedAtChanged = watchedAt != episode.watchedAt,
+                ),
+                newRowVersion = episode.rowVersion + 1,
+                now = now,
+            )
+            reevaluateStatus(episode.seriesId, now)
         }
     }
 
     override suspend fun markEpisodeRewatched(episodeId: Long, watchedAt: Instant?) {
-        // One statement, no status re-evaluation: the watched flag is
-        // untouched, so the watched count behind §4.5a cannot move.
-        database.anime_episodeQueries.incrementRewatch(
-            userWatchedAt = watchedAt,
-            updatedAt = Clock.System.now(),
-            updatedBy = null,
-            id = episodeId,
-        )
+        val now = Clock.System.now()
+        database.transaction {
+            val episode = database.anime_episodeQueries.getById(episodeId, AnimeMapper::mapEpisode)
+                .executeAsOne()
+            // One statement, no status re-evaluation: the watched flag is
+            // untouched, so the watched count behind §4.5a cannot move.
+            // A rewatch is always a new event (the count rises), never a no-op.
+            database.anime_episodeQueries.incrementRewatch(
+                userWatchedAt = watchedAt,
+                updatedAt = now,
+                updatedBy = writer.deviceId,
+                id = episodeId,
+            )
+            writer.record(
+                entityKind = "anime_episode",
+                entityId = episodeId,
+                opType = "upsert",
+                payloadJson = SyncOutboxPayload.episodeRewatch(
+                    rewatchCount = episode.rewatchCount + 1L,
+                    watchedAt = if (watchedAt != episode.watchedAt) watchedAt else null,
+                    watchedAtChanged = watchedAt != episode.watchedAt,
+                ),
+                newRowVersion = episode.rowVersion + 1,
+                now = now,
+            )
+        }
     }
 
     override suspend fun setUserStatus(seriesId: Long, status: WatchStatus): WatchStatus {
         val now = Clock.System.now()
-        val series = getSeriesById(seriesId)
-        if (status == WatchStatus.COMPLETED) {
-            val watched = database.anime_episodeQueries.countRegularWatched(seriesId).awaitAsOne()
-            if (!CompletionRule.isCompleted(series.remoteEpisodeCount, watched)) {
-                return series.status
+        // The snapshot is read inside the transaction (M1): two writers
+        // reading the same row_version outside it would mint the same
+        // op_id and the second insertOp would fail UNIQUE.
+        return database.transactionWithResult {
+            val series = getSeriesById(seriesId)
+            if (status == WatchStatus.COMPLETED) {
+                val watched = database.anime_episodeQueries.countRegularWatched(seriesId).awaitAsOne()
+                if (!CompletionRule.isCompleted(series.remoteEpisodeCount, watched)) {
+                    return@transactionWithResult series.status
+                }
             }
+            val finishedAt = when (status) {
+                WatchStatus.COMPLETED -> now
+                WatchStatus.WATCHING -> if (series.status == WatchStatus.COMPLETED) null else series.finishedAt
+                else -> series.finishedAt
+            }
+            if (status == series.status && finishedAt == series.finishedAt) {
+                return@transactionWithResult series.status
+            }
+            updateSeriesStatus(series, status, finishedAt, now)
+            status
         }
-        val finishedAt = when (status) {
-            WatchStatus.COMPLETED -> now
-            WatchStatus.WATCHING -> if (series.status == WatchStatus.COMPLETED) null else series.finishedAt
-            else -> series.finishedAt
-        }
-        database.anime_seriesQueries.updateUserState(
-            userFavoriteAt = series.favoriteAt,
-            userNotes = series.notes,
-            userStatus = status.value.toLong(),
-            userScore = series.score,
-            userStartedAt = series.startedAt,
-            userFinishedAt = finishedAt,
-            userRewatchCount = series.rewatchCount.toLong(),
-            userNotifyAiring = series.notifyAiring,
-            updatedAt = now,
-            updatedBy = null,
-            id = seriesId,
-        )
-        return status
     }
 
     override suspend fun setFavorite(seriesId: Long, favoriteAt: Instant?) {
         val now = Clock.System.now()
-        val series = getSeriesById(seriesId)
-        database.anime_seriesQueries.updateUserState(
-            userFavoriteAt = favoriteAt,
-            userNotes = series.notes,
-            userStatus = series.status.value.toLong(),
-            userScore = series.score,
-            userStartedAt = series.startedAt,
-            userFinishedAt = series.finishedAt,
-            userRewatchCount = series.rewatchCount.toLong(),
-            userNotifyAiring = series.notifyAiring,
-            updatedAt = now,
-            updatedBy = null,
-            id = seriesId,
-        )
+        // Same M1 read-inside-transaction as setUserStatus above.
+        database.transaction {
+            val series = getSeriesById(seriesId)
+            if (favoriteAt == series.favoriteAt) return@transaction
+            database.anime_seriesQueries.updateUserState(
+                userFavoriteAt = favoriteAt,
+                userNotes = series.notes,
+                userStatus = series.status.value.toLong(),
+                userScore = series.score,
+                userStartedAt = series.startedAt,
+                userFinishedAt = series.finishedAt,
+                userRewatchCount = series.rewatchCount.toLong(),
+                userNotifyAiring = series.notifyAiring,
+                updatedAt = now,
+                updatedBy = writer.deviceId,
+                id = seriesId,
+            )
+            writer.record(
+                entityKind = "anime_series",
+                entityId = seriesId,
+                opType = "upsert",
+                payloadJson = SyncOutboxPayload.seriesFavorite(
+                    favoriteAt = favoriteAt,
+                    favoriteAtChanged = true,
+                ),
+                newRowVersion = series.rowVersion + 1,
+                now = now,
+            )
+        }
     }
 
     override suspend fun getLibrary(): List<AnimeSeries> {
@@ -294,27 +352,116 @@ class AnimeRepositoryImpl(
     }
 
     override suspend fun upsertTrack(track: AnimeTrack) {
-        database.anime_trackQueries.upsert(
-            seriesId = track.seriesId,
-            trackerId = track.trackerId,
-            remoteId = track.remoteId,
-            remoteUrl = track.remoteUrl,
-            libraryId = track.libraryId,
-            title = track.title,
-            status = track.status.toLong(),
-            score = track.score,
-            lastEpisodeText = track.lastEpisodeText,
-            episodesWatched = track.episodesWatched.toLong(),
-            startDate = track.startDate,
-            finishDate = track.finishDate,
-            private = track.private,
-            updatedAt = Clock.System.now(),
-            updatedBy = null,
-        )
+        val now = Clock.System.now()
+        database.transaction {
+            val current = database.anime_trackQueries.getBySeriesId(track.seriesId, AnimeMapper::mapTrack)
+                .awaitAsList().singleOrNull { it.trackerId == track.trackerId }
+            // The upsert overwrites every user-state field, so an identical
+            // re-upsert is a no-op (m5).
+            if (current != null && sameTrackState(current, track)) return@transaction
+            database.anime_trackQueries.upsert(
+                seriesId = track.seriesId,
+                trackerId = track.trackerId,
+                remoteId = track.remoteId,
+                remoteUrl = track.remoteUrl,
+                libraryId = track.libraryId,
+                title = track.title,
+                status = track.status.toLong(),
+                score = track.score,
+                lastEpisodeText = track.lastEpisodeText,
+                episodesWatched = track.episodesWatched.toLong(),
+                startDate = track.startDate,
+                finishDate = track.finishDate,
+                private = track.private,
+                updatedAt = now,
+                updatedBy = writer.deviceId,
+            )
+            val stored = database.anime_trackQueries.getBySeriesId(track.seriesId, AnimeMapper::mapTrack)
+                .awaitAsList().single { it.trackerId == track.trackerId }
+            writer.record(
+                entityKind = "anime_track",
+                // The surrogate row id: op_ids only need to be unique per
+                // writing device. The receiver resolves the row by the
+                // natural key (series_id, tracker_id) in the payload.
+                entityId = stored.id,
+                opType = "upsert",
+                payloadJson = SyncOutboxPayload.mediaTrack(
+                    seriesId = track.seriesId,
+                    trackerId = track.trackerId,
+                    remoteId = track.remoteId,
+                    remoteUrl = track.remoteUrl,
+                    libraryId = track.libraryId,
+                    title = track.title,
+                    status = track.status.toLong(),
+                    score = track.score,
+                    lastEpisodeText = track.lastEpisodeText,
+                    episodesWatched = track.episodesWatched.toLong(),
+                    startDate = track.startDate,
+                    finishDate = track.finishDate,
+                    private = track.private,
+                ),
+                newRowVersion = stored.rowVersion,
+                now = now,
+            )
+        }
     }
 
     override suspend fun deleteSeries(seriesId: Long) {
         database.anime_seriesQueries.deleteById(seriesId)
+    }
+
+    /**
+     * Maps one row of the F13 calendar queries: the episode columns in
+     * table order, then the joined series title (aliased `series_title`
+     * in the query, so it never collides with the episode's own
+     * `remote_title`).
+     */
+    private fun mapUpcomingEpisode(
+        id: Long,
+        seriesId: Long,
+        seasonId: Long,
+        numberText: String,
+        numberSort: Double?,
+        absoluteNumber: Long?,
+        episodeKind: String,
+        remoteTitle: String?,
+        remoteSynopsis: String?,
+        airDate: Instant?,
+        durationMin: Long?,
+        remoteUrl: String?,
+        remoteMemo: JsonObject,
+        userWatched: Boolean,
+        userWatchedAt: Instant?,
+        userRewatchCount: Long,
+        updatedAt: Instant?,
+        rowVersion: Long,
+        updatedBy: String?,
+        seriesTitle: String,
+    ): UpcomingAnimeEpisode {
+        return UpcomingAnimeEpisode(
+            episode = AnimeMapper.mapEpisode(
+                id = id,
+                seriesId = seriesId,
+                seasonId = seasonId,
+                numberText = numberText,
+                numberSort = numberSort,
+                absoluteNumber = absoluteNumber,
+                episodeKind = episodeKind,
+                remoteTitle = remoteTitle,
+                remoteSynopsis = remoteSynopsis,
+                airDate = airDate,
+                durationMin = durationMin,
+                remoteUrl = remoteUrl,
+                remoteMemo = remoteMemo,
+                userWatched = userWatched,
+                userWatchedAt = userWatchedAt,
+                userRewatchCount = userRewatchCount,
+                updatedAt = updatedAt,
+                rowVersion = rowVersion,
+                updatedBy = updatedBy,
+            ),
+            seriesTitle = seriesTitle,
+        )
     }
 
     /** Re-evaluates the series status after a watched-flag change (§4.5a). */
@@ -325,35 +472,11 @@ class AnimeRepositoryImpl(
         val completedNow = CompletionRule.isCompleted(series.remoteEpisodeCount, watched)
         when {
             effective != series.status -> {
-                database.anime_seriesQueries.updateUserState(
-                    userFavoriteAt = series.favoriteAt,
-                    userNotes = series.notes,
-                    userStatus = effective.value.toLong(),
-                    userScore = series.score,
-                    userStartedAt = series.startedAt,
-                    userFinishedAt = null,
-                    userRewatchCount = series.rewatchCount.toLong(),
-                    userNotifyAiring = series.notifyAiring,
-                    updatedAt = now,
-                    updatedBy = null,
-                    id = seriesId,
-                )
+                updateSeriesStatus(series, effective, null, now)
                 insertStatusChangeEvent(seriesId, series.status, effective, "episode_count_corrected", now)
             }
             completedNow && series.status == WatchStatus.WATCHING -> {
-                database.anime_seriesQueries.updateUserState(
-                    userFavoriteAt = series.favoriteAt,
-                    userNotes = series.notes,
-                    userStatus = WatchStatus.COMPLETED.value.toLong(),
-                    userScore = series.score,
-                    userStartedAt = series.startedAt,
-                    userFinishedAt = now,
-                    userRewatchCount = series.rewatchCount.toLong(),
-                    userNotifyAiring = series.notifyAiring,
-                    updatedAt = now,
-                    updatedBy = null,
-                    id = seriesId,
-                )
+                updateSeriesStatus(series, WatchStatus.COMPLETED, now, now)
                 insertStatusChangeEvent(seriesId, series.status, WatchStatus.COMPLETED, "all_episodes_watched", now)
             }
             // §4.5: the first watched episode promotes a fresh series to
@@ -361,22 +484,69 @@ class AnimeRepositoryImpl(
             // completes outright instead of stopping at WATCHING.
             watched > 0 && (series.status == WatchStatus.NONE || series.status == WatchStatus.PLAN_TO_WATCH) -> {
                 val target = if (completedNow) WatchStatus.COMPLETED else WatchStatus.WATCHING
-                database.anime_seriesQueries.updateUserState(
-                    userFavoriteAt = series.favoriteAt,
-                    userNotes = series.notes,
-                    userStatus = target.value.toLong(),
-                    userScore = series.score,
-                    userStartedAt = series.startedAt,
-                    userFinishedAt = if (target == WatchStatus.COMPLETED) now else series.finishedAt,
-                    userRewatchCount = series.rewatchCount.toLong(),
-                    userNotifyAiring = series.notifyAiring,
-                    updatedAt = now,
-                    updatedBy = null,
-                    id = seriesId,
+                updateSeriesStatus(
+                    series,
+                    target,
+                    if (target == WatchStatus.COMPLETED) now else series.finishedAt,
+                    now,
                 )
                 insertStatusChangeEvent(seriesId, series.status, target, "first_episode_watched", now)
             }
         }
+    }
+
+    /**
+     * Writes a series user-state change and its outbox row in the caller's
+     * transaction. The payload carries only the status (which always
+     * changes here) and the finished time when it moves. The series
+     * snapshot must be read inside the caller's transaction (M1): a
+     * pre-transaction snapshot can mint a duplicate op_id.
+     */
+    private suspend fun updateSeriesStatus(
+        series: AnimeSeries,
+        status: WatchStatus,
+        finishedAt: Instant?,
+        now: Instant,
+    ) {
+        database.anime_seriesQueries.updateUserState(
+            userFavoriteAt = series.favoriteAt,
+            userNotes = series.notes,
+            userStatus = status.value.toLong(),
+            userScore = series.score,
+            userStartedAt = series.startedAt,
+            userFinishedAt = finishedAt,
+            userRewatchCount = series.rewatchCount.toLong(),
+            userNotifyAiring = series.notifyAiring,
+            updatedAt = now,
+            updatedBy = writer.deviceId,
+            id = series.id,
+        )
+        writer.record(
+            entityKind = "anime_series",
+            entityId = series.id,
+            opType = "upsert",
+            payloadJson = SyncOutboxPayload.seriesStatus(
+                status = status.value.toLong(),
+                finishedAt = if (finishedAt != series.finishedAt) finishedAt else null,
+                finishedAtChanged = finishedAt != series.finishedAt,
+            ),
+            newRowVersion = series.rowVersion + 1,
+            now = now,
+        )
+    }
+
+    private fun sameTrackState(current: AnimeTrack, track: AnimeTrack): Boolean {
+        return current.remoteId == track.remoteId &&
+            current.remoteUrl == track.remoteUrl &&
+            current.libraryId == track.libraryId &&
+            current.title == track.title &&
+            current.status == track.status &&
+            current.score == track.score &&
+            current.lastEpisodeText == track.lastEpisodeText &&
+            current.episodesWatched == track.episodesWatched &&
+            current.startDate == track.startDate &&
+            current.finishDate == track.finishDate &&
+            current.private == track.private
     }
 
     /**
@@ -400,7 +570,7 @@ class AnimeRepositoryImpl(
             localId = seriesId,
             detailJson = """{"from":"${from.name.lowercase()}","to":"${to.name.lowercase()}","reason":"$reason"}""",
             occurredAt = now,
-            deviceId = null,
+            deviceId = writer.deviceId,
             syncOpId = null,
         ).executeAsOneOrNull()
     }

@@ -4,6 +4,7 @@ import bacabareng.domain.anime.model.AnimeEpisode
 import bacabareng.domain.anime.model.AnimeSeason
 import bacabareng.domain.anime.model.AnimeSeries
 import bacabareng.domain.anime.model.AnimeTrack
+import bacabareng.domain.anime.model.UpcomingAnimeEpisode
 import bacabareng.domain.media.WatchStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
@@ -53,6 +54,24 @@ interface AnimeRepository {
     ): Long
 
     suspend fun getEpisodesBySeason(seasonId: Long): List<AnimeEpisode>
+
+    /**
+     * F13 local calendar: episodes whose air date falls in the
+     * half-open instant range [from, to), with the series title joined
+     * in. The range is half-open on purpose — an episode airing exactly
+     * at `to` belongs to the next day — so callers pass `to` as the
+     * start of the day after the last requested date. Ordered by air
+     * date, then id. Episodes without an air date are never here; see
+     * [getUndatedEpisodes].
+     */
+    suspend fun getUpcomingEpisodes(from: Instant, to: Instant): List<UpcomingAnimeEpisode>
+
+    /**
+     * F13 TBA bucket: every episode with no air date, in series-title
+     * order. These are undated — the calendar shows them as "TBA" and
+     * never guesses a date for them.
+     */
+    suspend fun getUndatedEpisodes(): List<UpcomingAnimeEpisode>
 
     suspend fun getEpisodeById(id: Long): AnimeEpisode
 

@@ -3,6 +3,8 @@ package bacabareng.data.anime
 import bacabareng.data.Database
 import bacabareng.data.drama.DramaRepositoryImpl
 import bacabareng.data.migration.MigrationTestFixture
+import bacabareng.data.sync.SyncDeviceIdProvider
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.media.WatchStatus
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -22,6 +24,8 @@ class SeriesStatusTest {
 
     private val fixture = MigrationTestFixture()
 
+    private fun writer(database: Database) = SyncOutboxWriter(database, SyncDeviceIdProvider { "device-a" })
+
     private suspend fun v24Database(): Database {
         val built = fixture.buildV20()
         fixture.migrate(built.driver, 21, 25)
@@ -37,7 +41,7 @@ class SeriesStatusTest {
     @Test
     fun `anime first watch promotes and demotion writes status_change events`() = runTest {
         val database = v24Database()
-        val anime = AnimeRepositoryImpl(database)
+        val anime = AnimeRepositoryImpl(database, writer(database))
         val seriesId = anime.insertSeries(
             provider = "kitsu",
             remoteId = "1",
@@ -118,7 +122,7 @@ class SeriesStatusTest {
     @Test
     fun `drama plan to watch completes outright when its only episode is watched`() = runTest {
         val database = v24Database()
-        val drama = DramaRepositoryImpl(database)
+        val drama = DramaRepositoryImpl(database, writer(database))
         val showId = drama.insertShow(
             provider = "tmdb",
             remoteId = "1396",

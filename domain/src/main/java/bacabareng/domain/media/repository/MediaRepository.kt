@@ -30,6 +30,17 @@ interface MediaRepository {
      */
     suspend fun findCandidatesByNormalizedTitle(normalizedTitle: String): List<MediaId>
 
+    /**
+     * Every entity linked to [id] as the same work (§3.4): verified
+     * `same_work` relations in either direction. The link itself is the
+     * only proof — a shared normalized title is a candidate for manual
+     * linking, never a link, so [findCandidatesByNormalizedTitle] is
+     * never consulted here. Unverified relations and other relation
+     * types are not returned. No new query is needed: the existing
+     * `getFromEntity`/`getToEntity` reads already cover both sides.
+     */
+    suspend fun getLinkedMedia(id: MediaId): List<MediaId>
+
     /** True when the two entities are the same work by §3.4 rules 1–2. */
     suspend fun isSameWork(first: MediaId, second: MediaId): Boolean
 }

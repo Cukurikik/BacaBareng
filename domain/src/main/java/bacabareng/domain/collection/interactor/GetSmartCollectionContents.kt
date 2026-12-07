@@ -6,6 +6,9 @@ import bacabareng.domain.media.model.CollectionRule
 import bacabareng.domain.media.model.CollectionRuleParser
 import bacabareng.domain.media.repository.CollectionRuleRepository
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -37,5 +40,21 @@ class GetSmartCollectionContents(
     suspend fun await(ruleId: Long, now: Instant = Clock.System.now()): SmartCollectionContents? {
         val rule = ruleRepository.getById(ruleId) ?: return null
         return await(rule, now)
+    }
+
+    /**
+     * The contents of [rule], re-evaluated whenever the library changes
+     * (F03 M2). The library flow is the SQLDelight `libraryView` flow, so
+     * any change to a library row — a title added or removed, a chapter
+     * read, a status changed — re-runs the evaluation; a change that
+     * leaves the contents identical emits nothing. Each emission
+     * re-evaluates with the current time, so a recency predicate stays
+     * fresh for as long as the screen is open. The rule itself is fixed
+     * for the life of the flow: editing the rule needs a new subscription.
+     */
+    fun subscribe(rule: CollectionRule): Flow<SmartCollectionContents> {
+        return mangaRepository.getLibraryMangaAsFlow()
+            .map { await(rule) }
+            .distinctUntilChanged()
     }
 }

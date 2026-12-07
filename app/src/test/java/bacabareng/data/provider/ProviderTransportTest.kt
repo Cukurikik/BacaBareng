@@ -133,4 +133,32 @@ class ProviderTransportTest {
         logged shouldNotContain "fake-token-xyz"
         logged shouldNotContain "session=abc"
     }
+
+    @Test
+    fun `the logging interceptor redacts api key query parameters`() {
+        val lines = mutableListOf<String>()
+        val client = OkHttpClient.Builder()
+            .addInterceptor(ProviderLoggingInterceptor(lines::add))
+            .addInterceptor(CannedInterceptor { request -> request.testResponse(200, "{}") })
+            .build()
+        val request = Request.Builder()
+            .url("https://api.themoviedb.org/3/search/tv?query=harbor&api_key=fake-v3-key-for-tests")
+            .build()
+
+        client.newCall(request).execute().close()
+
+        val logged = lines.joinToString("\n")
+        logged shouldContain "api_key=[REDACTED]"
+        logged shouldNotContain "fake-v3-key-for-tests"
+    }
+
+    @Test
+    fun `redactSensitiveQueryParams leaves other parameters alone`() {
+        redactSensitiveQueryParams("https://example.com/search?query=harbor&page=2") shouldBe
+            "https://example.com/search?query=harbor&page=2"
+        redactSensitiveQueryParams("https://example.com/x?api_key=abc&other=1") shouldBe
+            "https://example.com/x?api_key=[REDACTED]&other=1"
+        redactSensitiveQueryParams("https://example.com/x?access_token=tok") shouldBe
+            "https://example.com/x?access_token=[REDACTED]"
+    }
 }

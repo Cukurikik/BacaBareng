@@ -20,6 +20,7 @@ import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -97,13 +98,24 @@ class SmartCollectionViewModel(
         dialog.update { false }
     }
 
+    // The live contents subscription, replaced whenever the rule is
+    // reloaded or edited, so a library change re-evaluates the contents
+    // while this screen is open (F03 M2) instead of only on open.
+    private var contentsJob: Job? = null
+
     private fun refresh() {
         viewModelScope.launch {
             val rule = getSmartCollections.awaitRule(ruleId)
-            loaded.value = if (rule == null) {
-                Loaded(null, SmartCollectionContents.Empty)
+            contentsJob?.cancel()
+            if (rule == null) {
+                contentsJob = null
+                loaded.value = Loaded(null, SmartCollectionContents.Empty)
             } else {
-                Loaded(rule, getSmartCollectionContents.await(rule))
+                contentsJob = viewModelScope.launch {
+                    getSmartCollectionContents.subscribe(rule).collect { contents ->
+                        loaded.value = Loaded(rule, contents)
+                    }
+                }
             }
         }
     }

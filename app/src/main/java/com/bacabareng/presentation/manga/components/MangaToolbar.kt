@@ -35,6 +35,7 @@ fun MangaToolbar(
     onClickDownload: ((DownloadAction) -> Unit)?,
     onClickEditCategory: (() -> Unit)?,
     onClickRefresh: () -> Unit,
+    onClickReadingProfile: (() -> Unit)?,
     onClickMigrate: (() -> Unit)?,
     onClickEditNotes: () -> Unit,
 
@@ -121,6 +122,14 @@ fun MangaToolbar(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.action_edit_categories),
                                 onClick = onClickEditCategory,
+                            ),
+                        )
+                    }
+                    if (onClickReadingProfile != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.reading_profiles),
+                                onClick = onClickReadingProfile,
                             ),
                         )
                     }

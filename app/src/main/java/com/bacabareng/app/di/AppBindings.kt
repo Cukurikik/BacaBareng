@@ -5,11 +5,16 @@ import bacabareng.core.common.util.system.logcat
 import bacabareng.core.metro.AppCoroutineScope
 import bacabareng.core.metro.IsDebugBuild
 import bacabareng.data.provider.ProviderCache
+import bacabareng.data.provider.tmdb.TmdbApi
+import bacabareng.data.provider.tmdb.TmdbAuth
+import bacabareng.data.provider.tmdb.TmdbProvider
+import bacabareng.data.provider.tmdb.createTmdbOkHttpClient
 import bacabareng.data.provider.tvmaze.TvMazeApi
 import bacabareng.data.provider.tvmaze.TvMazeProvider
 import bacabareng.data.provider.tvmaze.createTvMazeOkHttpClient
 import bacabareng.telemetry.TelemetryConfig
 import com.bacabareng.app.BuildConfig
+import com.bacabareng.app.data.security.CredentialKey
 import com.bacabareng.app.data.security.CredentialStore
 import com.bacabareng.app.data.security.EncryptedCredentialStore
 import dev.zacsweers.metro.AppScope
@@ -27,6 +32,8 @@ import nl.adaptivity.xmlutil.XmlDeclMode
 import nl.adaptivity.xmlutil.core.XmlVersion
 import nl.adaptivity.xmlutil.serialization.XML
 import java.io.File
+import java.io.IOException
+import java.security.GeneralSecurityException
 
 @BindingContainer
 object AppBindings {
@@ -107,5 +114,56 @@ object AppBindings {
     fun providesTvMazeProvider(cache: ProviderCache): TvMazeProvider {
         val userAgent = "BacaBareng/${BuildConfig.VERSION_NAME} (Android; https://github.com/Cukurikik/BacaBareng)"
         return TvMazeProvider(createTvMazeOkHttpClient(userAgent), cache)
+    }
+
+    /**
+     * TMDB metadata adapter. The credential is read from the encrypted
+     * [CredentialStore] on every request, so rotating it takes effect without
+     * a restart and a missing/corrupt store degrades to Unauthorized instead
+     * of crashing the app. Bearer v4 is preferred when stored; the v3 API key
+     * is the fallback for a 32-character key the user enters in settings
+     * (stage4-owner-checklist.md §2, stage5-completion-f10.md §5). The value
+     * itself is never logged (S4) and never written anywhere by this code.
+     *
+     * TMDB gets its own [ProviderCache] built here — not the shared TVmaze
+     * one, which would be an ambiguous binding — because its TTL is 24 hours
+     * (Terms §1.C cap: 6 months), not TVmaze's 60 minutes, and because
+     * purging TMDB content on licence end (§1.D) must not wipe TVmaze
+     * entries. Same cacheDir/noBackupFilesDir split as the TVmaze cache.
+     */
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providesTmdbProvider(
+        context: Context,
+        json: Json,
+        @AppCoroutineScope scope: CoroutineScope,
+        credentialStore: CredentialStore,
+    ): TmdbProvider {
+        val userAgent = "BacaBareng/${BuildConfig.VERSION_NAME} (Android; https://github.com/Cukurikik/BacaBareng)"
+        val cache = ProviderCache(
+            directory = File(context.cacheDir, "tmdb_provider_cache"),
+            indexFile = File(context.noBackupFilesDir, "tmdb_provider_cache.index"),
+            ttl = TmdbApi.METADATA_TTL,
+            scope = scope,
+            json = json,
+        )
+        return TmdbProvider(
+            client = createTmdbOkHttpClient(userAgent),
+            cache = cache,
+            auth = {
+                try {
+                    credentialStore.get(CredentialKey.tmdbReadAccessToken())
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { TmdbAuth.BearerV4(it) }
+                        ?: credentialStore.get(CredentialKey.tmdbApiKey())
+                            ?.takeIf { it.isNotBlank() }
+                            ?.let { TmdbAuth.ApiKeyV3(it) }
+                } catch (_: GeneralSecurityException) {
+                    null
+                } catch (_: IOException) {
+                    null
+                }
+            },
+        )
     }
 }

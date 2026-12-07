@@ -61,6 +61,14 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Display extension store icon in the extension store list if provided ([@hazptr](https://github.com/hazptr)) ([#4368](https://github.com/mihonapp/mihon/pull/4368))
 - Support zooming in and out in the reader with Ctrl + mouse wheel ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll or turn pages on their own in the reader, at a set speed, from controls in the reader menu (Settings → Reader → Auto scroll) ([@Guzmazow](https://github.com/Guzmazow), [@AntsyLich](https://github.com/AntsyLich)) ([#2291](https://github.com/mihonapp/mihon/pull/2291))
+- Discover is here, under Browse: what to read next based on your reading history, with a reason for each suggestion ("Because you read …"). With no history yet, Discover shows recently updated titles from each source. Everything is computed on the device, without sending your history anywhere. Discover can be switched off in Settings → Browse. If the adult-content warning is off, Discover stops suggesting titles from adult sources right away, without waiting for the app to restart.
+- Changes you make in the library, your reading/watching progress, and settings are now recorded with your device identity, so they are ready to sync between devices once sync is switched on. Syncing between devices itself is not available yet — it still waits for a backend decision.
+- Refreshing library metadata no longer loses data you already have: a title's status, author, and other details now stay put when the source doesn't provide them. Support for TV series data from TMDB is ready behind the scenes (the key entry setting comes next; without a key, the app keeps working as usual).
+- Smart Collection contents now follow library changes live, without closing and reopening the collection.
+- Manga details now have a reading profile picker in the menu: pick a profile for this title, or go back to the global settings.
+- Reading profiles changed in Settings now show up right away when you go back to the reader.
+- The download queue's size estimate now updates when a download is paused, resumed, or fails, not only when the queue changes.
+- The per-source download limit now takes effect as soon as you move the slider, without waiting for downloads to restart.
 
 ### Changed
 - The first-run setup now welcomes you to BacaBareng and lets you pick a language, a theme, and your favorite sources before choosing a storage folder.

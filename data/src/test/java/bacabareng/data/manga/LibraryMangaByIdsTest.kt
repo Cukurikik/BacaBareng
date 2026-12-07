@@ -2,6 +2,8 @@ package bacabareng.data.manga
 
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture
+import bacabareng.data.sync.SyncDeviceIdProvider
+import bacabareng.data.sync.SyncOutboxWriter
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -31,7 +33,8 @@ class LibraryMangaByIdsTest {
         fixture.migrate(driver, 24, 25)
         fixture.migrate(driver, 25, 26)
         val database = fixture.createDatabase(driver)
-        return Setup(built, database, MangaRepositoryImpl(database))
+        val writer = SyncOutboxWriter(database, SyncDeviceIdProvider { "device-a" })
+        return Setup(built, database, MangaRepositoryImpl(database, writer))
     }
 
     private class Setup(

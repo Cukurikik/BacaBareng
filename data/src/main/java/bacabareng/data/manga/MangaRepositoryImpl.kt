@@ -9,6 +9,8 @@ import bacabareng.data.Database
 import bacabareng.data.subscribeToList
 import bacabareng.data.subscribeToOne
 import bacabareng.data.subscribeToOneOrNull
+import bacabareng.data.sync.SyncOutboxPayload
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.library.model.LibraryManga
 import bacabareng.domain.manga.model.Manga
 import bacabareng.domain.manga.model.MangaRemoteUpdate
@@ -26,12 +28,14 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Inject
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 class MangaRepositoryImpl(
     private val database: Database,
+    private val writer: SyncOutboxWriter,
 ) : MangaRepository {
 
     override suspend fun getMangaById(id: Long): Manga {
@@ -123,13 +127,34 @@ class MangaRepositoryImpl(
 
     override suspend fun resetViewerFlags(): Boolean {
         return try {
-            database.mangaQueries.resetViewerFlags(
-                updatedAt = Clock.System.now(),
-                // Device id is not wired into the data module yet; NULL means
-                // "unknown writer" until Stage 4 binds installationId (see
-                // data-migrations-sync.md). Never write an empty string here.
-                updatedBy = null,
-            )
+            val now = Clock.System.now()
+            database.transaction {
+                // Same predicate as the reset, read in the same transaction,
+                // so every bumped row gets its outbox row with the new version.
+                val reset = database.mangaQueries.getIdsWithViewerFlags { id, rowVersion ->
+                    id to rowVersion
+                }.awaitAsList()
+                database.mangaQueries.resetViewerFlags(
+                    updatedAt = now,
+                    updatedBy = writer.deviceId,
+                )
+                reset.forEach { (id, rowVersion) ->
+                    writer.record(
+                        entityKind = "manga",
+                        entityId = id,
+                        opType = "upsert",
+                        payloadJson = SyncOutboxPayload.manga(
+                            favoriteAt = null,
+                            favoriteAtChanged = false,
+                            notes = null,
+                            readerFlags = 0,
+                            chapterFlags = null,
+                        ),
+                        newRowVersion = rowVersion + 1,
+                        now = now,
+                    )
+                }
+            }
             true
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
@@ -280,6 +305,7 @@ class MangaRepositoryImpl(
                 stateCoverLastModified = update.coverLastModified,
                 remoteUpdateStrategy = update.updateStrategy,
                 remoteMemo = update.memo,
+                updateMemo = update.updateMemo,
                 id = update.id,
             )
             true
@@ -293,25 +319,65 @@ class MangaRepositoryImpl(
         database.transaction {
             mangaUpdates.forEach { value ->
                 with(value) {
+                    val now = Clock.System.now()
+                    // A write that changes nothing is not a mutation (m5):
+                    // only the fields that actually differ reach the query,
+                    // so the query's version bump fires exactly on a change.
+                    val current = database.mangaQueries.getUserStateById(id, ::mapMangaUserState)
+                        .awaitAsOneOrNull()
+                    val favoriteChanged = isSet(::favoriteAt) && favoriteAt != current?.favoriteAt
+                    val notesChanged = notes != null && notes != current?.notes
+                    val readerFlagsChanged = viewerFlags != null && viewerFlags != current?.readerFlags
+                    val chapterFlagsChanged = chapterFlags != null && chapterFlags != current?.chapterFlags
+                    val userChanged = favoriteChanged || notesChanged || readerFlagsChanged || chapterFlagsChanged
                     database.mangaQueries.update(
-                        userFavoriteAtSet = isSet(::favoriteAt),
-                        userFavoriteAt = favoriteAt,
+                        userFavoriteAtSet = favoriteChanged,
+                        userFavoriteAt = if (favoriteChanged) favoriteAt else null,
                         stateChapterLastUpdate = lastUpdate,
                         stateChapterNextUpdate = nextUpdate,
                         stateChapterFetchInterval = fetchInterval?.toLong(),
-                        userReaderFlags = viewerFlags,
-                        userChapterFlags = chapterFlags,
+                        userReaderFlags = if (readerFlagsChanged) viewerFlags else null,
+                        userChapterFlags = if (chapterFlagsChanged) chapterFlags else null,
                         stateCoverLastModified = coverLastModified,
                         id = id,
-                        userNotes = notes,
-                        // Bumped only when a user-state field actually changes
-                        // (the query decides); updated_by stays NULL until the
-                        // device id is wired in (Stage 4, see resetViewerFlags).
-                        updatedAt = Clock.System.now(),
-                        updatedBy = null,
+                        userNotes = if (notesChanged) notes else null,
+                        updatedAt = now,
+                        updatedBy = writer.deviceId,
                     )
+                    if (userChanged && current != null) {
+                        writer.record(
+                            entityKind = "manga",
+                            entityId = id,
+                            opType = "upsert",
+                            payloadJson = SyncOutboxPayload.manga(
+                                favoriteAt = if (favoriteChanged) favoriteAt else null,
+                                favoriteAtChanged = favoriteChanged,
+                                notes = if (notesChanged) notes else null,
+                                readerFlags = if (readerFlagsChanged) viewerFlags else null,
+                                chapterFlags = if (chapterFlagsChanged) chapterFlags else null,
+                            ),
+                            newRowVersion = current.rowVersion + 1,
+                            now = now,
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+private data class MangaUserState(
+    val favoriteAt: Instant?,
+    val notes: String,
+    val readerFlags: Long,
+    val chapterFlags: Long,
+    val rowVersion: Long,
+)
+
+private fun mapMangaUserState(
+    favoriteAt: Instant?,
+    notes: String,
+    readerFlags: Long,
+    chapterFlags: Long,
+    rowVersion: Long,
+): MangaUserState = MangaUserState(favoriteAt, notes, readerFlags, chapterFlags, rowVersion)

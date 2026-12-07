@@ -65,6 +65,13 @@ class SourcePreferences(
 
     val hideInLibraryItems: Preference<Boolean> = preferenceStore.getBoolean("browse_hide_in_library_items", false)
 
+    /**
+     * Discover opt-out (F01). On by default; when off, the Discover section
+     * is not shown and [bacabareng.domain.recommendation.interactor.GetDiscoverRecommendations]
+     * returns Disabled without reading history.
+     */
+    val discoverEnabled: Preference<Boolean> = preferenceStore.getBoolean("pref_discover_enabled", true)
+
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())
 
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)

@@ -113,3 +113,28 @@ WHERE series_id = :seriesId AND episode_kind = 'regular' AND user_watched = 1;
 deleteById:
 DELETE FROM anime_episode
 WHERE id = :id;
+
+-- F13 local calendar: episodes airing in the half-open instant range
+-- [from, to), with the series title joined in so the calendar never
+-- needs a second lookup per episode. The range is half-open on purpose:
+-- an episode airing exactly at `to` belongs to the next day, so the
+-- interactor passes `to` as the start of the day after the last
+-- requested date and the same episode can never land in two windows.
+-- Ordered by air time, then id, so the grouping in the interactor
+-- keeps the order inside each day.
+getUpcomingEpisodes:
+SELECT anime_episode.*, anime_series.remote_title AS series_title
+FROM anime_episode
+JOIN anime_series ON anime_series.id = anime_episode.series_id
+WHERE anime_episode.air_date >= :from AND anime_episode.air_date < :to
+ORDER BY anime_episode.air_date, anime_episode.id;
+
+-- F13 TBA bucket: episodes with no air date at all. They have no day
+-- to group under, so they are listed separately and never rendered as
+-- a guessed date (never 1970). Ordered by series title, then id.
+getUndatedEpisodes:
+SELECT anime_episode.*, anime_series.remote_title AS series_title
+FROM anime_episode
+JOIN anime_series ON anime_series.id = anime_episode.series_id
+WHERE anime_episode.air_date IS NULL
+ORDER BY anime_series.normalized_title, anime_series.remote_title, anime_episode.id;

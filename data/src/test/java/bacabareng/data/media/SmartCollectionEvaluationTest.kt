@@ -4,6 +4,8 @@ import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryLong
 import bacabareng.data.migration.MigrationTestFixture.Companion.queryStrings
+import bacabareng.data.sync.SyncDeviceIdProvider
+import bacabareng.data.sync.SyncOutboxWriter
 import com.bacabareng.app.source.model.UpdateStrategy
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -37,7 +39,8 @@ class SmartCollectionEvaluationTest {
         fixture.migrate(driver, 24, 25)
         fixture.migrate(driver, 25, 26)
         val database = fixture.createDatabase(driver)
-        return Setup(built, driver, database, CollectionRuleRepositoryImpl(database))
+        val writer = SyncOutboxWriter(database, SyncDeviceIdProvider { "device-a" })
+        return Setup(built, driver, database, CollectionRuleRepositoryImpl(database, writer))
     }
 
     private class Setup(

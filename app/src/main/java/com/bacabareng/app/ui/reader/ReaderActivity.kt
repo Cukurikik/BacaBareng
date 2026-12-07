@@ -476,6 +476,7 @@ class ReaderActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.restartReadTimer()
+        settingsViewModel.refreshProfiles()
         setMenuVisibility(viewModel.state.value.menuVisible)
     }
 

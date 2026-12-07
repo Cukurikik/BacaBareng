@@ -21,6 +21,7 @@ import com.bacabareng.app.ui.category.CategoryScreen
 import com.bacabareng.app.ui.collection.SmartCollectionScreen
 import com.bacabareng.app.ui.collection.SmartCollectionsScreen
 import com.bacabareng.app.ui.deeplink.DeepLinkScreen
+import com.bacabareng.app.ui.discover.DiscoverScreen
 import com.bacabareng.app.ui.download.DownloadQueueScreen
 import com.bacabareng.app.ui.home.HomeScreen
 import com.bacabareng.app.ui.manga.MangaScreen
@@ -97,6 +98,10 @@ fun EntryProviderScope<NavKey>.appEntries() {
         LocalAssistContentManager.current.Provide(route) {
             BrowseSourceScreen(route.sourceId, route.listingQuery)
         }
+    }
+
+    entry<DiscoverRoute> {
+        DiscoverScreen()
     }
     entry<ExtensionDetailsRoute> { route ->
         ExtensionDetailsScreen(route.pkgName)

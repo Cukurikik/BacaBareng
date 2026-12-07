@@ -61,7 +61,10 @@ fun SManga.copyFromComicInfo(comicInfo: ComicInfo) {
         .takeIf { it.isNotEmpty() }
         ?.let { artist = it }
 
-    status = ComicInfoPublishingStatus.toSMangaValue(comicInfo.publishingStatus?.value)
+    // A missing PublishingStatus means "unknown", not UNKNOWN-as-a-fact:
+    // leaving the status alone keeps a status the library already knows
+    // (updateRemote also guards status 0, this keeps the in-memory SManga honest too).
+    comicInfo.publishingStatus?.let { status = ComicInfoPublishingStatus.toSMangaValue(it.value) }
 }
 
 // https://anansi-project.github.io/docs/comicinfo/schemas/v2.0

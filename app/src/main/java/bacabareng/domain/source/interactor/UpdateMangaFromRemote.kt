@@ -128,15 +128,19 @@ class UpdateMangaFromRemote(
                 id = localManga.id,
                 title = title,
                 coverLastModified = coverLastModified,
-                author = remoteManga.author,
-                artist = remoteManga.artist,
-                description = remoteManga.description,
+                // A blank string from the source means "unknown", the same as
+                // null: coalesce in updateRemote only protects nulls, so the
+                // blank is normalised here before it can wipe a known value.
+                author = remoteManga.author?.takeIf { it.isNotBlank() },
+                artist = remoteManga.artist?.takeIf { it.isNotBlank() },
+                description = remoteManga.description?.takeIf { it.isNotBlank() },
                 genre = remoteManga.getGenres(),
                 thumbnailUrl = thumbnailUrl,
                 status = remoteManga.status.toLong(),
                 updateStrategy = remoteManga.update_strategy,
                 initialized = true,
                 memo = remoteManga.memo,
+                updateMemo = remoteManga.memo.isNotEmpty(),
             ),
         )
         if (success && title != null) {

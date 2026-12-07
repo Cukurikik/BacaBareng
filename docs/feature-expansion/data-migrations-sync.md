@@ -43,6 +43,12 @@ v24).
    empty string) until Stage 4 wires the device id. No outbox rows are
    written in Stage 3, so the deterministic `op_id` rule (R10) is not
    violated.
+   **FIXED Stage 5 (Agent 08, F07):** `installationId` is now bound into
+   the data module via `SyncDeviceIdProvider` (provided from
+   `BasePreferences.installationId` in `SyncBindings.kt`); repositories
+   write `updated_by` = device id and an outbox row with a deterministic
+   `SyncOpId.build` op id on every user-state change — see
+   `docs/feature-expansion/stage5-completion-f07.md`.
 
 ## Versioning rules (§4.7)
 
@@ -151,6 +157,8 @@ is what v25 delivers:
   queries existed since v24 but no repository method called them);
   `update` bumps `row_version` per §4.7. `updated_by` stays null (M2:
   the data module still cannot see `installationId`).
+  **FIXED Stage 5 (Agent 08, F07):** `updated_by` is now the device id
+  and `update` writes an outbox row (no-op writes skip both, m5).
 - **Backup:** unchanged. Rules were already backed up under Proto 109
   (`BackupCollectionRule`) since v24; v25 adds no backup-relevant
   column, so no new Proto number was allocated.
@@ -207,7 +215,9 @@ slice delivers:
   query in `reading_profile.sq` — rename + settings in one statement;
   the old `updateSettings` query is untouched), `getAssignmentFor`
   (existing `getByEntity`), `unassign` (existing `deleteByEntity`).
-  `updated_by` stays null (M2, same as F03). `is_default` /
+  `updated_by` stays null (M2, same as F03). **FIXED Stage 5 (Agent 08,
+  F07):** `updated_by` is now the device id and `update` writes an
+  outbox row (no-op writes skip both, m5). `is_default` /
   `getDefault` / `setDefault` exist in the schema but v1 does not use
   them: a title with no assignment reads with the globals, and wiring a
   default profile is a later decision, not a silent one here.
@@ -319,17 +329,28 @@ slice delivers:
   prerequisite: bind `installationId` into the data module, write
   outbox rows on user-state changes, and use `SyncOpId.build` for
   deterministic op ids (see "Contract deviations" §3 above).
+  **FIXED Stage 5 (Agent 08, F07):** done — see §3 deviation 3 above
+  and `docs/feature-expansion/stage5-completion-f07.md`.
 - **M3 — §8.5 gaps.** Still untested: restoring a real legacy
   `.tachibk` Mihon backup file; the S5 rule that sync tokens never
   ride along in a backup; the TMDB purge test.
 - **m2 — CompletionRule equality semantics.** The contract-literal
   reading of the equality rule is still open; decide it against §4.5a
   before relying on it in sync.
+  **DECIDED Stage 5 (Agent 08, F07):** keep `==` (contract-literal).
+  `>=` would claim completion when local and remote watched counts
+  disagree in size — a disagreement signalling stale data, not
+  completion; conservative `==` refuses completion on mismatched counts
+  and lets a refresh reconcile.
 - **m3 — `LinkMangaToSeries` has no caller.** The linking use case
   exists but no UI hook calls it (Agent 10 owns the hook).
 - **m5 — `row_version` rises on a no-op write.** The manga `update`
   bumps the version whenever a user-state field is passed, even when
   the value is unchanged; decide whether a no-op write should bump.
+  **DECIDED Stage 5 (Agent 08, F07):** a no-op write must NOT bump
+  `row_version` and must NOT write an outbox row (§4.7.1: the version
+  rises on a *mutation*). Implemented at repository level (read current
+  state first, pass only actually-changed fields to the query).
 - **m6 — New backup options are missing from the Entry UI list.**
   The restore options added in Stage 3 are not offered in the UI
   (Agent 10 owns the list).
@@ -758,3 +779,130 @@ Gradle penuh `:data` (perubahan `getSeriesById` + test baru),
 `awaitAsOne()` dikembalikan), suite lengkap 445, dan jalur
 serial-hilang di device/emulator benar-benar mendarat di layar
 NotFound, bukan crash.
+
+## Stage 6 Batch 3 — Fase A: F11 lokal + F13 lokal, domain/data saja (Agent 08, 2026-12-07)
+
+Domain/data saja, tanpa UI (Fase B Agent 02). Tidak ada push, commit
+lokal saja. Tidak ada migrasi: `air_date` + indeksnya sudah ada
+(v23), `media_relation` sudah ada (v22), dan tidak ada query baca
+baru yang butuh tabel baru. Skema tetap v25.
+
+**Keputusan (a) — detail memakai SATU interactor gabungan, lewat
+komposisi, bukan lewat interactor-interactor terpisah yang dipanggil
+UI satu per satu.** `GetAnimeDetail.await(seriesId)` mengembalikan
+`AnimeDetail(episodes, progress, linkedManga)` dan menyusunnya dari
+`GetAnimeEpisodeList` (series + seasons + episode per season),
+`GetAnimeWatchProgress` (progres — dipakai ulang, tidak dihitung
+ulang), dan `MediaRepository.getLinkedMedia` (manga tertaut). Alasan:
+detail adalah satu pembacaan layar — UI tidak boleh mengorkestrasi
+tiga pemanggilan dan menebak mana yang gagal duluan; dan progres
+hanya boleh punya satu sumber kebenaran. Harga yang dibayar: seasons
++ episode dibaca dua kali dari DB lokal (sekali lewat episode list,
+sekali lewat progres) — bacaan lokal murah, dan duplikasi logika
+progres akan lebih mahal daripada duplikasi bacaan. `GetAnimeDetail`
+tidak memegang `AnimeRepository` langsung; ia hanya memegang ketiga
+potongan itu.
+
+**Jalur baca manga tertaut — diputuskan dari disk.** `MediaRepository`
+tidak punya "daftar media tertaut satu series", jadi ditambah metode
+baca aditif `getLinkedMedia(id)` (interface + `MediaRepositoryImpl`).
+TIDAK perlu query baru di `media_relation.sq`: `getFromEntity` /
+`getToEntity` sudah ada dan sudah menutup kedua arah. Filter yang
+dipakai sama dengan `isSameWork`: `relation_type = 'same_work'` DAN
+`verified_at` tidak null; arah dibaca dua-duanya (D-06 menulis
+manga -> series, tapi tautan yang ditulis terbalik adalah tautan yang
+sama), hasil di-`distinct()`. `findCandidatesByNormalizedTitle` TIDAK
+PERNAH dipakai untuk menaut — judul-saja sebagai dasar tautan tetap
+dilarang (invarian F18); kandidat hanya untuk ditampilkan saat user
+memilih manual. Penautan sendiri tetap HANYA dari
+`LinkMangaToSeries` yang sudah ada (user memilih + konfirmasi).
+`chapter.read` tetap utuh — tidak ada migrasi Anoboy otomatis
+(keputusan F14, D-06).
+
+**Manga tertaut dikembalikan sebagai identitas saja (`List<MediaId>`,
+bukan judul).** Judul diselesaikan pemanggil (Fase B) lewat
+`MangaRepository`: menyelesaikannya di interactor butuh
+`getMangaById`, yang melempar NPE (`awaitAsOne()`) untuk tautan
+menggantung — manga yang dihapus setelah ditaut akan membuat seluruh
+pembacaan detail crash — dan tidak ada pembacaan manga nullable.
+Tautan menggantung adalah urusan render UI (lewati saja), bukan
+alasan menggagalkan detail. Menambah pembacaan nullable ke
+`MangaRepository` berada di luar scope (repo manga, dekat F02).
+
+**Keputusan kalender — rentang repo half-open `[from, to)`, rentang
+interactor inklusif dalam tanggal.** `getUpcomingEpisodes(from, to)`
+di `anime_episode.sq` memakai `air_date >= :from AND air_date < :to`
+(dengan judul series di-JOIN, urutan `air_date, id`); `getUndatedEpisodes`
+mengembalikan episode tanpa `air_date` (urutan judul series, id).
+`GetAnimeCalendar.await(from: LocalDate, to: LocalDate, zone)` —
+zona perangkat sebagai default, parameter untuk test — mengubah
+rentang tanggal menjadi `[startOfDay(from), startOfDay(to + 1
+hari))`: dari sudut pemanggil rentang tanggal itu inklusif
+`[from, to]`, tetapi episode yang tayang tepat tengah malam tidak
+pernah mendarat di dua jendela. Hari tanpa tayangan tidak dimunculkan;
+bucket TBA (`undated`) selalu dimunculkan apa adanya — "TBA", jangan
+tebak tanggal, jangan render 1970. Kasus uji zona waktu yang dipin:
+tayang 01:30 JST 8 Des = 16:30 UTC 7 Des = 23:30 WIB 7 Des —
+kelompoknya 7 Des di WIB, 8 Des di JST.
+
+**Batasan jujur F11/F13 lokal (apa yang TIDAK bisa dijawab tanpa
+provider).** F11 lokal hanya menjawab atas data yang sudah ada di DB
+lokal: detail series + episode + progres + manga tertaut. Yang TIDAK
+bisa dijawab: pencarian "One Piece" → detail studio/genre/musim
+(kriteria (1) F11 — butuh katalog provider AniList/Jikan/TMDB/
+MangaBaka, semuanya tertahan); metadata studio/genre di luar yang
+sudah tersimpan lokal. F13 lokal hanya menjawab atas `air_date` lokal:
+kalender episode yang sudah ada di DB + bucket TBA. Yang TIDAK bisa
+dijawab: daftar musiman provider (kriteria (1) F13 — pilih musim
+2026 Dingin → daftar anime musim itu), dan cache musim terakhir saat
+offline (kriteria (4) — tidak ada cache musim karena tidak ada data
+musim yang pernah diambil). TVmaze tidak menutup celah ini: ia DRAMA-
+only. Kriteria F13 yang dipenuhi lokal: (2) TBA dan (3) tanggal benar
+di zona perangkat. Tidak ada fetch jaringan, tidak ada cache musim
+yang dipura-pura ada.
+
+**N2/N3 + `getShowById` — TETAP TERTUNDA ke Stage 7, dengan alasan
+tertulis (bukan setengah-setengah).** Fase A ini tidak menyentuh
+`getEpisodeById` / `markEpisodeWatched` / `setUserStatus` (N2/N3)
+maupun `DramaRepositoryImpl.getShowById` — `GetAnimeDetail` hanya
+memakai jalur baca yang sudah dipin B2 (`getSeriesById`), dan
+`GetAnimeCalendar` hanya memakai dua query baca baru. Alasan menunda:
+dokumen Batch 2 sudah memin bahwa ketiganya wajib ditutup BERSAMAAN
+di Stage 7 (exception eksplisit di repo + pelindung di ViewModel
+`markWatched`/`setStatus` + `getShowById` drama), bukan satu-satu —
+memperbaiki `markEpisodeWatched` saja di sini tanpa pelindung
+ViewModel akan tetap crash dari jalur lain dan terlihat seperti sudah
+selesai padahal belum. Stage 7 yang menutup ketiganya bersamaan.
+
+**Tests (Fase A):** `@Test` kanonik 445 → **460** (milik Fase A
+saja — 15 test baru di 4 file, dihitung ulang dari disk). Total di
+disk saat verifikasi terakhir sebelum commit dokumen ini (~21:12 WIB)
+adalah 529; selisih 69 `@Test` adalah pekerjaan paralel agen lain di
+tree yang sama (Discover/rekomendasi, TMDB, sync, smart collection)
+— bukan milik Fase A dan tidak disentuh. Angka total disk bergerak
+selama agen lain bekerja; angka Fase A (445 → 460) yang kanonik. Baru: domain `AnimeCalendarTest` (6 test,
+termasuk JST/WIB + batas half-open + TBA) dan `AnimeDetailTest`
+(4 test, termasuk progres reguler saja + filter non-manga + series
+hilang → `NoSuchElementException`); data `AnimeCalendarQueryTest`
+(3 test: jendela half-open + judul series + bucket undated) dan
+`MediaLinkedTest` (2 test: kedua arah + pengecualian unverified /
+tipe lain). 0 `runBlocking` di test baru. Test TIDAK dilemahkan /
+dihapus. Fake `AnimeRepository` di `EpisodeTrackingTest`,
+`AnimeWatchlistTest`, `FakeAnimeRepository` (app), dan
+`ActivityRestorerTest` diperbarui mengikuti dua metode repo baru
+(mirroring kontrak half-open + undated di fake domain/app,
+`TODO` di fake backup).
+
+**Bukti lokal (harness persisten `~/workspace/f15-harness/build.sh`,
+kotlinc 2.5.0, tanpa Gradle):** kompilasi slice domain + 52 test
+lolos, 0 gagal — termasuk 10 test baru Fase A (6 kalender + 4
+detail). `kotlinx-datetime-jvm-0.8.0.jar` diunduh dari Maven Central
+ke `deps/` harness karena `GetAnimeCalendar` butuh `LocalDate`/
+`TimeZone` dan jar itu tidak ada di cache Gradle. ktlint 1.8.0: 0
+temuan pada setiap commit; secret-grep: 0 pada setiap commit.
+**CI masih harus membuktikan:** kompilasi Gradle penuh (`:domain`
++ `:data` + `:app` — codegen SQLDelight untuk dua query baru,
+`mapUpcomingEpisode`, `getLinkedMedia`), `AnimeCalendarQueryTest` +
+`MediaLinkedTest` terhadap SQLDelight nyata, suite lengkap, dan
+rantai migrasi (tidak ada `.sqm` baru — tidak ada yang perlu
+di-`verifySqlDelightMigration`).

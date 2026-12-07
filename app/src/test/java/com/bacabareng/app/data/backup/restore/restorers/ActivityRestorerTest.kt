@@ -4,6 +4,7 @@ import bacabareng.domain.anime.model.AnimeEpisode
 import bacabareng.domain.anime.model.AnimeSeason
 import bacabareng.domain.anime.model.AnimeSeries
 import bacabareng.domain.anime.model.AnimeTrack
+import bacabareng.domain.anime.model.UpcomingAnimeEpisode
 import bacabareng.domain.anime.repository.AnimeRepository
 import bacabareng.domain.drama.model.DramaEpisode
 import bacabareng.domain.drama.model.DramaSeason
@@ -105,6 +106,9 @@ class ActivityRestorerTest {
             remoteMemo: JsonObject,
         ): Long = TODO("not needed")
         override suspend fun getEpisodesBySeason(seasonId: Long): List<AnimeEpisode> = TODO("not needed")
+        override suspend fun getUpcomingEpisodes(from: Instant, to: Instant): List<UpcomingAnimeEpisode> =
+            TODO("not needed")
+        override suspend fun getUndatedEpisodes(): List<UpcomingAnimeEpisode> = TODO("not needed")
         override suspend fun insertEpisode(
             seriesId: Long,
             seasonId: Long,

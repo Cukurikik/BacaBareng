@@ -2,6 +2,8 @@ package bacabareng.data.anime
 
 import bacabareng.data.Database
 import bacabareng.data.migration.MigrationTestFixture
+import bacabareng.data.sync.SyncDeviceIdProvider
+import bacabareng.data.sync.SyncOutboxWriter
 import bacabareng.domain.media.WatchStatus
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
@@ -25,6 +27,8 @@ import kotlin.time.Instant
 class EpisodeRewatchTest {
 
     private val fixture = MigrationTestFixture()
+
+    private fun writer(database: Database) = SyncOutboxWriter(database, SyncDeviceIdProvider { "device-a" })
     private val rewatchedAt = Instant.parse("2026-12-07T18:00:00Z")
 
     private suspend fun v24Database(): Database {
@@ -92,7 +96,7 @@ class EpisodeRewatchTest {
     @Test
     fun `rewatch increments only the per-episode count and last-watched time`() = runTest {
         val database = v24Database()
-        val anime = AnimeRepositoryImpl(database)
+        val anime = AnimeRepositoryImpl(database, writer(database))
         val (seriesId, first, _) = anime.seriesWithTwoEpisodes()
 
         anime.markEpisodeWatched(first, true, fixture.base)
@@ -120,7 +124,7 @@ class EpisodeRewatchTest {
     @Test
     fun `setUserStatus refuses COMPLETED while episodes remain unwatched`() = runTest {
         val database = v24Database()
-        val anime = AnimeRepositoryImpl(database)
+        val anime = AnimeRepositoryImpl(database, writer(database))
         val (seriesId, first, _) = anime.seriesWithTwoEpisodes()
 
         anime.markEpisodeWatched(first, true, fixture.base)

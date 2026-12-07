@@ -5,11 +5,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import bacabareng.core.navigation.BrowseSourceRoute
+import bacabareng.core.navigation.DiscoverRoute
 import bacabareng.core.navigation.GlobalSearchRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.core.navigation.SourcesFilterRoute
 import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
+import bacabareng.icons.materialsymbols.rounded.Explore
 import bacabareng.icons.materialsymbols.rounded.FilterList
 import bacabareng.icons.materialsymbols.rounded.TravelExplore
 import bacabareng.presentation.core.i18n.stringResource
@@ -30,6 +32,11 @@ fun sourcesTab(): TabContent {
     return TabContent(
         titleRes = MR.strings.label_sources,
         actions = listOf(
+            AppBar.Action(
+                title = stringResource(MR.strings.discover),
+                icon = MaterialSymbols.Rounded.Explore,
+                onClick = { navigator.push(DiscoverRoute()) },
+            ),
             AppBar.Action(
                 title = stringResource(MR.strings.action_global_search),
                 icon = MaterialSymbols.Rounded.TravelExplore,

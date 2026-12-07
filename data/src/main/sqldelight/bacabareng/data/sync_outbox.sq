@@ -42,3 +42,8 @@ WHERE op_id = :opId;
 deleteAckedOps:
 DELETE FROM sync_outbox
 WHERE status = 'acked';
+
+countPending:
+SELECT count(*)
+FROM sync_outbox
+WHERE status = 'pending';

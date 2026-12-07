@@ -146,3 +146,10 @@ SET remote_name = :remoteName,
     remote_date_upload = coalesce(:remoteDateUpload, remote_date_upload),
     remote_memo = :remoteMemo
 WHERE id = :id;
+
+-- F07: read the user-state + version before a partial update, so the
+-- repository can skip a no-op write (m5).
+getUserStateById:
+SELECT user_read, user_bookmark, user_last_page_read, row_version
+FROM chapter
+WHERE id = :id;
