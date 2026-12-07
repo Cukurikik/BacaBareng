@@ -103,7 +103,13 @@ data object ReadingProfilesRoute : NavKey
 data object AnimeWatchlistRoute : NavKey
 
 @Serializable
+data class AnimeDetailRoute(val seriesId: Long) : NavKey
+
+@Serializable
 data class AnimeEpisodesRoute(val seriesId: Long) : NavKey
+
+@Serializable
+data object AnimeCalendarRoute : NavKey
 
 @Serializable
 data object DownloadQueueRoute : NavKey

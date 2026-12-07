@@ -10,6 +10,7 @@ import bacabareng.i18n.MR
 import bacabareng.icons.materialsymbols.MaterialSymbols
 import bacabareng.icons.materialsymbols.automirroredrounded.Help
 import bacabareng.icons.materialsymbols.automirroredrounded.Label
+import bacabareng.icons.materialsymbols.rounded.CalendarMonth
 import bacabareng.icons.materialsymbols.rounded.CloudOff
 import bacabareng.icons.materialsymbols.rounded.CollectionsBookmark
 import bacabareng.icons.materialsymbols.rounded.Download
@@ -37,6 +38,7 @@ fun MoreScreen(
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
     onClickAnimeWatchlist: () -> Unit,
+    onClickAnimeCalendar: () -> Unit,
     onClickStats: () -> Unit,
     onClickDataAndStorage: () -> Unit,
     onClickSettings: () -> Unit,
@@ -114,6 +116,13 @@ fun MoreScreen(
                     title = stringResource(MR.strings.anime_watchlist),
                     icon = MaterialSymbols.Rounded.CollectionsBookmark,
                     onPreferenceClick = onClickAnimeWatchlist,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.anime_calendar),
+                    icon = MaterialSymbols.Rounded.CalendarMonth,
+                    onPreferenceClick = onClickAnimeCalendar,
                 )
             }
             item {

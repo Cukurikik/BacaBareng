@@ -52,7 +52,15 @@ internal class FakeAnimeRepository : AnimeRepository {
         remoteStudios: List<String>?,
         remoteGenres: List<String>?,
         remoteMemo: JsonObject,
-    ): Long = TODO("not used by anime ViewModel tests")
+    ): Long {
+        val id = (series.keys.maxOrNull() ?: 0) + 1
+        series[id] = animeSeries(id, remoteTitle).copy(
+            provider = provider,
+            remoteId = remoteId,
+            normalizedTitle = bacabareng.domain.media.TitleNormalizer.normalize(remoteTitle),
+        )
+        return id
+    }
 
     override suspend fun getSeasons(seriesId: Long): List<AnimeSeason> {
         return seasons.values.filter { it.seriesId == seriesId }

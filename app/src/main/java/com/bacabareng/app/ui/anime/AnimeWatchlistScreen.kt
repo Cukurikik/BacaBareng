@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import bacabareng.core.navigation.AnimeEpisodesRoute
+import bacabareng.core.navigation.AnimeDetailRoute
 import bacabareng.core.navigation.LocalNavigator
 import bacabareng.i18n.MR
 import bacabareng.presentation.core.screens.LoadingScreen
@@ -33,7 +33,7 @@ fun AnimeWatchlistScreen() {
                 onSetFilter = viewModel::setFilter,
                 onSetSort = viewModel::setSort,
                 onSetStatus = { series, status -> viewModel.setStatus(series.id, status) },
-                onClickSeries = { series -> navigator.push(AnimeEpisodesRoute(series.id)) },
+                onClickSeries = { series -> navigator.push(AnimeDetailRoute(series.id)) },
                 navigateUp = navigator::pop,
             )
         }

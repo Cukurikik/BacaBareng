@@ -1195,3 +1195,67 @@ Vault / EncryptedCredentialStore, JANGAN PERNAH hardcode atau tulis
 nilai token itu ke file/log/commit. Nilai token TIDAK ada di catatan
 ini dan TIDAK BOLEH diminta — parent yang mengurus penyimpanannya
 bila owner memutuskan memakai feed ini.
+
+### Batch 3 — SELESAI DI DISK (2026-12-07 ~23:40 WIB), BELUM PUSH
+
+**Dinyatakan SELESAI oleh koordinator.** Head lokal `376f21f396`
+(parent `54f5de87` = remote main; Batch 3 = 57 commit lokal di atas
+remote: penyelesaian Stage 5 + Fase A + perbaikan CI #28 + Fase B).
+Tree bersih setelah commit dokumen ini. **@Test kanonik 445 → 585
+(+140)** — 445→566 (+121: penyelesaian Stage 5 + Fase A
+ter-interleave, sudah termasuk dalam push `19b123e7`), lalu 566→585
+(+19: Fase B — 7 test kalender + 12 test detail, 5 state + 7
+tautan), perbaikan CI #28 +0. Harness `~/workspace/f15-harness/build.sh`: COMPILE OK,
+71/71 test sukses (slice domain + ViewModel anime). Secret-grep 0;
+0 `runBlocking` baru; 0 test dilemahkan/dihapus; 0 perubahan `.sqm`
+(skema tidak berubah); 0 perubahan `gradle/`; 0 sentuhan F02/F08,
+SEC-01, kontrak beku, feed iCal TVmaze; 0 kredensial di diff (TMDB
+key tidak ada di kode/strings/BuildConfig — D-S5-1 dipatuhi).
+
+**Fase A (F11/F13 domain/data) — SELESAI.** Interactor detail anime
+(`GetAnimeDetail`: progres episode + tautan manga tertaut) + query
+kalender `getUpcomingEpisodes`/`getUndatedEpisodes` + interactor
+`GetAnimeCalendar` (pengelompokan lokal per tanggal tayang) + test.
+Catatan: `MediaRepository.getLinkedMedia` untuk tautan `same_work`
+terverifikasi; feed iCal TVmaze owner dicatat sebagai kandidat
+opsional masa depan, bukan scope.
+
+**Fase B (F11/F13 UI) — SELESAI.** Layar detail anime (sinopsis,
+episode, manga tertaut) + layar kalender 7 hari + TBA + dialog
+penautan manga Anoboy/Jucelebrity (pilih dari daftar → konfirmasi →
+`LinkMangaToSeries`; dua varian hasil jujur: taut ke seri ini, atau
+buka seri hasil) + rute `AnimeDetailRoute`/`AnimeCalendarRoute` +
+titik masuk kalender di `MoreScreen` (0 tab baru) + string ID+EN +
+entri CHANGELOG kata-biasa. Perbaikan insidental: 5 import
+`com.bacabareng.presentation.core.*` di `AnimeDetailScreen.kt`
+diperbaiki ke `bacabareng.presentation.core.*` (paket itu tidak ada;
+file belum pernah terkompilasi; CI #28 tidak pernah menangkapnya
+karena mati di kompilasi `:data` dulu). Perbaikan CI #28
+(`08f9ee2704`, 1 baris import `awaitAsOne` di
+`TrackRepositoryImpl.kt`) termasuk dalam sapuan ini.
+
+**Review independen Agent 12 (satu putaran): PASSED WITH NOTES** —
+0 blocker, 5 notes (N1 `confirmLink` menelan
+`CancellationException` sesaat; N2 batal-dari-Confirm belum dipin
+test; N3 koreksi kalimat dokumen soal body commit — sudah
+diperbaiki; N4 entri CHANGELOG — sudah digabung; N5
+`getEpisodeById` fake vs produksi tetap tertunda Stage 7). N1/N2/N5
+ditindaklanjuti Batch 4 / Stage 7. Rincian di
+`docs/feature-expansion/stage6-batch3.md`.
+
+**Yang BELUM terverifikasi (CI yang memutuskan):** kompilasi Gradle
+penuh + Metro graph + codegen SQLDelight/MR + suite lengkap 585 +
+tampilan Compose di device. Gradle lokal tetap BLOKIR permanen
+(DECISIONS.md #20).
+
+**Ditunda/didokumentasikan (bukan hilang):** F16; AniList/Jikan
+primer; kredensial owner TMDB/OAuth; mal-lookup; video player;
+F02/F08 TETAP DILARANG; SEC-01 DIBIARKAN; m2/m3/m4 (WatchTracker,
+Batch 4); `WatchTrackerRegistry` (§6.3, Batch 4); N1/N2 (Batch 4);
+N2/N3 + `getShowById` (Stage 7); katalog anime live + kalender
+musiman provider (F11/F13 provider — TvMaze DRAMA-only).
+
+**Langkah berikut:** keputusan push owner (kartu persetujuan
+connector) → monitor CI di SHA penuh → bila hijau, APK universal
+baru → baru Batch 4 (F12 fondasi lokal + F18 penautan manual).
+JANGAN push tanpa perintah owner.

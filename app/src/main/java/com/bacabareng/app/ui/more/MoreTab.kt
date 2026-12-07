@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.result.ResultEffect
 import bacabareng.core.navigation.AboutRoute
+import bacabareng.core.navigation.AnimeCalendarRoute
 import bacabareng.core.navigation.AnimeWatchlistRoute
 import bacabareng.core.navigation.CategoryRoute
 import bacabareng.core.navigation.DownloadQueueRoute
@@ -49,6 +50,7 @@ fun MoreTab() {
         onClickDownloadQueue = { navigator.push(DownloadQueueRoute) },
         onClickCategories = { navigator.push(CategoryRoute) },
         onClickAnimeWatchlist = { navigator.push(AnimeWatchlistRoute) },
+        onClickAnimeCalendar = { navigator.push(AnimeCalendarRoute) },
         onClickStats = { navigator.push(StatsRoute) },
         onClickDataAndStorage = {
             navigator.openSettings(SettingsDataScreen, isTabletUi)
