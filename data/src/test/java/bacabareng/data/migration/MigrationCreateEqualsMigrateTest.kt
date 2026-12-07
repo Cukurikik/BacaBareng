@@ -12,9 +12,9 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 
 /**
- * create == migrate (§8.4): a fresh v24 database built from the .sq files
+ * create == migrate (§8.4): a fresh v25 database built from the .sq files
  * must have the same tables, columns, indexes, views and triggers as a
- * v20 database migrated to v24. Columns are compared through PRAGMA
+ * v20 database migrated to v25. Columns are compared through PRAGMA
  * table_info (raw CREATE text differs cosmetically: ALTER TABLE appends
  * columns on one line, CREATE lists them one per line).
  */
@@ -24,11 +24,11 @@ class MigrationCreateEqualsMigrateTest {
     private val fixture = MigrationTestFixture()
 
     @Test
-    fun `create v24 equals migrate 20 to 24`() = runTest {
+    fun `create v25 equals migrate 20 to 25`() = runTest {
         val created = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         Database.Schema.create(created).await()
         val migrated = fixture.buildV20().driver
-        fixture.migrate(migrated, 21, 25)
+        fixture.migrate(migrated, 21, 26)
 
         snapshot(created) shouldBe snapshot(migrated)
     }

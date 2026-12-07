@@ -16,6 +16,7 @@ and backups carry them too.
 | v22 | `external_id_mapping`, `media_title`, `media_relation` + `manga.normalized_title`; views recreated unchanged |
 | v23 | 8 anime/drama tables + indexes. No Anoboy/Jucelebrity data migration in SQL; no view touch |
 | v24 | `collection_rule`, `media_enrichment`, `media_availability`, `activity_event`, `manga_genre`, `reading_profile`, `media_profile` + indexes; no view touch |
+| v25 | F03 evaluation indexes only (`manga_source_id_index`, `manga_library_status_index`, `chapter_manga_unread_index`); `collection_rule` unchanged — see "v25" section below. No view touch |
 
 Every new table has a matching `.sq` file, so `Schema.create` (fresh
 install) and `Schema.migrate` (upgrade) produce identical schemas —
@@ -108,13 +109,62 @@ hidden automatically. The UI prompt hook belongs to Agent 10.
   test; `BackupRoundTripTest` proves every new field survives the wire
   format at the model level.
 
+## v25 — F03 Smart Collections evaluation (Stage 5, Batch 1, Agent 08)
+
+No new `smart_collection` table was created, deliberately: the Stage 2
+contract (05 §4.8/§5.4) already names `collection_rule` (v24) as the
+dynamic-collection table, and Stage 3 implemented it with a CRUD
+repository, backup top-level Proto field 109 and a restorer. A second
+table with the same columns would be a second source of truth for the
+same feature. What F03 still lacked was the evaluation side, and that
+is what v25 delivers:
+
+- **Indexes (25.sqm, 25 → 26, additive only):** `manga_source_id_index`
+  (source predicate), `manga_library_status_index` (partial on library
+  rows — the status column alone is too low-cardinality to index),
+  `chapter_manga_unread_index` on `(manga_id, user_read)` (unread
+  EXISTS). Already covered, so not added: favorite
+  (`manga_user_favorite_at_index`), genre (`manga_genre_genre_index`),
+  recency (`chapter_state_date_fetch_index`).
+- **Rule JSON schema v1** (`CollectionRuleDefinition`, domain, pure):
+  `{"v":1,"all":[...],"any":[...]}`; `all` is AND, `any` is OR, both
+  present means both groups must hold, neither means the whole library.
+  Allowed fields: `status`/`source`/`genre`/`favorite` with `=`,
+  `unread` with `>`/`=`, `updated_recently` (days) with `<=`. Parsing
+  never throws: malformed JSON, a wrong version, an unknown field or
+  operator, or a wrong value type parses to null, and the repository
+  evaluates that to an empty collection — never a crash, never the
+  whole library by accident.
+- **SQL evaluation** (`collection_rule_evaluation.sq` + `CollectionRuleRepository.evaluate`):
+  one indexed query per predicate returning manga ids; the repository
+  intersects (`all`) / unions (`any`) those id sets in Kotlin. Library
+  scope is `user_favorite_at IS NOT NULL` throughout, so
+  `favorite = false` is empty by definition and a rule pointing at a
+  deleted or unknown source matches nothing instead of crashing.
+  Unread counts chapters exactly the way `libraryView` does (excluded
+  scanlators do not count); genre reads `manga_genre` (v24 backfill),
+  never the serialized `manga.remote_genre` list, which SQL cannot
+  filter. `score` is NOT an evaluable field in v1: manga has no user
+  score column (scores live per tracker in `manga_track`) — a tracker
+  join for scoring is a Batch 2 decision, not a silent invention here.
+- **Repository CRUD completed:** `getById` and `update` (the `.sq`
+  queries existed since v24 but no repository method called them);
+  `update` bumps `row_version` per §4.7. `updated_by` stays null (M2:
+  the data module still cannot see `installationId`).
+- **Backup:** unchanged. Rules were already backed up under Proto 109
+  (`BackupCollectionRule`) since v24; v25 adds no backup-relevant
+  column, so no new Proto number was allocated.
+
 ## Tests
 
 | Test | What it proves |
 |---|---|
 | `MigrationV20ToV21Test`, `MigrationV21ToV22Test`, `MigrationV22ToV23Test`, `MigrationV23ToV24Test` | Each step keeps the F-01–F-12 fixture intact; new tables start empty; constraints (UNIQUE, FK cascade, partial unique indexes) hold |
-| `MigrationChainTest` | 20 → 24 in one step and step by step land on the same data |
+| `MigrationV24ToV25Test` | 24 → 25 keeps the fixture intact; the three v25 indexes exist; manual categories untouched; a v1 rule round-trips; the evaluation queries run on the migrated schema |
+| `MigrationChainTest` | 20 → 25 in one step and step by step land on the same data |
 | `MigrationCreateEqualsMigrateTest` | Fresh create == migrated schema (tables, columns via PRAGMA table_info, indexes, views, triggers) |
+| `CollectionRuleDefinitionTest` | Rule JSON v1 parses (all/any/both/neither); malformed JSON, wrong version, unknown field/operator, wrong value type, wrong operator per field, negative counts, blank genre all parse to null |
+| `SmartCollectionEvaluationTest` | Each predicate operator in SQL (status/source/genre/favorite/unread/recency); AND/OR/empty-rule composition; invalid JSON → empty; deleted/unknown source → empty, no crash; unread == libraryView `totalCount > readCount`; evaluation never writes `manga_category`; update bumps `row_version` |
 | `MigrationFailureTest` | A throwing transaction rolls back completely; re-migrating is a no-op |
 | `SyncVersioningTest` | §4.7: conditional bumps, upsert 1→2, duplicate op_id rejected |
 | `MediaDomainTest` | TitleNormalizer, CompletionRule, SyncOpId format + blank-id refusal, merge evidence |
@@ -198,8 +248,9 @@ hidden automatically. The UI prompt hook belongs to Agent 10.
   assert a dozen things in a single method; noted as style, not a
   defect — splitting them is optional churn.
 
-Counts (from disk): data module 10 test files; domain module
-`MediaDomainTest` 4 test classes (TitleNormalizer 7, CompletionRule 2,
-SyncOpId 2, MediaMerger 4 = 15 tests). Execution is CI's job — the
-local Gradle daemon is blocked (DECISIONS #20) and no test is claimed
-green without a CI run.
+Counts (from disk): data module 12 test files (10 migration + 1 anime +
+1 media); domain module `MediaDomainTest` 4 test classes
+(TitleNormalizer 7, CompletionRule 2, SyncOpId 2, MediaMerger 4 = 15
+tests) + `CollectionRuleDefinitionTest` (10 tests). Execution is CI's
+job — the local Gradle daemon is blocked (DECISIONS #20) and no test is
+claimed green without a CI run.

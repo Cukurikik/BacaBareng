@@ -1,0 +1,91 @@
+import kotlin.time.Instant;
+
+-- SQL evaluation of collection_rule rules (F03, 05 §4.8, 02 F03).
+-- No CREATE TABLE here: these queries read manga/chapter/manga_genre only.
+-- Each predicate is evaluated by one indexed SQL query returning manga ids;
+-- the repository intersects/unions those id sets in Kotlin. Nothing here
+-- loads the library into memory to filter it.
+--
+-- Library scope: a smart collection only ever contains library manga
+-- (user_favorite_at IS NOT NULL), the same scope as libraryView and as
+-- manual categories. A predicate that can only match outside the library
+-- (for example favorite = false) therefore yields an empty set once
+-- intersected with the library ids, never a non-library row.
+--
+-- Unread counts chapters the way libraryView does: chapters whose scanlator
+-- the user excluded do not count as unread. The genre predicate reads
+-- manga_genre (v24, filled by the app backfill job), not the serialized
+-- manga.remote_genre list, which SQL cannot filter.
+
+getLibraryMangaIds:
+SELECT id
+FROM manga
+WHERE user_favorite_at IS NOT NULL
+ORDER BY id;
+
+getMangaIdsByStatus:
+SELECT id
+FROM manga
+WHERE user_favorite_at IS NOT NULL
+AND remote_status = :status
+ORDER BY id;
+
+getMangaIdsBySource:
+SELECT id
+FROM manga
+WHERE user_favorite_at IS NOT NULL
+AND source_id = :sourceId
+ORDER BY id;
+
+-- Unread = chapters fetched (state_date_fetch) is not the criterion here;
+-- unread is user_read = 0 on a chapter that is not from an excluded scanlator.
+getMangaIdsWithUnreadMoreThan:
+SELECT M.id
+FROM manga M
+WHERE M.user_favorite_at IS NOT NULL
+AND (
+    SELECT count(*)
+    FROM chapter C
+    WHERE C.manga_id = M.id
+    AND C.user_read = 0
+    AND NOT EXISTS (
+        SELECT 1
+        FROM excluded_scanlator ES
+        WHERE ES.manga_id = M.id
+        AND ES.scanlator = C.remote_scanlator
+    )
+) > :minUnread
+ORDER BY M.id;
+
+getMangaIdsWithUnreadExactly:
+SELECT M.id
+FROM manga M
+WHERE M.user_favorite_at IS NOT NULL
+AND (
+    SELECT count(*)
+    FROM chapter C
+    WHERE C.manga_id = M.id
+    AND C.user_read = 0
+    AND NOT EXISTS (
+        SELECT 1
+        FROM excluded_scanlator ES
+        WHERE ES.manga_id = M.id
+        AND ES.scanlator = C.remote_scanlator
+    )
+) = :exactUnread
+ORDER BY M.id;
+
+-- Recency is chapter fetch time (state_date_fetch), the same signal the
+-- updates feed uses: a manga counts as recently updated when a chapter
+-- was fetched at or after :since.
+getMangaIdsUpdatedSince:
+SELECT M.id
+FROM manga M
+WHERE M.user_favorite_at IS NOT NULL
+AND EXISTS (
+    SELECT 1
+    FROM chapter C
+    WHERE C.manga_id = M.id
+    AND C.state_date_fetch >= :since
+)
+ORDER BY M.id;

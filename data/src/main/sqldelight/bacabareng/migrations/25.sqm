@@ -1,0 +1,22 @@
+-- v25: F03 Smart Collections evaluation indexes (05 §4.8, 02 F03).
+-- collection_rule itself is unchanged: the v24 table IS the smart-collection
+-- store (name, media_kind, rule_json, rule_version, sort_order). What was
+-- missing was index support for evaluating its rules in SQL instead of
+-- filtering the whole library in memory. No table changes, no data moves,
+-- no view touch (manga/chapter are not altered, only indexed).
+
+-- Source predicate: WHERE source_id = ? (equality first, skill sql #3).
+CREATE INDEX manga_source_id_index ON manga(source_id);
+
+-- Status predicate inside the library: the status column alone is
+-- low-cardinality, so the index is partial on library rows only.
+CREATE INDEX manga_library_status_index ON manga(remote_status) WHERE user_favorite_at IS NOT NULL;
+
+-- Unread predicate: EXISTS (chapter WHERE manga_id = ? AND user_read = 0).
+-- The (manga_id, remote_url) UNIQUE already serves the manga_id equality;
+-- adding user_read makes the unread check index-only per manga.
+CREATE INDEX chapter_manga_unread_index ON chapter(manga_id, user_read);
+
+-- Already covered, so NOT added here: favorite
+-- (manga_user_favorite_at_index, partial), genre (manga_genre_genre_index),
+-- update recency (chapter_state_date_fetch_index).

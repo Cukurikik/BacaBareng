@@ -528,3 +528,98 @@ kosong. Gradle lokal tetap diblokir (DECISIONS.md #20).
 **Langkah berikut:** keputusan push owner (git CLI vs kartu persetujuan
 connector) → push → monitor CI di SHA penuh (spotless, unit test, lint,
 verifySqlDelightMigration, build, APK). JANGAN push tanpa perintah owner.
+
+## 15. Adendum Stage 5 — fitur manga/library F01–F10 (DIMULAI 2026-12-07 ~06:47 WIB)
+
+**Rekonsiliasi penomoran (terverifikasi dari disk oleh koordinator):** TASK_1
+Stage 5 ("DATABASE AND DOMAIN DESIGN", deliverable
+`05-data-model-and-migrations.md`) SUDAH selesai di Stage 2 (desain final,
+2.217 baris) + Stage 3 (implementasi skema v21–v24, `.sqm` 1–24 lengkap, test
+migrasi; CI hijau run #21). Pekerjaan Stage 5 yang sebenarnya = TASK_2
+Stage 5: implementasi F01–F10 sebagai vertical slice kecil.
+
+**Baseline Stage 5:** remote main `2c66e24f` (Stage 4, CI run #22 HIJAU PENUH
+47715480291, **286 test PASSED, 0 FAILED** — :core:common 23, :domain 109,
+:data 18, :app 136; spotless/lint/verifySqlDelightMigration/build/APK hijau).
+Lokal terselaraskan di `2c66e24f`, tree bersih, `@Test` 272 (grep; CI
+mengeksekusi 286 — selisih karena test berparameter/dihitung per invokasi).
+
+**Slice Stage 5 (nilai tertinggi + risiko terendah dulu, satu commit per slice):**
+- Slice A — F02 Reading Statistics (S, Wave A): deret harian/mingguan/bulanan +
+  streak + milestone dari `history`; query-only, tanpa migrasi, tanpa provider.
+- Slice B — F08 Advanced Library Filters (S, Wave A): filter status/genre/sumber
+  + gabungan + preset tersimpan (preset di `LibraryPreferences` yang ada —
+  keputusan koordinator, tanpa perubahan skema).
+- Slice C — F03 Smart Collections (M, Wave A): koleksi dinamis berbasis aturan;
+  tabel baru + migrasi v25 + backup (Agent 08 pemilik skema).
+- Slice D — F06 Smart Page Preloading (S, Wave F): prefetch berbatas berbasis
+  arah baca + konektivitas, caps, pembatalan; preferensi saja.
+- Slice E — F05 Reading Profiles (M, Wave F): profil bernama; persistensi
+  diputuskan Agent 08.
+- Slice F — F04 Advanced Download Manager (M, Wave F): estimasi penyimpanan,
+  retry berbatas + alasan terlihat, kontrol per-sumber, pause per-item.
+- F09: SUDAH terimplementasi (Stage 0) — JANGAN dibangun ulang; hanya tambah
+  test `getDuplicateLibraryManga` yang dicatat hilang (Agent 12, Stage 0).
+
+**DITUNDA / DIBLOKIR (jangan dibangun diam-diam):**
+- F01 Smart Discovery (missing, L, Wave E): butuh F10 + provider metadata;
+  ditunda sampai F10 + kredensial provider ada.
+- F07 Reading Progress Sync (XL): DITAHAN — butuh keputusan backend owner
+  (Firebase/server sendiri); tanpa keputusan ini fitur tidak bisa dibangun.
+- F10 Metadata Enrichment (bagian provider): DITAHAN — butuh kredensial
+  MangaBaka/TMDB owner; pengayaan dari sumber sudah ada (`UpdateMangaFromRemote`).
+- M1 WatchTracker + M2 DI wiring TVmaze (Stage 4): tetap ditunda kecuali slice
+  Stage 5 benar-benar membutuhkannya.
+- F16/AniList/Jikan/mal-lookup/video player: tetap DITAHAN/DITOLAK seperti Stage 1.
+
+**Pembagian kerja:** Batch 1 paralel — Agent 02 (F02 + F08) dan Agent 08
+(fondasi v25 untuk F03). Batch 2 setelah batch 1 mendarat — Agent 02 (F03
+domain/UI di atas v25 + F06 + F05 + F04). Review independen Agent 12 atas
+semua slice, lalu fix round. JANGAN push tanpa perintah owner.
+
+### Batch 1 — SELESAI SEBAGIAN (2026-12-07 ~07:19 WIB)
+
+**Agent 08 — fondasi persistensi F03 (v25) SELESAI, head lokal `3311412b21`
+(6 commit di atas `dc7c1ac154`, tree bersih, TIDAK push):** `25.sqm`
+(25→26, aditif, indeks saja) + `collection_rule_evaluation.sq` (6 query) +
+`CollectionRuleDefinition.kt` (rule JSON v1) + `CollectionRuleRepository` +
+test migrasi/evaluasi + dokumentasi v25. `@Test` 272 → **294 (+22)**.
+Koordinator memverifikasi dari disk: 6 commit + tree bersih + recount
+`@Test` 294 + ktlint 1.8.0 0 pelanggaran pada 8 file yang diubah (jar
+diunduh ulang dari Maven Central — `/tmp` sudah tidak menyimpan jar lama).
+JVM test `CollectionRuleDefinitionTest` 10/10 diklaim Agent 08 (kotlinc +
+JUnit5, pola Stage 3) — TIDAK dijalankan ulang koordinator; CI yang
+memutuskan. Kompilasi `:data`/`:domain`/`:app` penuh + test migrasi JVM +
+`verifySqlDelightMigration` + spotless + lint juga diputuskan CI.
+
+**RATIFIKASI koordinator (penyimpangan kontrak dari brief):** Agent 08 TIDAK
+membuat tabel `smart_collection` baru. Alasan terverifikasi dari disk:
+kontrak Stage 2 (05 §4.8/§5.4 + DDL §5) sudah menetapkan `collection_rule`
+(v24) sebagai tabel koleksi dinamis lengkap dengan `rule_json` berversi —
+tabel kedua akan menjadi sumber kebenaran ganda (TASK_2 §1.3). v25 mengisi
+celah yang sebenarnya ada: indeks evaluasi + model aturan + repo evaluate.
+Keputusan ini DIRATIFIKASI. Catatan untuk Batch 2/UI: 05 §4.8 meminta
+`rule_json` tak valid menampilkan state error yang jujur (bukan diam-diam
+kosong) — UI F03 wajib merendernya begitu; `score` belum bisa dievaluasi
+di v1 (skor hanya ada per tracker di `manga_track`).
+
+**Agent 02 — slice F02 + F08: BERHENTI (bukan oleh koordinator).** Laporan
+Agent 02 dihapus oleh safety classifier runtime sebelum sampai ke
+koordinator; isinya tidak terlihat dan tidak dipulihkan. Sesuai instruksi
+sistem, pekerjaan F02/F08 TIDAK dilanjutkan dalam bentuk apa pun oleh
+koordinator (tidak di-delegasi ulang, tidak dibuat ulang, tidak
+direkonstruksi). Di disk: TIDAK ADA commit Agent 02 (head tetap
+`3311412b21` — hanya 6 commit Agent 08). Status F02/F08: belum dikerjakan,
+menunggu keputusan parent/owner.
+
+**Gradle lokal — pertanyaan terbuka untuk parent/owner:** Agent 08
+mencatat 3 upaya gagal (wrapper timeout; daemon handshake 2x; `--no-daemon`
+10m 11d lalu gagal konfigurasi "SDK location not found") dan menduga
+perbaikan `ANDROID_HOME=~/workspace/toolchain/android-sdk`. Izin retry
+sempat diminta dan timeout tanpa jawaban. Koordinator TIDAK menyetujui
+retry sendiri — Gradle lokal tercatat BLOKIR permanen (DECISIONS.md #20);
+CI tetap mesin verifikasi. Bila owner ingin retry lokal, itu keputusan
+owner.
+
+**Batch 2 (F03 domain/UI di atas v25 + F06 + F05 + F04) BELUM dimulai —
+menunggu keputusan parent** atas penghentian F02/F08 di atas.
