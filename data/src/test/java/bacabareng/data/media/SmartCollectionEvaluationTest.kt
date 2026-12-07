@@ -7,7 +7,7 @@ import bacabareng.data.migration.MigrationTestFixture.Companion.queryStrings
 import com.bacabareng.app.source.model.UpdateStrategy
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -100,7 +100,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `status and source predicates match only library manga`() = runBlocking {
+    fun `status and source predicates match only library manga`() = runTest {
         val setup = setup()
         val now = fixture.base
         setup.repository.evaluateJson(
@@ -123,7 +123,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `a rule pointing at a deleted or unknown source never crashes`() = runBlocking {
+    fun `a rule pointing at a deleted or unknown source never crashes`() = runTest {
         val setup = setup()
         val now = fixture.base
         setup.repository.evaluateJson(
@@ -140,7 +140,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `genre reads manga_genre rows, not the serialized remote_genre list`() = runBlocking {
+    fun `genre reads manga_genre rows, not the serialized remote_genre list`() = runTest {
         val setup = setup()
         val now = fixture.base
         with(setup.database) {
@@ -166,7 +166,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `favorite true is the whole library and favorite false is empty`() = runBlocking {
+    fun `favorite true is the whole library and favorite false is empty`() = runTest {
         val setup = setup()
         val now = fixture.base
         setup.repository.evaluateJson(
@@ -181,7 +181,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `unread counts only non-excluded unread chapters`() = runBlocking {
+    fun `unread counts only non-excluded unread chapters`() = runTest {
         val setup = setup()
         val now = fixture.base
         val excludedOnlyId = setup.database.insertLibraryManga(
@@ -221,7 +221,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `unread matches libraryView totalCount greater than readCount`() = runBlocking {
+    fun `unread matches libraryView totalCount greater than readCount`() = runTest {
         val setup = setup()
         val now = fixture.base
         val fromView = setup.driver.queryStrings(
@@ -234,7 +234,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `updated recently uses chapter fetch time`() = runBlocking {
+    fun `updated recently uses chapter fetch time`() = runTest {
         val setup = setup()
         // Fixture chapters were fetched at base (2024-06-01); "now" is ten days later.
         val now = Instant.parse("2024-06-11T00:00:00Z")
@@ -249,7 +249,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `all intersects, any unions, an empty rule is the whole library`() = runBlocking {
+    fun `all intersects, any unions, an empty rule is the whole library`() = runTest {
         val setup = setup()
         val now = fixture.base
         setup.repository.evaluateJson(
@@ -267,7 +267,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `an invalid rule evaluates to empty, never to a crash`() = runBlocking {
+    fun `an invalid rule evaluates to empty, never to a crash`() = runTest {
         val setup = setup()
         val now = fixture.base
         setup.repository.evaluateJson("""{"v":1,"all":[""", now) shouldBe emptyList()
@@ -279,7 +279,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `evaluation never writes manga_category`() = runBlocking {
+    fun `evaluation never writes manga_category`() = runTest {
         val setup = setup()
         val now = fixture.base
         setup.driver.queryLong("SELECT count(*) FROM manga_category") shouldBe 2L
@@ -294,7 +294,7 @@ class SmartCollectionEvaluationTest {
     }
 
     @Test
-    fun `update bumps row_version and getById reflects the edit`() = runBlocking {
+    fun `update bumps row_version and getById reflects the edit`() = runTest {
         val setup = setup()
         val ruleId = setup.repository.insert(
             name = "Draft",

@@ -8,12 +8,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.util.Log
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.preference.PreferenceManager
+import androidx.work.Configuration
 import bacabareng.app.di.AppGraph
 import bacabareng.app.di.injekt.MetroInjektRegistrar
 import bacabareng.core.common.i18n.stringResource
@@ -79,11 +81,26 @@ import java.security.Security
 import kotlin.concurrent.thread
 import bacabareng.icons.materialsymbols.R as MaterialSymbolsR
 
-class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factory, GraphProvider<AppGraph> {
+class App :
+    Application(),
+    DefaultLifecycleObserver,
+    SingletonImageLoader.Factory,
+    GraphProvider<AppGraph>,
+    Configuration.Provider {
 
     override val graph: AppGraph by lazy {
         createGraphFactory<AppGraph.Factory>().create(context = this, isDebugBuild = isDebugBuildType)
     }
+
+    // WorkManager's auto-initializer runs only in the main process, but
+    // onCreate touches WorkManager in every process (BackfillWorker), so
+    // without this the app crashes on launch in any other process. Providing
+    // the configuration lets WorkManager initialize itself on demand there.
+    // Uses only BuildConfig: this can run before the graph is injected.
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setMinimumLoggingLevel(if (BuildConfig.DEBUG) Log.DEBUG else Log.INFO)
+            .build()
 
     @Inject private lateinit var preferenceStore: PreferenceStore
 

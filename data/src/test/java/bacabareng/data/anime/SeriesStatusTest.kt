@@ -6,7 +6,7 @@ import bacabareng.data.migration.MigrationTestFixture
 import bacabareng.domain.media.WatchStatus
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -35,7 +35,7 @@ class SeriesStatusTest {
     }
 
     @Test
-    fun `anime first watch promotes and demotion writes status_change events`() = runBlocking {
+    fun `anime first watch promotes and demotion writes status_change events`() = runTest {
         val database = v24Database()
         val anime = AnimeRepositoryImpl(database)
         val seriesId = anime.insertSeries(
@@ -116,7 +116,7 @@ class SeriesStatusTest {
     }
 
     @Test
-    fun `drama plan to watch completes outright when its only episode is watched`() = runBlocking {
+    fun `drama plan to watch completes outright when its only episode is watched`() = runTest {
         val database = v24Database()
         val drama = DramaRepositoryImpl(database)
         val showId = drama.insertShow(
